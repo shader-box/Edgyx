@@ -186,3 +186,10 @@ body:not(.dark-mode) #nexusmenu{--surface:#f4f7ff;--tile:white;--ink:#142137;--m
 #nexusmenu.collapsed .collapse-button:after{transform:rotate(-135deg)}
 html.ex-demo #nexusmenu.menu{height:100vh;width:100vw;transition:none}
 @media(prefers-reduced-motion:reduce){#nexusmenu.menu,#nexusmenu.menu *,#nexusmenu.menu *:after{transition:none!important}}
+
+html.ex-demo,html.ex-demo body{overflow:hidden!important;background:transparent!important}
+html.ex-demo #nexusmenu.menu{contain:paint;overflow:hidden!important;transition:height .32s cubic-bezier(.35,0,.15,1),width .32s cubic-bezier(.35,0,.15,1)}
+html.ex-demo #nexusmenu.menu.collapsed{width:202px;height:62px;max-height:62px}
+html.ex-demo #nexusmenu.collapsed .menu-content,
+html.ex-demo #nexusmenu.collapsed .menu-footer,
+html.ex-demo #nexusmenu.collapsed .tabs{visibility:hidden;opacity:0;transition:none}
