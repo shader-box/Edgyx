@@ -71,8 +71,8 @@ export class PostgresLicenseStore {
       );`);
     // EdgeEx and Nova are Edgenuity delivery modes, not separate license products.
     await this.transaction(async()=>{
-      this.db.prepare("UPDATE licenses SET platform='edgenuity' WHERE platform IN ('edgeex','nova')").run();
-      this.db.prepare("UPDATE sessions SET platform='edgenuity' WHERE platform IN ('edgeex','nova')").run();
+      await this.db.prepare("UPDATE licenses SET platform='edgenuity' WHERE platform IN ('edgeex','nova')").run();
+      await this.db.prepare("UPDATE sessions SET platform='edgenuity' WHERE platform IN ('edgeex','nova')").run();
     });
     return this;
   }

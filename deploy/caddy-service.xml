@@ -1,6 +1,7 @@
 <service>
  <id>EdgyxCaddy</id>
  <name>Edgyx Caddy</name>
+ <description>HTTPS routing for the Edgyx website and API</description>
  <executable>C:\Caddy\caddy.exe</executable>
  <arguments>run --config C:\Edgyx\deploy\Caddyfile --adapter caddyfile</arguments>
  <workingdirectory>C:\Caddy</workingdirectory>

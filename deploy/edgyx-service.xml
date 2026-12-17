@@ -1,6 +1,7 @@
 <service>
  <id>EdgyxBackend</id>
  <name>Edgyx Backend</name>
+ <description>Edgyx API and Discord license administration</description>
  <executable>C:\Program Files\nodejs\node.exe</executable>
  <arguments>--env-file=C:\EdgyxSecrets\backend.env C:\Edgyx\backend\server.mjs</arguments>
  <workingdirectory>C:\Edgyx</workingdirectory>
