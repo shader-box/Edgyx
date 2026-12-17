@@ -1,6 +1,7 @@
 edgyx.net {
  root * C:/Edgyx/website
  encode zstd gzip
+ header Cache-Control "no-store, max-age=0"
  file_server
 }
 www.edgyx.net {
