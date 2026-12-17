@@ -696,7 +696,7 @@ export function createNexusReview(host) {
       return false;
     } catch (error2) {
       console.error("" + config.BRAND_NAME + ": Failed to check for updates");
-      throw Error("Version check failed");
+      throw Error("Version check failed: "+(error2?.message || String(error2)));
     }
   }
   /* Bhbz2p_ → z_eJtpu */
@@ -783,7 +783,7 @@ export function createNexusReview(host) {
     GM_cookie: typeof GM_cookie !== "undefined" ? GM_cookie : void 0,
   };
   /* VV70gql → tcn540 */
-  async function initialize(page) {
+  async function initialize(page, attempt = 0) {
     try {
       const updateRequired = await needsUpdate();
       if (updateRequired) {
@@ -800,9 +800,10 @@ export function createNexusReview(host) {
       }
     } catch (error2) {
       console.error(error2);
+      if(attempt>=2)throw error2;
       console.error("" + config.BRAND_NAME + ": Failed to check for updates, retrying...");
-      await wait(1000);
-      return initialize(page);
+      await wait(1000*(attempt+1));
+      return initialize(page,attempt+1);
     }
     let session;
     try {

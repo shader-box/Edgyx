@@ -42,7 +42,9 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
     };
     try{
       const allowedHosts=new Set(['127.0.0.1:'+server.address().port,'localhost:'+server.address().port]);
-      if(!allowedHosts.has(request.headers.host)||(request.headers.origin&&request.headers.origin!=='http://'+request.headers.host)||request.headers['sec-fetch-site']==='cross-site'){
+      const origin=request.headers.origin;
+      const platformOrigin=typeof origin==='string'&&/^https:\/\/(?:student\.edgenuity\.com|nova-player\.edgenuity\.com|(?:[a-z0-9-]+\.)*(?:core\.learn\.edgenuity\.com|ex\.edgenuity\.com|edmentum\.com)|items\.learnosity\.com|(?:api\.)?edgyx\.net)$/.test(origin);
+      if(!allowedHosts.has(request.headers.host)||(origin&&origin!=='http://'+request.headers.host&&!platformOrigin)||(request.headers['sec-fetch-site']==='cross-site'&&!platformOrigin)){
         throw new BackendError(403,'local_only','Local requests only.');
       }
       const url=new URL(request.url,'http://'+request.headers.host),route=url.pathname,token=bearer(request);

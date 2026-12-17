@@ -36,7 +36,7 @@ const {JSDOM}=require(path.join(deps,'jsdom'));
       assert.equal(url.origin,(process.env.EDGYX_API_URL||'https://api.edgyx.net'),'Generated script must use its configured backend');
       calls.push(url.pathname);
       // Test against an isolated backend, without touching the user's keys/database.
-      fetch(origin+url.pathname,{method:options.method,headers:{...options.headers,Origin:origin},body:options.data})
+      fetch(origin+url.pathname,{method:options.method,headers:{...options.headers,Origin:window.location.origin,'Sec-Fetch-Site':'cross-site'},body:options.data})
         .then(async response=>options.onload({status:response.status,responseText:await response.text()}))
         .catch(error=>{errors.push(error);options.onerror({status:0});});
     };
