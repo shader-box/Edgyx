@@ -15,3 +15,5 @@
 .demo iframe,.demo iframe.ex-floating,.demo iframe.ex-small{transition:width .32s cubic-bezier(.35,0,.15,1),height .32s cubic-bezier(.35,0,.15,1);margin:0 auto}
 .demo iframe.ex-small{width:min(202px,95vw);height:62px}
 @media(prefers-reduced-motion:reduce){.demo iframe,.demo iframe.ex-small{transition:none}}
+
+nav a[aria-current="page"]{color:#66b6ff}.grid article h2{font-size:24px;text-align:left;margin:0 0 12px;letter-spacing:-.02em} @media(max-width:900px){nav{height:auto;min-height:78px;flex-wrap:wrap;padding:12px 0;gap:12px 16px}nav>a:not(.brand,.outline){display:inline-block!important}nav .brand{flex-basis:auto}nav .outline{margin-left:auto}nav a{white-space:normal}}
