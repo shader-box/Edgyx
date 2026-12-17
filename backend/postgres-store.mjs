@@ -53,6 +53,11 @@ export class PostgresLicenseStore {
         features TEXT NOT NULL, created_at BIGINT NOT NULL, expires_at BIGINT,
         user_id TEXT, platform TEXT, bound_at BIGINT, revoked_at BIGINT
       );
+      CREATE TABLE IF NOT EXISTS license_bindings (
+        license_id TEXT NOT NULL REFERENCES licenses(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL, platform TEXT NOT NULL, bound_at BIGINT NOT NULL,
+        PRIMARY KEY (license_id,user_id,platform)
+      );
       CREATE TABLE IF NOT EXISTS sessions (
         id TEXT PRIMARY KEY, token_hash TEXT UNIQUE NOT NULL,
         license_id TEXT NOT NULL REFERENCES licenses(id) ON DELETE CASCADE,
@@ -73,6 +78,7 @@ export class PostgresLicenseStore {
     await this.transaction(async()=>{
       await this.db.prepare("UPDATE licenses SET platform='edgenuity' WHERE platform IN ('edgeex','nova')").run();
       await this.db.prepare("UPDATE sessions SET platform='edgenuity' WHERE platform IN ('edgeex','nova')").run();
+      await this.db.prepare('INSERT INTO license_bindings SELECT id,user_id,platform,COALESCE(bound_at,created_at) FROM licenses WHERE user_id IS NOT NULL AND platform IS NOT NULL ON CONFLICT DO NOTHING').run();
     });
     return this;
   }
@@ -88,6 +94,12 @@ export class PostgresLicenseStore {
     }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
   }
   async audit(event,id){(await this.db.prepare('INSERT INTO audit(at,event,subject_id) VALUES(?,?,?)').run(this.now(),event,id));}
+  async bindings(id) {
+    return (await this.db.prepare('SELECT user_id,platform,bound_at FROM license_bindings WHERE license_id=? ORDER BY bound_at').all(id)).map(b=>({userId:b.user_id,platform:b.platform,boundAt:iso(b.bound_at)}));
+  }
+  async detailedView(row) {
+    return {...this.licenseView(row),accounts:await this.bindings(row.id),accountLimit:row.kind==='service'?5:1};
+  }
   licenseView(row) {
     return {id:row.id,keyHint:row.hint,keyType:row.kind,isService:row.kind==='service',label:row.label,
       features:JSON.parse(row.features),createdAt:iso(row.created_at),expiresAt:iso(row.expires_at),
@@ -110,10 +122,11 @@ export class PostgresLicenseStore {
       (await this.db.prepare('INSERT INTO licenses(id,key_hash,hint,kind,label,features,created_at,expires_at,user_id,platform,bound_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
         .run(id,hashToken(key),key.slice(-4),kind,label,JSON.stringify(features),now,expires,owner?.userId??null,owner?.platform??null,owner?now:null));
       (await this.audit('license_created',id));
+      if(owner)await this.db.prepare('INSERT INTO license_bindings VALUES(?,?,?,?)').run(id,owner.userId,owner.platform,now);
     });
-    return {key,license:this.licenseView((await this.getLicense(id)))};
+    return {key,license:await this.detailedView(await this.getLicense(id))};
   }
-  async listLicenses(){return (await this.db.prepare('SELECT * FROM licenses ORDER BY created_at DESC,id').all()).map(row=>this.licenseView(row));}
+  async listLicenses(){return Promise.all((await this.db.prepare('SELECT * FROM licenses ORDER BY created_at DESC,id').all()).map(row=>this.detailedView(row)));}
   checkLicense(row) {
     if (row.revoked_at!=null) fail(403,'license_revoked','This license has been revoked.');
     if (row.expires_at!=null && row.expires_at<=this.now()) fail(403,'license_expired','This license has expired.');
@@ -125,10 +138,11 @@ export class PostgresLicenseStore {
       const row=(await this.db.prepare('SELECT * FROM licenses WHERE key_hash=?').get(hashToken(key)));
       if (!row) fail(401,'invalid_license','Invalid license key.');
       this.checkLicense(row);
-      if (row.user_id!=null && (row.user_id!==userId || row.platform!==platform)) {
-        fail(403,'license_bound','This license is locked to a different platform/user pair.');
-      }
+      const bindings=await this.bindings(row.id);
+      const alreadyBound=bindings.some(b=>b.userId===userId&&b.platform===platform);
+      if(!alreadyBound&&bindings.length>=(row.kind==='service'?5:1))fail(403,'license_bound','This license has reached its account limit.');
       const now=this.now();
+      if(!alreadyBound)await this.db.prepare('INSERT INTO license_bindings VALUES(?,?,?,?)').run(row.id,userId,platform,now);
       if (row.user_id==null) {
         (await this.db.prepare('UPDATE licenses SET user_id=?,platform=?,bound_at=? WHERE id=?').run(userId,platform,now,row.id));
         (await this.audit('license_bound',row.id));
@@ -137,12 +151,12 @@ export class PostgresLicenseStore {
       const sessionToken=token('ses'), expiresAt=Math.min(now+this.sessionHours*3600000,row.expires_at??Infinity);
       (await this.db.prepare('INSERT INTO sessions VALUES(?,?,?,?,?,?,?)').run(randomUUID(),hashToken(sessionToken),row.id,userId,platform,now,expiresAt));
       (await this.audit('license_redeemed',row.id));
-      return {error:false,...this.sessionView((await this.getLicense(row.id)),expiresAt),sessionToken};
+      return {error:false,...this.sessionView((await this.getLicense(row.id)),expiresAt,{userId,platform}),sessionToken};
     });
   }
-  sessionView(license,expiresAt) {
-    return {license:this.licenseView(license),sessionExpiresAt:iso(expiresAt),userId:license.user_id,
-      platform:license.platform,isService:license.kind==='service',expiresAt:iso(license.expires_at),features:JSON.parse(license.features)};
+  sessionView(license,expiresAt,owner) {
+    return {license:this.licenseView(license),sessionExpiresAt:iso(expiresAt),userId:owner.userId,
+      platform:owner.platform,isService:license.kind==='service',expiresAt:iso(license.expires_at),features:JSON.parse(license.features)};
   }
   async session(tokenValue, claimedIdentity=null) {
     if (typeof tokenValue!=='string') fail(401,'session_required','A valid session token is required.');
@@ -150,12 +164,12 @@ export class PostgresLicenseStore {
     if (!row || row.expires_at<=this.now()) fail(401,'invalid_session','Session expired or invalid. Activate your license again.');
     const license=(await this.getLicense(row.license_id));
     this.checkLicense(license);
-    if (license.user_id!==row.user_id || license.platform!==row.platform) fail(401,'invalid_session','The license binding has changed.');
+    if (!(await this.bindings(license.id)).some(b=>b.userId===row.user_id&&b.platform===row.platform)) fail(401,'invalid_session','The license binding has changed.');
     if (claimedIdentity) {
       const claimed=identity(claimedIdentity);
       if (row.user_id!==claimed.userId || row.platform!==claimed.platform) fail(403,'user_mismatch','This session belongs to another user.');
     }
-    return {row,license,view:this.sessionView(license,row.expires_at)};
+    return {row,license,view:this.sessionView(license,row.expires_at,{userId:row.user_id,platform:row.platform})};
   }
   async login(tokenValue,input){return {error:false,...(await this.session(tokenValue,input)).view};}
   async logout(tokenValue) {
@@ -164,10 +178,10 @@ export class PostgresLicenseStore {
     return {error:false};
   }
   async removeService(tokenValue,input) {
-    const {license}=(await this.session(tokenValue,input));
+    const {license,row}=(await this.session(tokenValue,input));
     if (license.kind!=='service') fail(403,'not_service_license','This action applies to service licenses only.');
     await this.transaction(async()=>{
-      (await this.db.prepare('DELETE FROM sessions WHERE license_id=?').run(license.id));
+      await this.db.prepare('DELETE FROM sessions WHERE license_id=? AND user_id=? AND platform=?').run(license.id,row.user_id,row.platform);
       (await this.audit('service_access_removed',license.id));
     });
     return {error:false,message:'Service access removed. The key remains locked to this user.'};
@@ -179,16 +193,17 @@ export class PostgresLicenseStore {
       (await this.db.prepare('DELETE FROM sessions WHERE license_id=?').run(id));
       (await this.audit('license_revoked',id));
     });
-    return this.licenseView((await this.getLicense(id)));
+    return this.detailedView(await this.getLicense(id));
   }
   async resetBinding(id) {
     this.checkLicense((await this.getLicense(id)));
     await this.transaction(async()=>{
       (await this.db.prepare('DELETE FROM sessions WHERE license_id=?').run(id));
+      await this.db.prepare('DELETE FROM license_bindings WHERE license_id=?').run(id);
       (await this.db.prepare('UPDATE licenses SET user_id=NULL,platform=NULL,bound_at=NULL WHERE id=?').run(id));
       (await this.audit('license_binding_reset',id));
     });
-    return this.licenseView((await this.getLicense(id)));
+    return this.detailedView(await this.getLicense(id));
   }
   async renewLicense(id,input) {
     const row=(await this.getLicense(id));
@@ -197,7 +212,7 @@ export class PostgresLicenseStore {
     const expires=expiry(input.durationDays,Math.max(this.now(),row.expires_at??this.now()));
     (await this.db.prepare('UPDATE licenses SET expires_at=? WHERE id=?').run(expires,id));
     (await this.audit('license_renewed',id));
-    return this.licenseView((await this.getLicense(id)));
+    return this.detailedView(await this.getLicense(id));
   }
   apiKeyView(row) {
     return {id:row.id,keyHint:row.hint,label:row.label,scopes:JSON.parse(row.scopes),createdAt:iso(row.created_at),expiresAt:iso(row.expires_at),revokedAt:iso(row.revoked_at)};

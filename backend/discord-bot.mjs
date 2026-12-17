@@ -15,7 +15,7 @@ const licenseFields=l=>[
  {name:'Type',value:clip(l.keyType),inline:true},
  {name:'Status',value:clip(l.status),inline:true},
  {name:'Expires',value:clip(l.expiresAt??'Lifetime'),inline:true},
- {name:'Linked account',value:clip(l.userId??'Not activated'),inline:true},
+ {name:'Linked accounts',value:clip((l.accounts??[]).map(a=>a.userId+' ('+a.platform+')').join('\n')||l.userId||'Not activated'),inline:false},
  {name:'Platform',value:clip(l.platform??'Assigned on activation'),inline:true}
 ];
 export async function startLicenseBot(){
@@ -35,6 +35,8 @@ export async function startLicenseBot(){
   new SlashCommandBuilder().setName('key-create').setDescription('Create a license, shown privately')
    .addStringOption(o=>o.setName('type').setDescription('License type').setRequired(true).addChoices({name:'Normal',value:'normal'},{name:'Service',value:'service'}))
    .addIntegerOption(o=>o.setName('days').setDescription('Days of access').setRequired(true).setMinValue(1).setMaxValue(3650)),
+  new SlashCommandBuilder().setName('key-lifetime').setDescription('Create a lifetime license')
+   .addStringOption(o=>o.setName('type').setDescription('License type').setRequired(true).addChoices({name:'Normal',value:'normal'},{name:'Service',value:'service'})),
   new SlashCommandBuilder().setName('key-lookup').setDescription('Find licenses by linked account, ID or key suffix')
    .addStringOption(o=>o.setName('query').setDescription('Account ID, license UUID or final four key characters').setRequired(true)),
   new SlashCommandBuilder().setName('key-revoke').setDescription('Revoke a license and its sessions')
@@ -61,15 +63,15 @@ export async function startLicenseBot(){
   }
   await i.deferReply({flags:MessageFlags.Ephemeral});
   try{
-   if(i.commandName==='key-create'){
-    const result=await api('licenses',{keyType:i.options.getString('type',true),durationDays:i.options.getInteger('days',true)});
+   if(i.commandName==='key-create'||i.commandName==='key-lifetime'){
+    const result=await api('licenses',{keyType:i.options.getString('type',true),durationDays:i.commandName==='key-lifetime'?0:i.options.getInteger('days',true)});
     await audit('created',i.user.id,result.license);
-    await i.editReply(botEmbed('Your license is ready','Keep this key private. It binds to the first account that activates it.',0x35b777,[{name:'Activation key',value:'\`'+result.key+'\`'},...licenseFields(result.license)]));
+    await i.editReply(botEmbed('Your license is ready','Keep this key private. Account limit depends on the license type.',0x35b777,[{name:'Activation key',value:'\`'+result.key+'\`'},...licenseFields(result.license)]));
    }else if(i.commandName==='key-lookup'){
     const query=i.options.getString('query',true).trim().toLowerCase();
     const {licenses}=await api('licenses');
-    const matches=licenses.filter(l=>[l.id,l.userId,l.keyHint].some(v=>String(v||'').toLowerCase().includes(query)));
-    const fields=matches.slice(0,6).map(l=>({name:clip(l.id,256),value:clip('Account '+(l.userId??'Not activated')+'\nPlatform '+(l.platform??'Unassigned')+'\nStatus '+l.status+'\nExpires '+(l.expiresAt??'Lifetime'))}));
+    const matches=licenses.filter(l=>[l.id,l.userId,l.keyHint,...(l.accounts??[]).map(a=>a.userId)].some(v=>String(v||'').toLowerCase().includes(query)));
+    const fields=matches.slice(0,6).map(l=>({name:clip(l.id,256),value:clip('Account '+((l.accounts??[]).map(a=>a.userId).join(', ')||l.userId||'Not activated')+'\nPlatform '+(l.platform??'Unassigned')+'\nStatus '+l.status+'\nExpires '+(l.expiresAt??'Lifetime'))}));
     await i.editReply(botEmbed('License lookup',matches.length?matches.length+' matches. Showing up to six. Use the license ID to revoke access.':'No matching licenses found.',0x2585ec,fields));
    }else if(i.commandName==='key-revoke'){
     if(!i.options.getBoolean('confirm',true)){await i.editReply(botEmbed('Revocation cancelled','The license remains unchanged.'));return;}
