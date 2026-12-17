@@ -2,7 +2,7 @@ import pg from 'pg';
 import {AsyncLocalStorage} from 'node:async_hooks';
 import {createHash, randomBytes, randomUUID} from 'node:crypto';
 
-import {BackendError} from './license-store.mjs';
+import {BackendError} from './store-errors.mjs';
 
 export const hashToken = token => createHash('sha256').update(token).digest('hex');
 const token = prefix => prefix + '_' + randomBytes(32).toString('base64url');

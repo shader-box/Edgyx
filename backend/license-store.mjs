@@ -1,10 +1,8 @@
 import {DatabaseSync} from 'node:sqlite';
 import {createHash, randomBytes, randomUUID} from 'node:crypto';
 
-export class BackendError extends Error {
-  constructor(status, code, message) { super(message); this.status=status; this.code=code; }
-}
-export const hashToken = token => createHash('sha256').update(token).digest('hex');
+import {BackendError,hashToken} from './store-errors.mjs';
+export {BackendError,hashToken} from './store-errors.mjs';
 const token = prefix => prefix + '_' + randomBytes(32).toString('base64url');
 const DAY = 86400000;
 const PLATFORMS = new Set(['edgenuity','edmentum']);

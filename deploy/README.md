@@ -65,14 +65,14 @@ Give that login ownership of its database. Do not use a PostgreSQL superuser for
 Add DATABASE_URL=postgresql://edgyx:URL_ENCODED_PASSWORD@127.0.0.1:5432/edgyx
 to C:\EdgyxSecrets\backend.env and restart EdgyxBackend.
 The backend creates its tables on startup and fails startup if PostgreSQL cannot connect.
-Without DATABASE_URL the development SQLite database is still used.
+DATABASE_URL is mandatory. PostgreSQL is the only application database. Missing configuration prevents startup.
 
 Licenses, account bindings, sessions, API key hashes, license audit events and Discord
 creation/revocation audit records are stored in PostgreSQL. Discord also keeps its local
 audit backup. Provider credentials, bot tokens and database credentials stay in the protected
 environment file. Static website files stay on disk.
 
-Existing SQLite records are not automatically copied. Switching DATABASE_URL starts using
+Legacy SQLite records are not automatically copied. The application uses
 the PostgreSQL database, so previously issued keys require a separate migration.
 Use pg_dump to back up the PostgreSQL database. Backing up EdgyxData alone no longer backs
 up licenses when PostgreSQL is enabled.

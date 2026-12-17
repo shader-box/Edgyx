@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {timingSafeEqual} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
-import {BackendError,LicenseStore,hashToken} from './license-store.mjs';
+import {BackendError,hashToken} from './store-errors.mjs';
 import {PostgresLicenseStore} from './postgres-store.mjs';
 import {loadBackendCredentials} from './bootstrap.mjs';
 import {ActivityInputError} from '../answer-service/activity-answers.mjs';
@@ -128,7 +128,8 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url) {
   if(!Number.isInteger(port)||port<1||port>65535)throw Error('CUSTOM_BACKEND_PORT must be 1–65535.');
   const directory=path.resolve(process.env.CUSTOM_BACKEND_DATA_DIR||fileURLToPath(new URL('data/',import.meta.url)));
   const credentials=await loadBackendCredentials(directory);
-  const store=process.env.DATABASE_URL ? await new PostgresLicenseStore(process.env.DATABASE_URL).initialize() : new LicenseStore(path.join(directory,'backend.sqlite'));
+  if(!process.env.DATABASE_URL)throw Error('DATABASE_URL is required. Configure PostgreSQL before starting Edgyx.');
+  const store=await new PostgresLicenseStore(process.env.DATABASE_URL).initialize();
   const aiProvider=await loadAiProvider(pathToFileURL(directory+path.sep));
   const server=createBackendServer({store,adminKey:credentials.adminKey,aiProvider});
   server.on('error',error=>{console.error(error.code==='EADDRINUSE'?'Port '+port+' is already in use.':error.message);store.close();process.exitCode=1;});
