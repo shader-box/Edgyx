@@ -29,6 +29,7 @@ export async function startLicenseBot(){
  const client=new Client({intents:[GatewayIntentBits.Guilds]});
  const audit=async(event,actor,license)=>{
   const record={at:new Date().toISOString(),event,actor,licenseId:license.id,userId:license.userId,platform:license.platform,status:license.status};
+  await api('audit',record);
   await mkdir(directory,{recursive:true});
   await appendFile(path.join(directory,'discord-audit.jsonl'),JSON.stringify(record)+'\n');
   try{const channel=await client.channels.fetch(logId);if(!channel?.isTextBased())throw Error('Invalid log channel');await channel.send({content:'License audit\n'+JSON.stringify(record),allowedMentions:{parse:[]}});}

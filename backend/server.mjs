@@ -4,6 +4,7 @@ import {timingSafeEqual} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
 import {BackendError,LicenseStore,hashToken} from './license-store.mjs';
+import {PostgresLicenseStore} from './postgres-store.mjs';
 import {loadBackendCredentials} from './bootstrap.mjs';
 import {ActivityInputError} from '../answer-service/activity-answers.mjs';
 import {loadAiProvider} from './ai-provider.mjs';
@@ -62,27 +63,28 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
       }
       if(route.startsWith('/api/admin/')) {
         if(!isAdmin(token))throw new BackendError(401,'admin_required','Valid administrator credentials are required.');
-        if(request.method==='GET'&&route==='/api/admin/licenses')return send(200,{licenses:store.listLicenses()});
-        if(request.method==='GET'&&route==='/api/admin/api-keys')return send(200,{apiKeys:store.listApiKeys()});
-        if(request.method==='POST'&&route==='/api/admin/licenses')return send(201,store.createLicense(await jsonBody(request)));
-        if(request.method==='POST'&&route==='/api/admin/api-keys')return send(201,store.createApiKey(await jsonBody(request)));
+        if(request.method==='POST'&&route==='/api/admin/audit'){const body=await jsonBody(request);await store.audit('discord',JSON.stringify(body));return send(201,{ok:true});}
+        if(request.method==='GET'&&route==='/api/admin/licenses')return send(200,{licenses:await store.listLicenses()});
+        if(request.method==='GET'&&route==='/api/admin/api-keys')return send(200,{apiKeys:await store.listApiKeys()});
+        if(request.method==='POST'&&route==='/api/admin/licenses')return send(201,await store.createLicense(await jsonBody(request)));
+        if(request.method==='POST'&&route==='/api/admin/api-keys')return send(201,await store.createApiKey(await jsonBody(request)));
         const action=/^\/api\/admin\/licenses\/([a-f0-9-]+)\/(revoke|reset-binding|renew)$/.exec(route);
         if(request.method==='POST'&&action) {
           const body=await jsonBody(request);
-          const license=action[2]==='revoke'?store.revokeLicense(action[1]):action[2]==='reset-binding'?store.resetBinding(action[1]):store.renewLicense(action[1],body);
+          const license=action[2]==='revoke'?await store.revokeLicense(action[1]):action[2]==='reset-binding'?await store.resetBinding(action[1]):await store.renewLicense(action[1],body);
           return send(200,{license});
         }
         const apiRevoke=/^\/api\/admin\/api-keys\/([a-f0-9-]+)\/revoke$/.exec(route);
-        if(request.method==='POST'&&apiRevoke){await jsonBody(request);return send(200,store.revokeApiKey(apiRevoke[1]));}
+        if(request.method==='POST'&&apiRevoke){await jsonBody(request);return send(200,await store.revokeApiKey(apiRevoke[1]));}
         throw new BackendError(404,'not_found','Unknown administrator route.');
       }
-      if(request.method==='POST'&&route==='/api/auth/redeem')return send(200,store.redeem(await jsonBody(request)));
-      if(request.method==='POST'&&route==='/api/auth/login')return send(200,store.login(token,await jsonBody(request)));
-      if(request.method==='GET'&&route==='/api/auth/session')return send(200,{error:false,...store.session(token).view});
-      if(request.method==='POST'&&route==='/api/auth/logout'){await jsonBody(request);return send(200,store.logout(token));}
-      if(request.method==='POST'&&route==='/api/auth/remove-service')return send(200,store.removeService(token,await jsonBody(request)));
+      if(request.method==='POST'&&route==='/api/auth/redeem')return send(200,await store.redeem(await jsonBody(request)));
+      if(request.method==='POST'&&route==='/api/auth/login')return send(200,await store.login(token,await jsonBody(request)));
+      if(request.method==='GET'&&route==='/api/auth/session')return send(200,{error:false,...(await store.session(token)).view});
+      if(request.method==='POST'&&route==='/api/auth/logout'){await jsonBody(request);return send(200,await store.logout(token));}
+      if(request.method==='POST'&&route==='/api/auth/remove-service')return send(200,await store.removeService(token,await jsonBody(request)));
       if(request.method==='POST'&&route==='/api/answers/learnosity') {
-        store.authorize(token,'answers:extract');
+        await store.authorize(token,'answers:extract');
         const body=await jsonBody(request,8*1024*1024);
         const controller=new AbortController();
         const abort=()=>{if(!response.writableEnded)controller.abort();};response.once('close',abort);
@@ -90,7 +92,7 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
         finally{response.off('close',abort);}
       }
       if(request.method==='POST'&&route==='/api/answers/quick'){
-        store.authorize(token,'answers:extract');
+        await store.authorize(token,'answers:extract');
         const body=await jsonBody(request,256*1024);
         const controller=new AbortController();
         const abort=()=>{if(!response.writableEnded)controller.abort();};response.once('close',abort);
@@ -98,7 +100,7 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
         finally{response.off('close',abort);}
       }
       if(request.method==='POST'&&(route==='/api/write'||route==='/api/write/notes')){
-        store.authorize(token,'answers:extract');
+        await store.authorize(token,'answers:extract');
         const body=await jsonBody(request,256*1024);
         const controller=new AbortController();
         const abort=()=>{if(!response.writableEnded)controller.abort();};response.once('close',abort);
@@ -106,7 +108,7 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
         finally{response.off('close',abort);}
       }
       if(request.method==='POST'&&(route==='/api/answers'||route.startsWith('/api/answers/')||route.startsWith('/api/write/'))) {
-        store.authorize(token,'answers:extract');
+        await store.authorize(token,'answers:extract');
         throw new BackendError(501,'feature_unavailable','This lookup service is unavailable. AI generation accepts question content through /api/answers/learnosity, /api/answers/quick and /api/write.');
       }
       throw new BackendError(404,'not_found','Unknown route.');
@@ -126,7 +128,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url) {
   if(!Number.isInteger(port)||port<1||port>65535)throw Error('CUSTOM_BACKEND_PORT must be 1–65535.');
   const directory=path.resolve(process.env.CUSTOM_BACKEND_DATA_DIR||fileURLToPath(new URL('data/',import.meta.url)));
   const credentials=await loadBackendCredentials(directory);
-  const store=new LicenseStore(path.join(directory,'backend.sqlite'));
+  const store=process.env.DATABASE_URL ? await new PostgresLicenseStore(process.env.DATABASE_URL).initialize() : new LicenseStore(path.join(directory,'backend.sqlite'));
   const aiProvider=await loadAiProvider(pathToFileURL(directory+path.sep));
   const server=createBackendServer({store,adminKey:credentials.adminKey,aiProvider});
   server.on('error',error=>{console.error(error.code==='EADDRINUSE'?'Port '+port+' is already in use.':error.message);store.close();process.exitCode=1;});
