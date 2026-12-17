@@ -1,0 +1,3419 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"><style>/* Import Lexend font from Google Fonts */
+@import url("https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap");
+
+/* Global Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Lexend", sans-serif;
+}
+
+/* Force Lexend font on all menu elements */
+.menu,
+.menu *,
+.nexusmodal,
+.nexusmodal *,
+.nexustoast,
+.nexustoast * {
+  font-family: "Lexend", sans-serif !important;
+}
+
+/* Restore FontAwesome font for icons */
+.menu .fa,
+.menu .fas,
+.menu .far,
+.menu .fab,
+.menu .fal,
+.menu .fad,
+.menu [class*="fa-"],
+.nexusmodal .fa,
+.nexusmodal .fas,
+.nexusmodal .far,
+.nexusmodal .fab,
+.nexusmodal .fal,
+.nexusmodal .fad,
+.nexusmodal [class*="fa-"],
+.nexustoast .fa,
+.nexustoast .fas,
+.nexustoast .far,
+.nexustoast .fab,
+.nexustoast .fal,
+.nexustoast .fad,
+.nexustoast [class*="fa-"] {
+  font-family: "Font Awesome 5 Free", "Font Awesome 5 Brands" !important;
+}
+
+:root {
+  --transition-speed: 500ms;
+  --easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --ring-color: rgba(59, 130, 246, 0.45);
+
+  --primary-color: #0d6efd;
+  --secondary-color: #f0f0f0;
+  --background-color: #f5f7fa;
+  --header-bg: #4a90e2;
+  --header-color: #f0f0f0;
+  --button-bg: #e0e0e0;
+  --button-color: #333;
+  --button-hover-bg: #9cf;
+  --button-active-bg: #4a90e2;
+  --button-active-color: #fff;
+  --settings-color: #4a90e2;
+  --settings-hover-color: #003e7d;
+  --feature-options-bg: #fff;
+  --feature-options-active-bg: #2f5c91;
+  --border-color: #ddd;
+  --shadow: rgba(0, 0, 0, 0.2);
+  --feature-bg: #f0f0f0;
+  --input-bg: #fff;
+  --nexus-text-color: #333;
+  --feature-options-text: #f9fafb;
+  --scrollbar-track: #f1f1f1;
+  --scrollbar-thumb: #66b3ff;
+  --footer-bg: #f0f0f0;
+  --glow-shadow: 0 0 30px rgba(29, 78, 216, 0.6);
+}
+
+/* Theme Variants */
+body.red-theme {
+  --primary-color: #e74c3c;
+  --header-bg: #e74c3c;
+  --button-hover-bg: #e7b9b9;
+  --button-active-bg: #c0392b;
+  --settings-color: #c0392b;
+  --feature-options-active-bg: #9b2f1f;
+  --footer-bg: #fdf5f5;
+  --scrollbar-thumb: #e0b4b4;
+  --glow-shadow: 0 0 30px rgba(231, 76, 60, 0.6);
+}
+
+body.green-theme {
+  --primary-color: #28a745;
+  --header-bg: #218838;
+  --button-hover-bg: #a3d59a;
+  --button-active-bg: #28a745;
+  --settings-color: #1e7e34;
+  --settings-hover-color: #155d27;
+  --feature-options-active-bg: #1e7e34;
+  --footer-bg: #f3fdf7;
+  --scrollbar-thumb: #28a745;
+  --glow-shadow: 0 0 30px rgba(40, 167, 69, 0.6);
+}
+
+body.purple-theme {
+  --primary-color: #9b59b6;
+  --header-bg: #8e44ad;
+  --button-hover-bg: #ba7db2;
+  --button-active-bg: #9b59b6;
+  --settings-color: #7d3c8f;
+  --settings-hover-color: #5a2b6c;
+  --feature-options-active-bg: #7d3c8f;
+  --footer-bg: #f9f1fd;
+  --scrollbar-thumb: #9b59b6;
+  --glow-shadow: 0 0 30px rgba(155, 89, 182, 0.6);
+}
+
+body.orange-theme {
+  --primary-color: #f60;
+  --header-bg: #e65c00;
+  --button-hover-bg: #ff7f3a;
+  --button-active-bg: #f60;
+  --settings-color: #cc5200;
+  --settings-hover-color: #994100;
+  --feature-options-active-bg: #cc5200;
+  --footer-bg: #ffecdf;
+  --scrollbar-thumb: #f60;
+  --glow-shadow: 0 0 30px rgba(255, 102, 0, 0.6);
+}
+
+body.teal-theme {
+  --primary-color: #1abc9c;
+  --header-bg: #16a085;
+  --button-hover-bg: #6ac1a0;
+  --button-active-bg: #1abc9c;
+  --settings-color: #148f72;
+  --settings-hover-color: #0c6b4f;
+  --feature-options-active-bg: #148f72;
+  --footer-bg: #d5f6f1;
+  --scrollbar-thumb: #1abc9c;
+  --glow-shadow: 0 0 30px rgba(26, 188, 156, 0.6);
+}
+
+body.yellow-theme {
+  --primary-color: #f39c12;
+  --header-bg: #e67e22;
+  --button-hover-bg: #f7d358;
+  --button-active-bg: #f39c12;
+  --settings-color: #d35400;
+  --settings-hover-color: #c0392b;
+  --feature-options-active-bg: #e67e22;
+  --footer-bg: #fef9e5;
+  --scrollbar-thumb: #f39c12;
+  --glow-shadow: 0 0 30px rgba(243, 156, 18, 0.6);
+}
+
+body.pink-theme {
+  --primary-color: #e91e63;
+  --header-bg: #d81b60;
+  --button-hover-bg: #f9c9d5;
+  --button-active-bg: #e91e63;
+  --settings-color: #c2185b;
+  --settings-hover-color: #880e4f;
+  --feature-options-active-bg: #c2185b;
+  --footer-bg: #fce4ec;
+  --scrollbar-thumb: #e91e63;
+  --glow-shadow: 0 0 30px rgba(233, 30, 99, 0.6);
+}
+
+body.indigo-theme {
+  --primary-color: #6366f1;
+  --header-bg: #4f46e5;
+  --button-hover-bg: #818cf8;
+  --button-active-bg: #4338ca;
+  --settings-color: #4338ca;
+  --settings-hover-color: #3730a3;
+  --feature-options-active-bg: #4f46e5;
+  --footer-bg: #fce4ec;
+  --scrollbar-thumb: #6366f1;
+  --glow-shadow: 0 0 30px rgba(99, 102, 241, 0.6);
+}
+
+body.rose-theme {
+  --primary-color: #f43f5e;
+  --header-bg: #e11d48;
+  --button-hover-bg: #fb7185;
+  --button-active-bg: #be123c;
+  --settings-color: #be123c;
+  --settings-hover-color: #9f1239;
+  --feature-options-active-bg: #e11d48;
+  --footer-bg: #fce4ec;
+  --scrollbar-thumb: #f43f5e;
+  --glow-shadow: 0 0 30px rgba(244, 63, 94, 0.6);
+}
+
+body.emerald-theme {
+  --primary-color: #10b981;
+  --header-bg: #059669;
+  --button-hover-bg: #34d399;
+  --button-active-bg: #047857;
+  --settings-color: #047857;
+  --settings-hover-color: #065f46;
+  --feature-options-active-bg: #059669;
+  --footer-bg: #fce4ec;
+  --scrollbar-thumb: #10b981;
+  --glow-shadow: 0 0 30px rgba(16, 185, 129, 0.6);
+}
+
+body.amber-theme {
+  --primary-color: #f59e0b;
+  --header-bg: #d97706;
+  --button-hover-bg: #fbbf24;
+  --button-active-bg: #b45309;
+  --settings-color: #b45309;
+  --settings-hover-color: #92400e;
+  --feature-options-active-bg: #d97706;
+  --footer-bg: #fffbeb;
+  --scrollbar-thumb: #f59e0b;
+  --glow-shadow: 0 0 30px rgba(245, 158, 11, 0.6);
+}
+
+body.slate-theme {
+  --primary-color: #64748b;
+  --header-bg: #475569;
+  --button-hover-bg: #94a3b8;
+  --button-active-bg: #334155;
+  --settings-color: #334155;
+  --settings-hover-color: #1f2937;
+  --feature-options-active-bg: #475569;
+  --footer-bg: #f8fafc;
+  --scrollbar-thumb: #64748b;
+  --glow-shadow: 0 0 30px rgba(100, 116, 139, 0.6);
+}
+
+body.nord-theme {
+  --primary-color: #88c0d0;
+  --header-bg: #5e81ac;
+  --button-hover-bg: #8fbcbb;
+  --button-active-bg: #4c566a;
+  --settings-color: #5e81ac;
+  --settings-hover-color: #3b4252;
+  --feature-options-active-bg: #5e81ac;
+  --footer-bg: #eceff4;
+  --scrollbar-thumb: #88c0d0;
+  --glow-shadow: 0 0 30px rgba(136, 192, 208, 0.6);
+}
+
+body.cyber-theme {
+  --primary-color: #00ffd1;
+  --header-bg: #00c2a8;
+  --button-hover-bg: #7bfff0;
+  --button-active-bg: #00a38c;
+  --settings-color: #00a38c;
+  --settings-hover-color: #008f7b;
+  --feature-options-active-bg: #00c2a8;
+  --footer-bg: #e6fffb;
+  --scrollbar-thumb: #00ffd1;
+  --glow-shadow: 0 0 30px rgba(0, 255, 209, 0.6);
+}
+
+body.dark-mode {
+  --background-color: #1c1c2e;
+  --secondary-color: #111827;
+  --header-bg: #111827;
+  --header-color: #f0f0f0;
+  --button-bg: #3a3a4f;
+  --button-color: #f0f0f0;
+  --button-hover-bg: #5a5a75;
+  --button-active-color: #f0f0f0;
+  --feature-options-bg: #4e4e60;
+  --footer-bg: #111726;
+  --input-bg: #31313c;
+  --feature-bg: #1e1e2c;
+  --border-color: #444;
+  --nexus-text-color: #f0f0f0;
+  --scrollbar-track: #2a2a3a;
+}
+
+/* Modern Modal Styles */
+.nexusmodal {
+  position: relative;
+  max-width: 420px;
+  width: 90%;
+  margin: auto;
+  border: none;
+  border-radius: 16px;
+  padding: 0;
+  background: linear-gradient(145deg, #0b0f1a, #111827);
+  font-family: "Lexend", sans-serif;
+  /* Pin the modal's own font-size so descendant `em` units compute
+     against a known base. Host sites sometimes set
+     `html { font-size: 62.5% }` (= 10px), which would otherwise
+     shrink any descendant using `rem` to ~62% of intended. With this
+     pin in place plus `em` (not `rem`) on descendants, the modal
+     renders at its design size regardless of the host page. */
+  font-size: 16px !important;
+  box-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    var(--glow-shadow);
+  overflow: hidden;
+  opacity: 0;
+  transform: scale(0.9) translateY(20px);
+  transition:
+    opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 2147483647;
+}
+
+.nexusmodal.modal--show {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.nexusmodal::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: opacity 0.3s ease;
+  opacity: 0;
+}
+
+.nexusmodal.modal--show::backdrop {
+  opacity: 1;
+}
+
+.nexusmodal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, var(--header-bg), rgba(0, 0, 0, 0.2));
+  color: var(--header-color);
+  padding: 18px 20px;
+  font-family: "Lexend", sans-serif;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.nexusmodal-header h2 {
+  margin: 0;
+  font-size: 1.15em;
+  text-align: left;
+  flex-grow: 1;
+  font-family: "Lexend", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.nexusmodal-close-button {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: var(--header-color);
+  font-size: 1.25em;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nexusmodal-close-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+
+.nexusmodal-content {
+  padding: 24px;
+  color: #e5e7eb;
+  font-size: 0.95em;
+  line-height: 1.6;
+}
+
+.nexusmodal-content p {
+  margin: 0 0 1em 0;
+}
+
+.nexusmodal-content p:last-child {
+  margin-bottom: 0;
+}
+
+.nexusmodal-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 24px 24px 24px;
+}
+
+.nexusmodal-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e5e7eb;
+  font-family: "Lexend", sans-serif;
+  font-size: 0.9em;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.nexusmodal-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.nexusmodal-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.nexusmodal-button:hover::before {
+  opacity: 1;
+}
+
+.nexusmodal-button:active {
+  transform: translateY(0);
+}
+
+.nexusmodal-button--success {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #fff;
+}
+
+.nexusmodal-button--success:hover {
+  box-shadow: 0 4px 20px rgba(34, 197, 94, 0.4);
+}
+
+.nexusmodal-button--danger {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #fff;
+}
+
+.nexusmodal-button--danger:hover {
+  box-shadow: 0 4px 20px rgba(239, 68, 68, 0.4);
+}
+
+.nexusmodal-button--info {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: #fff;
+}
+
+.nexusmodal-button--info:hover {
+  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+}
+
+.nexusmodal-button--neutral {
+  background: rgba(255, 255, 255, 0.1);
+  color: #9ca3af;
+}
+
+.nexusmodal-button--neutral:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #e5e7eb;
+}
+.nexus-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: black;
+  opacity: 0;
+  /* Never intercept clicks — this overlay is purely a visual blackout
+     for the first-run welcome fade. The welcome modal traps focus on
+     its own; without this rule the overlay (which can be stuck at
+     display:block if the hide setTimeout was cleared by navigation)
+     silently blocks every click on the underlying page. */
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+  z-index: 2147483644;
+}
+.menu {
+  min-height: 10px;
+  font-family: "Lexend", sans-serif;
+  max-width: 340px;
+  max-height: 60vh;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #0b0f1a, #111827);
+  box-shadow: var(--glow-shadow);
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition:
+    background-color var(--transition-speed),
+    color var(--transition-speed),
+    max-width var(--transition-speed) var(--easing),
+    padding var(--transition-speed),
+    opacity 1s ease,
+    transform var(--transition-speed),
+    max-height var(--transition-speed) ease;
+  z-index: 2147483645; /* Ensure the menu is on top */
+}
+@media (max-width: 768px) {
+  .menu {
+    max-height: 100vh;
+  }
+}
+.menu-header {
+  background: var(--header-bg);
+  color: var(--header-color);
+  padding: 10px 15px;
+  cursor: move;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  box-shadow: 0 4px 6px var(--shadow);
+  text-shadow: 0 0 6px rgba(96, 165, 250, 0.8);
+  border-bottom: 1px solid var(--border-color);
+  transition:
+    background-color var(--transition-speed),
+    color var(--transition-speed);
+}
+.menu-header .logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin-right: 10px;
+  object-fit: cover;
+}
+.header-info {
+  display: flex;
+  flex-direction: column;
+}
+.header-text {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  text-align: left;
+}
+.expiration-text {
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.85);
+  text-align: left;
+}
+.menu.collapsed {
+  max-width: 250px;
+  max-height: 60px;
+}
+.menu.collapsed .menu-content,
+.menu.collapsed .menu-footer,
+.menu.collapsed .tabs {
+  max-height: 0;
+  padding: 0 10px;
+  opacity: 0;
+  transition:
+    max-height var(--transition-speed) var(--easing),
+    max-width var(--transition-speed) var(--easing),
+    opacity var(--transition-speed) ease,
+    padding var(--transition-speed) ease;
+  overflow: hidden;
+}
+.menu.collapsed .menu-header {
+  justify-content: space-between;
+}
+.menu.collapsed .menu-header p {
+  display: none;
+}
+.menu.label {
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+.tabs {
+  background: var(--background-color);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  transition: all 0.3s ease;
+}
+.tab-button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--button-color);
+  font-family: "Lexend", sans-serif;
+  transition: all 0.3s ease;
+}
+.tab-button.active {
+  color: #fff;
+  background: linear-gradient(
+    145deg,
+    var(--primary-color),
+    var(--button-active-bg)
+  );
+  box-shadow: var(--glow-shadow);
+  border-radius: 8px 8px 0 0;
+}
+.tab-button:hover {
+  background-color: var(--button-hover-bg);
+  color: #fff;
+  border-radius: 8px 8px 0 0;
+}
+.menu .menu-content,
+.menu .menu-footer,
+.menu .tabs .menu-header p {
+  max-height: 1200px;
+  overflow-y: auto;
+  transition:
+    max-height var(--transition-speed) var(--easing),
+    padding var(--transition-speed) var(--easing),
+    opacity var(--transition-speed) ease;
+}
+.menu.collapsed {
+  max-width: 250px; /* you already had this */
+  max-height: 60px; /* outer shell height */
+}
+.menu.collapsed .menu-content,
+.menu.collapsed .menu-footer,
+.menu.collapsed .tabs {
+  max-height: 0;
+  padding: 0 10px; /* keep horizontal padding so the box doesn’t jump */
+  opacity: 0;
+  overflow: hidden; /* ensures no content leak during the squeeze */
+}
+.menu.collapsed .menu-header p {
+  opacity: 0;
+  width: 0;
+  margin: 0;
+  transition: opacity var(--transition-speed) var(--easing);
+}
+.menu .menu-header p {
+  opacity: 1;
+  transition: opacity var(--transition-speed) var(--easing);
+}
+.menu-content {
+  color: var(--nexus-text-color);
+  padding: 10px 15px;
+  overflow-y: auto;
+  flex: 1;
+  background-color: var(--feature-bg);
+  box-shadow: inset 0 2px 4px var(--shadow);
+  transition:
+    background-color var(--transition-speed),
+    color var(--transition-speed);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scroll-behavior: smooth;
+}
+.menu-content::-webkit-scrollbar {
+  width: 8px;
+}
+.menu-content::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 4px;
+}
+.menu-content::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 4px;
+  border: 2px solid var(--scrollbar-track);
+}
+.menu-content::-webkit-scrollbar {
+  display: block;
+}
+body.dark-mode .menu-content {
+  background-color: var(--feature-bg);
+}
+.menu-footer {
+  flex-shrink: 0;
+  background-color: var(--footer-bg);
+  padding: 10px 15px;
+  text-align: center;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 -2px 4px var(--shadow);
+  transition:
+    background-color var(--transition-speed),
+    color var(--transition-speed);
+}
+body.dark-mode .menu-footer {
+  background-color: var(--footer-bg);
+  color: #f0f0f0;
+}
+.feature {
+  cursor: pointer;
+  background: var(--button-bg);
+  color: var(--button-color);
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  padding: 6px 10px;
+  border-radius: 8px;
+  margin-bottom: 5px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Disabled feature state */
+.feature.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: var(--button-bg);
+  position: relative;
+}
+
+.feature.disabled::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 10px,
+    rgba(0, 0, 0, 0.05) 10px,
+    rgba(0, 0, 0, 0.05) 20px
+  );
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+body.dark-mode .feature.disabled::before {
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 10px,
+    rgba(255, 255, 255, 0.03) 10px,
+    rgba(255, 255, 255, 0.03) 20px
+  );
+}
+
+/* Keep original content visible */
+.feature.disabled .feature-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* Hide settings icon when disabled */
+.feature.disabled .settings {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* Disabled message overlay */
+.feature.disabled .disabled-message {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--button-color);
+  background: var(--button-bg);
+  border-radius: 8px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    visibility 0.25s ease;
+  z-index: 10;
+  padding: 6px 10px;
+  text-align: center;
+}
+
+body.dark-mode .feature.disabled .disabled-message {
+  color: #f0f0f0;
+  background: var(--feature-bg);
+}
+
+.feature.disabled .disabled-message i {
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.feature.disabled .disabled-message span {
+  line-height: 1.3;
+  font-family: "Lexend", sans-serif;
+}
+
+/* Show message on hover - CRITICAL FIX */
+.feature.disabled {
+  pointer-events: auto !important;
+}
+
+.feature.disabled:hover {
+  opacity: 0.7;
+}
+
+.feature.disabled:hover .disabled-message {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto;
+}
+
+/* Prevent expansion of options */
+.feature.disabled .feature-options {
+  display: none !important;
+}
+
+/* Shake animation on click attempt */
+@keyframes disabled-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+.feature.disabled.shake {
+  animation: disabled-shake 0.4s ease;
+}
+
+.feature:hover {
+  background: var(--primary-color);
+  box-shadow: var(--glow-shadow);
+}
+.feature.on {
+  background: linear-gradient(
+    145deg,
+    var(--primary-color),
+    var(--button-active-bg)
+  );
+  box-shadow: var(--glow-shadow);
+  color: #fff;
+}
+.feature:not(.on):hover {
+  background-color: var(--button-hover-bg);
+}
+.feature-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.feature .settings {
+  color: var(--settings-color);
+  transition:
+    color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.feature .settings:hover {
+  color: var(--settings-hover-color);
+  transform: rotate(30deg);
+}
+.feature .settings::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: var(--settings-hover-color);
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition:
+    width 0.3s ease,
+    height 0.3s ease,
+    opacity 0.3s ease;
+  z-index: -1;
+}
+.feature:not(.on) .settings:hover {
+  color: var(--settings-hover-color);
+}
+.feature:not(.on) .settings:hover::before {
+  width: 40px;
+  height: 40px;
+  opacity: 0.2;
+}
+.feature.on .settings {
+  color: #fff;
+}
+.feature.on .settings:hover {
+  color: var(--settings-hover-color);
+}
+.feature.on .settings:hover::before {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.feature.on .feature-options {
+  background-color: var(--feature-options-active-bg);
+  border: 0;
+  transition:
+    background-color var(--transition-speed),
+    color var(--transition-speed);
+}
+.feature-options {
+  display: none;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--feature-options-bg);
+  animation: fadeIn var(--transition-speed) ease;
+  transition:
+    max-height var(--transition-speed) ease,
+    opacity var(--transition-speed) ease;
+}
+.feature-options.visible {
+  display: block;
+}
+.feature-options .inner-container {
+  background-color: rgba(0, 0, 0, 0.1);
+  padding: 15px;
+  border-radius: 10px;
+}
+/* Enhanced Checkbox Styling */
+.feature-options input[type="checkbox"],
+.settings-feature input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  background-color: rgba(0, 0, 0, 0.2);
+
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s ease;
+
+  margin: 0 !important;
+  vertical-align: middle;
+}
+
+/* Hover state */
+.feature-options input[type="checkbox"]:hover,
+.settings-feature input[type="checkbox"]:hover {
+  border-color: var(--primary-color);
+  background-color: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 0 8px rgba(var(--primary-color), 0.3);
+}
+
+/* Focus state */
+.feature-options input[type="checkbox"]:focus,
+.settings-feature input[type="checkbox"]:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(var(--primary-color), 0.2);
+}
+
+/* Checked state */
+.feature-options input[type="checkbox"]:checked,
+.settings-feature input[type="checkbox"]:checked {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 12px rgba(var(--primary-color), 0.5);
+}
+
+/* Checkmark */
+.feature-options input[type="checkbox"]:checked::after,
+.settings-feature input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 6px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+  opacity: 1;
+  animation: checkmarkSlide 0.3s ease forwards;
+}
+
+@keyframes checkmarkSlide {
+  0% {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(45deg) scale(1);
+  }
+}
+
+/* Disabled state */
+.feature-options input[type="checkbox"]:disabled,
+.settings-feature input[type="checkbox"]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Better label alignment */
+.feature-options > div[style*="display: flex"],
+.settings-feature > div[style*="display: flex"] {
+  gap: 10px;
+  align-items: center;
+}
+
+.feature-options label,
+.settings-feature label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Optional: Add a subtle animation on check/uncheck */
+.feature-options input[type="checkbox"],
+.settings-feature input[type="checkbox"] {
+  transform-origin: center;
+}
+
+.feature-options input[type="checkbox"]:checked,
+.settings-feature input[type="checkbox"]:checked {
+  animation: checkboxPop 0.3s ease;
+}
+
+@keyframes checkboxPop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Dark mode adjustments */
+body.dark-mode .feature-options input[type="checkbox"],
+body.dark-mode .settings-feature input[type="checkbox"] {
+  border-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+body.dark-mode .feature-options input[type="checkbox"]:hover,
+body.dark-mode .settings-feature input[type="checkbox"]:hover {
+  border-color: var(--primary-color);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Toggle Switch Styles */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.toggle-label {
+  font-size: 13px;
+  font-weight: 400;
+  font-family: "Lexend", sans-serif;
+  cursor: pointer;
+  flex: 1;
+  margin: 0 !important;
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+  margin-left: 10px;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.25);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  transition: all 0.3s ease;
+}
+
+.toggle-slider::before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 2px;
+  bottom: 2px;
+  background-color: rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Hover state */
+.toggle-switch:hover .toggle-slider {
+  border-color: var(--primary-color);
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
+/* Checked state */
+.toggle-switch input:checked + .toggle-slider {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 12px rgba(var(--primary-color), 0.4);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(20px);
+  background-color: #fff;
+}
+
+/* Focus state */
+.toggle-switch input:focus + .toggle-slider {
+  box-shadow: 0 0 0 3px rgba(var(--primary-color), 0.2);
+}
+
+/* Disabled state */
+.toggle-switch input:disabled + .toggle-slider {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Dark mode adjustments */
+body.dark-mode .toggle-slider {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+body.dark-mode .toggle-slider::before {
+  background-color: rgba(255, 255, 255, 0.9);
+}
+
+body.dark-mode .toggle-switch:hover .toggle-slider {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.feature-options input[type="text"],
+.feature-options select {
+  color: var(--nexus-text-color);
+  width: 80%;
+  padding: 8px 10px;
+  margin: 5px 0 12px;
+  border: 1px solid rgba(var(--nexus-text-color), 0.5);
+  border-radius: 3px;
+  font-size: 12px;
+  font-family: "Lexend", sans-serif;
+  background-color: var(--input-bg);
+  transition:
+    border-color var(--transition-speed),
+    box-shadow var(--transition-speed);
+  box-shadow: none;
+  -webkit-box-shadow: none;
+  outline: none;
+}
+.feature-options input[type="text"]:focus,
+.feature-options select:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 5px var(--primary-color);
+  outline: none;
+}
+.feature-options input[type="text"]:hover,
+.feature-options select:hover {
+  border-color: var(--primary-color);
+}
+.feature.on .feature-options label {
+  color: var(--feature-options-text);
+}
+.feature-options label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 400;
+  font-family: "Lexend", sans-serif;
+}
+.feature-options label:disabled,
+.feature-options select:disabled,
+.feature-options input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+#autoAdvanceDelays {
+  background-color: var(--button-bg);
+  border-radius: 10px;
+  padding: 10px;
+  overflow: hidden;
+}
+.feature.on #autoAdvanceDelays {
+  background-color: var(--button-active-bg);
+  border: 0;
+  transition:
+    background-color var(--transition-speed),
+    color var(--transition-speed);
+}
+#autoSubmitDelays {
+  background-color: var(--button-bg);
+  border-radius: 10px;
+  padding: 10px;
+  overflow: hidden;
+}
+.feature.on #autoSubmitDelays {
+  background-color: var(--button-active-bg);
+  border: 0;
+  transition:
+    background-color var(--transition-speed),
+    color var(--transition-speed);
+}
+/* ── Delay Accordion ──────────────────────────────────────────────── */
+#autoAdvanceDelays,
+#autoSubmitDelays {
+  padding: 0;
+}
+.delay-accordion {
+  overflow: hidden;
+}
+.delay-accordion + .delay-accordion > .delay-accordion-header {
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+.delay-accordion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 9px 12px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: "Lexend", sans-serif;
+  color: var(--nexus-text-color);
+  text-align: left;
+  gap: 8px;
+  transition: background-color 0.15s ease;
+}
+.delay-accordion:first-child > .delay-accordion-header {
+  border-radius: 10px 10px 0 0;
+}
+.delay-accordion-header:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+.delay-accordion-chevron {
+  font-size: 9px;
+  opacity: 0.35;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.15s ease;
+  flex-shrink: 0;
+}
+.delay-accordion.open > .delay-accordion-header .delay-accordion-chevron {
+  transform: rotate(180deg);
+  opacity: 0.7;
+}
+/* Smooth height animation via CSS grid trick.
+   IMPORTANT: the body needs overflow: hidden — otherwise the inner div's
+   padded content overflows the 0-height grid track and the collapsed
+   accordion still occupies real vertical space. min-height: 0 on the
+   inner is the matching safety net so the grid item actually shrinks.
+   max-height is a hard-stop in case a browser doesn't honour 0fr → 0px. */
+.delay-accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  overflow: hidden;
+  max-height: 0;
+  transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    max-height 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.delay-accordion.open > .delay-accordion-body {
+  grid-template-rows: 1fr;
+  max-height: 600px;
+}
+.delay-accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+  padding: 8px 12px 10px;
+  background: rgba(0, 0, 0, 0.03);
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+  opacity: 0;
+  transition: opacity 0.05s ease;
+}
+/* Strip the trailing 12px bottom margin the global
+   .feature-options input/select rule adds — the accordion's own padding
+   already handles spacing, otherwise the last select leaves dead space. */
+.delay-accordion-inner > input[type="text"]:last-child,
+.delay-accordion-inner > select:last-child {
+  margin-bottom: 0;
+}
+.delay-accordion.open > .delay-accordion-body > .delay-accordion-inner {
+  opacity: 1;
+  transition: opacity 0.18s ease 0.07s;
+}
+/* Feature-ON overrides */
+.feature.on .delay-accordion + .delay-accordion > .delay-accordion-header {
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+.feature.on .delay-accordion-header {
+  color: var(--feature-options-text);
+}
+.feature.on .delay-accordion-header:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+.feature.on .delay-accordion-inner {
+  background: rgba(0, 0, 0, 0.08);
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+body.dark-mode .delay-accordion + .delay-accordion > .delay-accordion-header {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+body.dark-mode .delay-accordion-header:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+body.dark-mode .delay-accordion-inner {
+  background: rgba(255, 255, 255, 0.03);
+  border-top-color: rgba(255, 255, 255, 0.06);
+}
+.settings-feature {
+  cursor: pointer;
+  background-color: var(--button-bg);
+  color: var(--button-color);
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background-color var(--transition-speed),
+    color var(--transition-speed);
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin-bottom: 5px;
+  display: flex;
+  flex-direction: column;
+}
+.settings-feature input[type="text"],
+.settings-feature select {
+  color: var(--nexus-text-color);
+  width: 80%;
+  padding: 8px 10px;
+  margin: 5px 0 12px;
+  border: 1px solid rgba(var(--nexus-text-color), 0.5);
+  border-radius: 3px;
+  font-size: 12px;
+  font-family: "Lexend", sans-serif;
+  background-color: var(--input-bg);
+  transition:
+    border-color var(--transition-speed),
+    box-shadow var(--transition-speed);
+  box-shadow: none;
+  -webkit-box-shadow: none;
+  outline: none;
+}
+.settings-feature input[type="text"]:focus,
+.settings-feature select:focus {
+  border-color: var(--header-bg);
+  outline: none;
+  box-shadow: 0 0 5px var(--header-bg);
+}
+.settings-feature button {
+  color: var(--nexus-text-color);
+  padding: 8px 10px;
+  margin: 5px 0 12px;
+  border: 1px solid rgba(var(--nexus-text-color), 0.5);
+  border-radius: 3px;
+  font-size: 12px;
+  font-family: "Lexend", sans-serif;
+  background-color: var(--input-bg);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-speed),
+    box-shadow var(--transition-speed);
+  box-shadow: none;
+  -webkit-box-shadow: none;
+  outline: none;
+}
+.settings-feature input[type="time"] {
+  color: var(--nexus-text-color);
+  padding: 8px 10px;
+  margin: 5px 0 12px;
+  border: 1px solid rgba(var(--nexus-text-color), 0.5);
+  border-radius: 3px;
+  font-size: 12px;
+  font-family: "Lexend", sans-serif;
+  background-color: var(--input-bg);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-speed),
+    box-shadow var(--transition-speed);
+  box-shadow: none;
+  -webkit-box-shadow: none;
+  outline: none;
+}
+.settings-feature button:hover {
+  border-color: var(--primary-color);
+  background-color: rgba(var(--primary-color), 0.1);
+}
+
+.settings-feature button:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 5px var(--primary-color);
+  outline: none;
+}
+
+.settings-feature button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.theme-toggle,
+.support {
+  cursor: pointer;
+  color: var(--button-active-bg);
+  font-weight: 500;
+  transition: color var(--transition-speed);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 14px;
+  text-decoration: none;
+}
+.theme-toggle:hover,
+.support:hover {
+  color: var(--button-color);
+}
+.support:visited {
+  color: var(--button-active-bg);
+}
+.collapse-button {
+  background-color: var(--header-bg);
+  color: var(--header-color);
+  border: none;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px var(--shadow);
+  transition:
+    background-color var(--transition-speed),
+    transform var(--transition-speed);
+}
+.collapse-button:hover {
+  background-color: var(--button-active-bg);
+}
+.collapse-button i {
+  transition: transform var(--transition-speed);
+}
+.menu.collapsed .collapse-button i {
+  transform: rotate(90deg);
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.menu {
+  transition:
+    width var(--transition-speed) ease,
+    height var(--transition-speed) ease;
+}
+/* Modern Toast Styles */
+.nexustoast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483646;
+  pointer-events: none;
+}
+
+.nexustoast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(145deg, rgba(17, 24, 39, 0.95), rgba(11, 15, 26, 0.98));
+  color: #e5e7eb;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 0 30px rgba(var(--primary-color-rgb, 59, 130, 246), 0.2);
+  padding: 14px 18px;
+  min-width: 280px;
+  max-width: 400px;
+  font-family: "Lexend", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  transition:
+    opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0;
+  transform: translateY(30px) scale(0.95);
+}
+
+.nexustoast::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+}
+
+.nexustoast-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, var(--primary-color), rgba(var(--primary-color-rgb, 59, 130, 246), 0.7));
+  border-radius: 10px;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.nexustoast-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.nexustoast-message {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.toast-show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.toast-close {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #9ca3af;
+  font-size: 16px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.toast-close:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #e5e7eb;
+  transform: scale(1.05);
+}
+
+/* Toast variants */
+.nexustoast--success {
+  border-color: rgba(34, 197, 94, 0.3);
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.4),
+    0 0 30px rgba(34, 197, 94, 0.15);
+}
+
+.nexustoast--success .nexustoast-icon {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+
+.nexustoast--error {
+  border-color: rgba(239, 68, 68, 0.3);
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.4),
+    0 0 30px rgba(239, 68, 68, 0.15);
+}
+
+.nexustoast--error .nexustoast-icon {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.nexustoast--warning {
+  border-color: rgba(245, 158, 11, 0.3);
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.4),
+    0 0 30px rgba(245, 158, 11, 0.15);
+}
+
+.nexustoast--warning .nexustoast-icon {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.tooltip-container {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.info-icon {
+  color: var(--settings-color);
+  font-size: 18px;
+  transition: color var(--transition-speed);
+}
+
+.tooltip-container:hover .info-icon {
+  color: var(--settings-hover-color);
+}
+
+.tooltip-text {
+  visibility: hidden;
+  opacity: 0;
+  background-color: var(--feature-options-bg);
+  color: var(--nexus-text-color);
+  text-align: center;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-family: "Lexend", sans-serif;
+  position: absolute;
+  z-index: 2147483647;
+  bottom: 125%; /* Above the icon */
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  box-shadow: 0 4px 12px var(--shadow);
+  transition:
+    opacity var(--transition-speed),
+    visibility var(--transition-speed);
+}
+
+.tooltip-container:hover .tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Mount/enter animation */
+.menu {
+  opacity: 0;
+  transform: translateY(6px) scale(0.985);
+}
+.menu.nexus-enter {
+  transition:
+    opacity var(--transition-speed) var(--easing),
+    transform var(--transition-speed) var(--easing),
+    box-shadow var(--transition-speed) var(--easing),
+    max-width var(--transition-speed) var(--easing),
+    max-height var(--transition-speed) ease;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Buttons: modern look + ripple */
+.menu button,
+.menu .tab-button {
+  position: relative;
+  overflow: hidden;
+  outline: none;
+}
+.menu button:focus-visible,
+.menu .tab-button:focus-visible {
+  box-shadow: 0 0 0 3px var(--ring-color);
+}
+.menu button:active,
+.menu .tab-button:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.35;
+  transform: scale(0);
+  background: var(--primary-color);
+  animation: ripple var(--transition-speed) var(--easing) forwards;
+}
+@keyframes ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+body.reduced-motion .menu * {
+  transition: none !important;
+  animation: none !important;
+}
+.menu:not(.collapsed) {
+  inline-size: 340px;
+  max-inline-size: 340px;
+}
+
+.menu-header,
+.menu-header > * {
+  min-width: 0;
+}
+
+.header-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.header-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-inline-size: 100%;
+}
+
+/* ==================== */
+/* Settings Tab Styles  */
+/* ==================== */
+
+.settings-section {
+  background: var(--button-bg);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.settings-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nexus-text-color);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), transparent);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.settings-section-header i {
+  color: var(--primary-color);
+  font-size: 14px;
+  width: 18px;
+  text-align: center;
+}
+
+.settings-section-content {
+  padding: 12px 14px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-row-label {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--nexus-text-color);
+  margin: 0 !important;
+  flex-shrink: 0;
+}
+
+.settings-select {
+  flex: 1;
+  max-width: 140px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  background-color: var(--input-bg);
+  color: var(--nexus-text-color);
+  font-size: 12px;
+  font-family: "Lexend", sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.settings-select:hover {
+  border-color: var(--primary-color);
+}
+
+.settings-select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(var(--primary-color), 0.15);
+}
+
+/* Config Manager Styles */
+.config-manager {
+  margin-bottom: 16px;
+}
+
+.config-list {
+  max-height: 180px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.15);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.config-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.config-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.config-list::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 3px;
+}
+
+.config-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  color: rgba(255, 255, 255, 0.4);
+  text-align: center;
+  gap: 6px;
+}
+
+.config-empty i {
+  font-size: 28px;
+  margin-bottom: 4px;
+  opacity: 0.5;
+}
+
+.config-empty span {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.config-empty small {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.config-item {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.config-item:last-child {
+  border-bottom: none;
+}
+
+.config-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.config-item.active {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--primary-color), 0.15),
+    rgba(var(--primary-color), 0.05)
+  );
+  border-left: 3px solid var(--primary-color);
+}
+
+.config-item-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.config-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.config-item-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--nexus-text-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.config-item-date {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.config-item-actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.config-item:hover .config-item-actions {
+  opacity: 1;
+}
+
+.config-item-btn {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--nexus-text-color);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  font-size: 11px;
+}
+
+.config-item-btn:hover {
+  background: var(--primary-color);
+  color: #fff;
+  transform: scale(1.05);
+}
+
+.config-item-btn-danger {
+  color: var(--nexus-text-color);
+}
+
+.config-item-btn-danger:hover {
+  background: #e74c3c;
+  color: #fff;
+}
+
+.config-rename-input {
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--primary-color);
+  border-radius: 4px;
+  background: var(--input-bg);
+  color: var(--nexus-text-color);
+  font-size: 13px;
+  font-family: "Lexend", sans-serif;
+  outline: none;
+}
+
+.config-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.config-btn {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--nexus-text-color);
+  font-size: 11px;
+  font-family: "Lexend", sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.config-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--primary-color);
+  transform: translateY(-1px);
+}
+
+.config-btn i {
+  font-size: 10px;
+}
+
+.config-btn-primary {
+  background: linear-gradient(
+    135deg,
+    var(--primary-color),
+    var(--button-active-bg)
+  );
+  border-color: transparent;
+  color: #fff;
+}
+
+.config-btn-primary:hover {
+  background: linear-gradient(
+    135deg,
+    var(--button-active-bg),
+    var(--primary-color)
+  );
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(var(--primary-color), 0.3);
+}
+
+.config-btn-danger {
+  background: rgba(231, 76, 60, 0.1);
+  border-color: rgba(231, 76, 60, 0.3);
+  color: #e74c3c;
+}
+
+.config-btn-danger:hover {
+  background: #e74c3c;
+  border-color: #e74c3c;
+  color: #fff;
+}
+
+/* Preset Buttons */
+.config-presets {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.preset-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.preset-btn {
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.03), transparent);
+  color: var(--nexus-text-color);
+  font-size: 11px;
+  font-family: "Lexend", sans-serif;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.25s ease;
+}
+
+.preset-btn:hover {
+  background: linear-gradient(
+    135deg,
+    var(--primary-color),
+    var(--button-active-bg)
+  );
+  border-color: var(--primary-color);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(var(--primary-color), 0.25);
+}
+
+.preset-btn i {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.preset-btn:hover i {
+  opacity: 1;
+}
+
+/* Speed preset */
+.preset-btn[data-preset="speed"]:hover {
+  background: linear-gradient(135deg, #f39c12, #e67e22);
+  border-color: #f39c12;
+}
+
+/* Balanced preset */
+.preset-btn[data-preset="balanced"]:hover {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  border-color: #3498db;
+}
+
+/* Minimal preset */
+.preset-btn[data-preset="minimal"]:hover {
+  background: linear-gradient(135deg, #27ae60, #219a52);
+  border-color: #27ae60;
+}
+
+/* Keyboard Shortcuts Styles */
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.shortcut-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.shortcut-row:first-child {
+  padding-top: 0;
+}
+
+.shortcut-label {
+  font-size: 12px;
+  color: var(--nexus-text-color);
+  font-weight: 400;
+}
+
+.shortcut-keys {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.shortcut-keys kbd {
+  display: inline-block;
+  padding: 3px 7px;
+  font-size: 10px;
+  font-family: "Lexend", sans-serif;
+  font-weight: 500;
+  color: var(--nexus-text-color);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+}
+
+/* Dark mode adjustments for settings */
+body.dark-mode .settings-section {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+body.dark-mode .settings-section-header {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.02), transparent);
+}
+
+body.dark-mode .config-list {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+body.dark-mode .config-item.active {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--primary-color), 0.12),
+    rgba(var(--primary-color), 0.04)
+  );
+}
+
+/* ==================== */
+/* About Tab Styles     */
+/* ==================== */
+
+.about-hero {
+  text-align: center;
+  padding: 20px 16px 24px;
+  margin-bottom: 12px;
+  background: linear-gradient(
+    135deg,
+    rgba(var(--primary-color), 0.1),
+    rgba(var(--primary-color), 0.02)
+  );
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.about-logo-container {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 12px;
+  background: linear-gradient(
+    135deg,
+    var(--primary-color),
+    var(--button-active-bg)
+  );
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(var(--primary-color), 0.3);
+}
+
+.about-logo-icon {
+  font-size: 26px;
+  color: #fff;
+}
+
+.about-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--nexus-text-color);
+  margin-bottom: 4px;
+  letter-spacing: -0.5px;
+}
+
+.about-tagline {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 12px;
+}
+
+.about-version {
+  display: inline-block;
+}
+
+.version-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary-color);
+  background: rgba(var(--primary-color), 0.12);
+  border: 1px solid rgba(var(--primary-color), 0.2);
+  border-radius: 20px;
+}
+
+/* Quick Links */
+.about-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.about-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  color: var(--nexus-text-color);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.25s ease;
+}
+
+.about-link:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(var(--primary-color), 0.12),
+    rgba(var(--primary-color), 0.05)
+  );
+  border-color: var(--primary-color);
+  transform: translateX(4px);
+}
+
+.about-link i:first-child {
+  font-size: 18px;
+  width: 24px;
+  text-align: center;
+  color: var(--primary-color);
+}
+
+.about-link span {
+  flex: 1;
+}
+
+.about-link-arrow {
+  font-size: 10px !important;
+  color: rgba(255, 255, 255, 0.3) !important;
+  transition: all 0.25s ease;
+}
+
+.about-link:hover .about-link-arrow {
+  color: var(--primary-color) !important;
+  transform: translateX(2px);
+}
+
+.about-link:visited {
+  color: var(--nexus-text-color);
+}
+
+.about-link:visited i:first-child {
+  color: var(--primary-color);
+}
+
+/* System Info */
+.about-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.about-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+}
+
+.about-info-label {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.about-info-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--nexus-text-color);
+}
+
+/* Footer */
+.about-footer {
+  text-align: center;
+  padding: 16px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.about-heart {
+  color: #e74c3c;
+  animation: heartbeat 1.5s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+/* Dark mode adjustments for about */
+body.dark-mode .about-hero {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.03), transparent);
+}
+
+body.dark-mode .about-link {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+body.dark-mode .about-info-item {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* ==================== */
+/* Debug Info Styles    */
+/* ==================== */
+
+.debug-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.debug-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.debug-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.debug-info-label {
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 500;
+}
+
+.debug-info-value {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--nexus-text-color);
+  font-family: "Consolas", "Monaco", monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.debug-info-url {
+  font-size: 10px;
+}
+
+/* Console Output */
+.debug-console {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.debug-console-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.2);
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.debug-console-header i {
+  margin-right: 6px;
+  font-size: 10px;
+}
+
+.debug-console-count {
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  min-width: 20px;
+  text-align: center;
+}
+
+.debug-console-output {
+  max-height: 120px;
+  overflow-y: auto;
+  padding: 8px;
+  font-family: "Consolas", "Monaco", monospace;
+  font-size: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.debug-console-output::-webkit-scrollbar {
+  width: 5px;
+}
+
+.debug-console-output::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.debug-console-output::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 3px;
+}
+
+.debug-console-empty {
+  color: rgba(255, 255, 255, 0.3);
+  font-style: italic;
+  text-align: center;
+  padding: 12px;
+}
+
+.debug-log-entry {
+  padding: 4px 8px;
+  margin-bottom: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  border-left: 3px solid rgba(255, 255, 255, 0.2);
+  word-break: break-word;
+}
+
+.debug-log-entry:last-child {
+  margin-bottom: 0;
+}
+
+.debug-log-entry.log-error {
+  background: rgba(231, 76, 60, 0.1);
+  border-left-color: #e74c3c;
+  color: #e74c3c;
+}
+
+.debug-log-entry.log-warn {
+  background: rgba(241, 196, 15, 0.1);
+  border-left-color: #f1c40f;
+  color: #f1c40f;
+}
+
+.debug-log-entry.log-info {
+  border-left-color: var(--primary-color);
+  color: var(--nexus-text-color);
+}
+
+.debug-log-time {
+  color: rgba(255, 255, 255, 0.4);
+  margin-right: 8px;
+  font-size: 9px;
+}
+
+.debug-copy-btn {
+  margin-top: 4px;
+}
+
+.debug-copy-btn.copied {
+  background: linear-gradient(135deg, #27ae60, #219a52) !important;
+}
+
+/* Dark mode adjustments for debug */
+body.dark-mode .debug-info-item {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+body.dark-mode .debug-console {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* ─── Scheduler GUI modal (#nxsg-*) ─────────────────────────────────────────── */
+
+#nxsg-modal, #nxsg-modal * { box-sizing:border-box !important; }
+#nxsg-modal input:not([type="checkbox"]) {
+  -webkit-appearance:none !important; appearance:none !important;
+  border:1px solid rgba(255,255,255,.08) !important;
+  border-top:1px solid rgba(255,255,255,.08) !important;
+  border-bottom:1px solid rgba(255,255,255,.08) !important;
+  border-left:1px solid rgba(255,255,255,.08) !important;
+  border-right:1px solid rgba(255,255,255,.08) !important;
+  outline:none !important; box-shadow:none !important;
+  font-family:"Lexend",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+}
+#nxsg-modal input:not([type="checkbox"]):focus {
+  border-color:rgba(59,130,246,.5) !important;
+  box-shadow:0 0 0 3px rgba(59,130,246,.12) !important;
+}
+#nxsg-modal .nxsg-switch input {
+  opacity:0 !important; width:0 !important; height:0 !important;
+  position:absolute !important; pointer-events:none !important;
+  border:none !important; box-shadow:none !important;
+}
+#nxsg-modal div, #nxsg-modal span, #nxsg-modal label,
+#nxsg-modal p, #nxsg-modal h2, #nxsg-modal button {
+  font-family:"Lexend",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+}
+@keyframes nxsg-fade-in  { from { opacity:0 } to { opacity:1 } }
+@keyframes nxsg-fade-out { from { opacity:1 } to { opacity:0 } }
+@keyframes nxsg-slide-in { from { opacity:0; transform:translateY(12px) scale(.97) } to { opacity:1; transform:translateY(0) scale(1) } }
+@keyframes nxsg-slide-out { from { opacity:1; transform:translateY(0) scale(1) } to { opacity:0; transform:translateY(12px) scale(.97) } }
+#nxsg-overlay {
+  position:fixed !important; inset:0 !important;
+  background:rgba(0,0,0,.72) !important;
+  backdrop-filter:blur(8px) !important;
+  z-index:2147483647 !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  font-family:"Lexend",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+  font-size:13px !important;
+  color:#E5E7EB !important;
+  animation:nxsg-fade-in .18s ease !important;
+}
+#nxsg-overlay.nxsg-closing {
+  animation:nxsg-fade-out .18s ease forwards !important;
+}
+#nxsg-overlay.nxsg-closing #nxsg-modal {
+  animation:nxsg-slide-out .18s ease forwards !important;
+}
+#nxsg-modal {
+  background:#111827 !important;
+  border:1px solid rgba(255,255,255,.06) !important;
+  border-radius:12px !important;
+  width:520px !important; max-width:94vw !important;
+  max-height:88vh !important;
+  display:flex !important; flex-direction:column !important;
+  overflow:hidden !important;
+  box-shadow:0 24px 64px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04) !important;
+  animation:nxsg-slide-in .18s ease !important;
+}
+#nxsg-header {
+  display:flex !important; align-items:center !important; justify-content:space-between !important;
+  padding:16px 20px !important;
+  border-bottom:1px solid rgba(255,255,255,.06) !important;
+  flex-shrink:0 !important;
+}
+#nxsg-header h2 {
+  margin:0 !important; font-size:14px !important; font-weight:600 !important;
+  color:#fff !important; letter-spacing:-.01em !important;
+  font-family:"Lexend",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+}
+#nxsg-body {
+  flex:1 !important; overflow-y:auto !important; padding:16px 20px !important;
+  display:flex !important; flex-direction:column !important; gap:8px !important;
+}
+.nxsg-section {
+  background:#1F2937 !important;
+  border:1px solid rgba(255,255,255,.06) !important;
+  border-radius:8px !important;
+  padding:14px 16px !important;
+}
+.nxsg-section-header {
+  display:flex !important; align-items:center !important; justify-content:space-between !important;
+}
+.nxsg-section-title {
+  font-size:11px !important; font-weight:600 !important;
+  text-transform:uppercase !important; letter-spacing:.08em !important;
+  color:#3B82F6 !important;
+  margin-bottom:4px !important; display:block !important;
+}
+.nxsg-section-header .nxsg-section-title { margin-bottom:0 !important; }
+.nxsg-hint {
+  font-size:11px !important; line-height:1.6 !important;
+  color:#6B7280 !important;
+  margin:6px 0 12px !important;
+  font-family:"Lexend",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+}
+.nxsg-hint:last-child { margin-bottom:0 !important; }
+.nxsg-two-col { display:flex !important; gap:10px !important; }
+.nxsg-two-col .nxsg-field { flex:1 !important; min-width:0 !important; }
+.nxsg-field { margin-bottom:0 !important; }
+.nxsg-field-label {
+  display:block !important; font-size:11px !important; font-weight:500 !important;
+  color:#9CA3AF !important;
+  margin-bottom:5px !important;
+  font-family:"Lexend",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+}
+.nxsg-input {
+  display:block !important; width:100% !important; box-sizing:border-box !important;
+  background:#0F172A !important;
+  border:1px solid rgba(255,255,255,.08) !important;
+  border-radius:6px !important;
+  color:#E5E7EB !important;
+  font-size:13px !important;
+  font-family:"Lexend",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+  padding:7px 10px !important; outline:none !important;
+  -webkit-appearance:none !important; appearance:none !important;
+  transition:border-color .15s,box-shadow .15s !important;
+}
+.nxsg-input:focus {
+  border-color:rgba(59,130,246,.5) !important;
+  box-shadow:0 0 0 3px rgba(59,130,246,.12) !important;
+}
+.nxsg-time-row {
+  display:flex !important; gap:10px !important; align-items:flex-end !important;
+}
+.nxsg-time-row .nxsg-field { flex:1 !important; }
+.nxsg-time-divider {
+  padding-bottom:10px !important; font-size:12px !important;
+  color:#6B7280 !important; flex-shrink:0 !important;
+  font-family:"Lexend",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+}
+.nxsg-days-row {
+  display:flex !important; gap:6px !important; flex-wrap:wrap !important;
+}
+.nxsg-day-btn {
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  width:52px !important; height:32px !important;
+  background:#0F172A !important;
+  border:1px solid rgba(255,255,255,.08) !important;
+  border-radius:6px !important;
+  color:#9CA3AF !important;
+  font-size:12px !important; font-weight:500 !important;
+  cursor:pointer !important; transition:all 0.12s !important;
+  font-family:"Lexend",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+  -webkit-appearance:none !important; appearance:none !important; outline:none !important;
+}
+.nxsg-day-btn.active {
+  background:#3B82F6 !important;
+  border-color:#3B82F6 !important;
+  color:#fff !important;
+}
+.nxsg-day-btn:hover:not(.active) {
+  border-color:rgba(59,130,246,.4) !important;
+  color:#E5E7EB !important;
+}
+.nxsg-switch {
+  position:relative !important; width:32px !important; height:18px !important;
+  display:inline-block !important; flex-shrink:0 !important;
+}
+.nxsg-switch input {
+  opacity:0 !important; width:0 !important; height:0 !important;
+  position:absolute !important; pointer-events:none !important;
+}
+.nxsg-slider {
+  position:absolute !important; inset:0 !important;
+  background:#374151 !important;
+  border-radius:18px !important; cursor:pointer !important; transition:background .2s !important;
+}
+.nxsg-slider::before {
+  content:"" !important; position:absolute !important;
+  height:12px !important; width:12px !important; left:3px !important; bottom:3px !important;
+  background:#fff !important; border-radius:50% !important; transition:transform .2s !important;
+}
+.nxsg-switch input:checked + .nxsg-slider { background:#3B82F6 !important; }
+.nxsg-switch input:checked + .nxsg-slider::before { transform:translateX(14px) !important; }
+.nxsg-btn-close {
+  background:transparent !important; border:none !important;
+  color:#6B7280 !important;
+  font-size:16px !important; cursor:pointer !important;
+  width:28px !important; height:28px !important;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  border-radius:6px !important; transition:background .15s,color .15s !important;
+  font-family:"Lexend",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+  -webkit-appearance:none !important; appearance:none !important; outline:none !important;
+}
+.nxsg-btn-close:hover { background:rgba(255,255,255,.08) !important; color:#fff !important; }
+.nxsg-two-col--mb { margin-bottom:12px !important; }
+ .menu{width:100%;max-width:100%;height:100vh;max-height:100vh;inset:0}.menu.collapsed{height:60px}.menu-header,.tabs,.menu-footer{flex-shrink:0}.menu-content{min-height:0}.feature{cursor:pointer}.feature-options{cursor:auto}.theme-toggle{cursor:pointer}</style><link rel="stylesheet" href="edgyx.css"><style>#nexusmenu{width:100%;max-height:100vh;height:100vh}#nexusmenu.collapsed{width:100%;height:70px}</style><body class="dark-mode blue-theme"><div class="menu nexus-enter" id="nexusmenu">
+      <div class="menu-header" id="menuHeader">
+        <div style="display: flex; align-items: center">
+          <img src="logo.png" alt="Logo" class="logo" />
+          <div class="header-info">
+            <div class="header-text">Edgyx</div>
+            <p class="expiration-text">Interactive preview · v1.5.13</p>
+          </div>
+        </div>
+        <button class="collapse-button" id="collapseButton" title="Collapse Menu">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+      </div>
+      <!-- Tabs Navigation -->
+      <div class="tabs" id="tabs">
+        <button class="tab-button active" data-tab="features">Features</button>
+        <button class="tab-button" data-tab="settings">Settings</button>
+        <button class="tab-button" data-tab="about">About</button>
+      </div>
+      <!-- Tabs Content -->
+      <div class="menu-content" id="menuContent"><div class="tab-content" id="features">
+  <!-- Auto Advance Feature -->
+  <div
+    class="feature"
+    id="autoAdvanceFeature"
+    title="Automatically advance to the next assignment after completion"
+  >
+    <div class="feature-content">
+      Auto Advance
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Moves to the next activity after completion. Configure delays, mute videos, or restrict navigation to assessments only."
+        onclick="document.getElementById('autoAdvanceOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="autoAdvanceOptions" onclick="event.stopPropagation()">
+      <div id="autoAdvanceDelays">
+        <div class="delay-accordion open">
+          <button class="delay-accordion-header" type="button"><span>Default</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoAdvanceMinDelay-default" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoAdvanceMinDelayTime-default" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoAdvanceMaxDelay-default" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoAdvanceMaxDelayTime-default" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Instruction (EdgeEx)</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoAdvanceMinDelay-ungraded" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoAdvanceMinDelayTime-ungraded" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoAdvanceMaxDelay-ungraded" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoAdvanceMaxDelayTime-ungraded" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Assignment</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoAdvanceMinDelay-assignment" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoAdvanceMinDelayTime-assignment" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoAdvanceMaxDelay-assignment" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoAdvanceMaxDelayTime-assignment" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+      </div>
+      <div style="margin-top: 10px">
+        <div class="toggle-row">
+          <label class="toggle-label">Skip Locked Assignments</label>
+          <label class="toggle-switch">
+            <input id="autoAdvanceSkipLocked" type="checkbox" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle-label">Mute Videos</label>
+          <label class="toggle-switch">
+            <input id="autoAdvanceMuteVideos" type="checkbox" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle-label">Show Auto Advance Timer</label>
+          <label class="toggle-switch">
+            <input id="autoAdvanceShowTimer" type="checkbox" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle-label" title="Skip all non-assessment activities on the coursemap">Assessments Only</label>
+          <label class="toggle-switch">
+            <input id="autoAdvanceAssessmentsOnly" type="checkbox" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Auto Submit Feature -->
+  <div
+    class="feature"
+    id="autoSubmitFeature"
+    title="Automatically submit assignments after a specified delay"
+  >
+    <div class="feature-content">
+      Auto Submit
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Submits the current activity after a random delay within your range. Configure separately per activity type."
+        onclick="document.getElementById('autoSubmitOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="autoSubmitOptions" onclick="event.stopPropagation()">
+      <div id="autoSubmitDelays">
+        <div class="delay-accordion open">
+          <button class="delay-accordion-header" type="button"><span>Quiz</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-quiz" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-quiz" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-quiz" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoSubmitMaxDelayTime-quiz" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Test</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-test" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-test" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-test" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoSubmitMaxDelayTime-test" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Exam</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-exam" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-exam" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-exam" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoSubmitMaxDelayTime-exam" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Writing</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-writing" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-writing" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-writing" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoSubmitMaxDelayTime-writing" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Language Skip</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-language" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-language" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-language" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoSubmitMaxDelayTime-language" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Project</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-project" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-project" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-project" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoSubmitMaxDelayTime-project" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Vocabulary</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-vocabulary" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-vocabulary" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-vocabulary" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoSubmitMaxDelayTime-vocabulary" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Auto Notes Feature -->
+  <div
+    class="feature"
+    id="autoNotesFeature"
+    title="Automatically take notes from video and reading assignments"
+  >
+    <div class="feature-content">
+      Auto eNotes
+    </div>
+  </div>
+  <!-- Auto Instruction Feature -->
+  <div
+    class="feature"
+    id="autoInstructionFeature"
+    title="Automatically complete instructional questions and vocabulary activities"
+  >
+    <div class="feature-content">
+      Auto Instruction/Vocab
+    </div>
+  </div>
+  <!-- Auto Assignment Feature -->
+  <div
+    class="feature"
+    id="autoAssignmentFeature"
+    title="Automatically answer graded assignment questions"
+  >
+    <div class="feature-content">
+      Auto Assignment
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Answers graded assignment questions from the Edgyx database. Enable AI Guess for questions not in the database."
+        onclick="document.getElementById('autoAssignmentOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="autoAssignmentOptions" onclick="event.stopPropagation()">
+      <label style="margin-right: 5px">Guess Unknown Answers</label>
+      <select id="autoAssignmentGuessUnknown" style="max-width: 70%" placeholder="disabled">
+        <option value="disabled" selected>Disabled</option>
+        <option value="ai">AI Guess</option>
+      </select>
+    </div>
+  </div>
+  <!-- Auto Assessment Feature -->
+  <div
+    class="feature"
+    id="autoAssessmentFeature"
+    title="Automatically complete assessments with a desired grade range"
+  >
+    <div class="feature-content">
+      Auto Assessment
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Completes quizzes, tests, and exams within your target grade range. Set a range below 100% to leave some answers wrong naturally."
+        onclick="document.getElementById('autoAssessmentOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="autoAssessmentOptions" onclick="event.stopPropagation()">
+      <div id="autoAssessmentGradeRange">
+        <label>Grade Range</label>
+        <input id="autoAssessmentMinGradeRange" style="max-width: 30%" type="text" placeholder="70%" />
+        to
+        <input id="autoAssessmentMaxGradeRange" style="max-width: 30%" type="text" placeholder="100%" />
+      </div>
+      <label style="margin-right: 5px">Guess Unknown Answers</label>
+      <select id="autoAssessmentGuessUnknown" style="max-width: 70%" placeholder="disabled">
+        <option value="disabled" selected>Disabled</option>
+        <option value="ai">AI Guess</option>
+      </select>
+    </div>
+  </div>
+  <!-- Auto Write Feature -->
+  <div
+    class="feature"
+    id="autoWriteFeature"
+    title="Automatically generate written responses for writing assignments"
+  >
+    <div class="feature-content">
+      Auto Write
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Generates responses for writing prompts and short answers. Choose natural wording to adjust the writing style."
+        onclick="document.getElementById('autoWriteOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="autoWriteOptions" onclick="event.stopPropagation()">
+      <label style="margin-right: 5px">Method</label>
+      <select id="autoWriteAiMethod" style="max-width: 95%">
+        <option value="aionly" selected>AI (Faster)</option>
+        <option value="aihumanize">AI (Natural wording)</option>
+        <option value="fakeerror">Fake Error</option>
+      </select>
+      <label style="margin-right: 5px">Online Content Method</label>
+      <select id="autoWriteOnlineContentMethod" style="max-width: 95%">
+        <option value="keywords" selected>Keywords (100% Accurate, Faster)</option>
+        <option value="ai">AI Answer (Less Detectable, Slower)</option>
+      </select>
+    </div>
+  </div>
+  <!-- Auto Project Feature -->
+  <div
+    class="feature"
+    id="autoProjectFeature"
+    title="Automatically complete project assignments"
+  >
+    <div class="feature-content">
+      Auto Project
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Submits project assignments by attaching a generated file. The corrupted PDF method satisfies the submission requirement automatically."
+        onclick="document.getElementById('autoProjectOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="autoProjectOptions" onclick="event.stopPropagation()">
+      <label style="margin-right: 5px">Method</label>
+      <select id="autoProjectMethod" style="max-width: 95%">
+        <option value="corruptedFile" selected>Corrupted PDF File</option>
+        <option value="coursehero" disabled>Fetch from Coursehero (Coming soon..)</option>
+      </select>
+    </div>
+  </div>
+  <!-- Skip Language Feature -->
+  <div
+    class="feature"
+    id="skipLanguageFeature"
+    title="Skip language assignments, with option to skip speaking assignments"
+  >
+    <div class="feature-content">
+      Language Activity Skipper
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Bypasses foreign language activities automatically. Optionally skips speaking and pronunciation exercises too."
+        onclick="document.getElementById('skipLanguageFeatureOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="skipLanguageFeatureOptions" onclick="event.stopPropagation()">
+      <label style="margin-right: 5px">Skip Speaking Assignments</label>
+      <select id="skipLanguageSpeaking" style="max-width: 95%">
+        <option value="disabled" selected>Disabled</option>
+        <option value="enabled">Enabled</option>
+      </select>
+    </div>
+  </div>
+  <!-- Video Controls Feature -->
+  <div
+    class="feature"
+    id="videoControlsFeature"
+    title="Control video playback speed and skip videos on EdgeEx"
+  >
+    <div class="feature-content">
+      Video Controls
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Increases video playback speed or skips videos entirely. The skipper is risky — some activities track watch time."
+        onclick="document.getElementById('videoControlsOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="videoControlsOptions" onclick="event.stopPropagation()">
+      <label>Video Skipper (Risky)</label>
+      <select id="videoControlsSkipper" style="max-width: 90%">
+        <option value="disabled" selected>Disabled</option>
+        <option value="enabled">Enabled</option>
+      </select>
+      <div id="videoControlsSpeedContainer">
+        <label>Playback Speed</label>
+        <input id="videoControlsSpeed" style="max-width: 25%" type="text" placeholder="100%" />
+      </div>
+    </div>
+  </div>
+  <!-- Prevent Logout Feature -->
+  <div
+    class="feature"
+    id="preventLogoutFeature"
+    title="Prevent automatic logout due to inactivity"
+  >
+    <div class="feature-content">
+      Prevent Logout
+    </div>
+  </div>
+  <!-- Censor Private Info Feature -->
+  <div
+    class="feature"
+    id="censorPrivateInfoFeature"
+    title="Censor private information on pages"
+  >
+    <div class="feature-content">
+      Censor Private Info
+    </div>
+  </div>
+  <!-- Remote Control Feature -->
+  <div
+    class="feature"
+    id="dashboardRelayFeature"
+    title="Connect to the Edgyx remote control dashboard to monitor and control from anywhere"
+  >
+    <div class="feature-content">
+      Remote Control
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Links your session to the Edgyx dashboard so you can monitor progress, pause automation, and issue commands from any device."
+        onclick="
+          var opts = document.getElementById('dashboardRelayOptions');
+          var opening = !opts.classList.contains('visible');
+          opts.classList.toggle('visible');
+          event.stopPropagation();
+          if (opening) {
+            document.dispatchEvent(new CustomEvent('nexus:showMnemonic'));
+          }
+        "
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="dashboardRelayOptions" onclick="event.stopPropagation()">
+      <label>Dashboard URL</label>
+      <div
+        id="dashboardUrlDisplay"
+        style="
+          font-size: 11px;
+          word-break: break-all;
+          background: rgba(0,0,0,0.2);
+          padding: 6px 8px;
+          border-radius: 6px;
+          margin: 4px 0 8px;
+          line-height: 1.6;
+          font-family: monospace;
+          color: #60a5fa;
+        "
+      >—</div>
+      <label>Connection Key</label>
+      <div
+        id="dashboardMnemonicDisplay"
+        style="
+          font-size: 11px;
+          word-break: break-word;
+          background: rgba(0,0,0,0.2);
+          padding: 6px 8px;
+          border-radius: 6px;
+          margin: 4px 0 6px;
+          line-height: 1.6;
+          font-family: monospace;
+        "
+      >—</div>
+      <div style="display: flex; gap: 6px; margin-bottom: 10px">
+        <button
+          onclick="
+            navigator.clipboard.writeText(document.getElementById('dashboardMnemonicDisplay').textContent.trim());
+            this.textContent = '✓ Copied!';
+            setTimeout(() => this.textContent = 'Copy Key', 2000);
+            event.stopPropagation();
+          "
+          style="
+            flex: 1;
+            padding: 6px 10px;
+            background: #3b82f6;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+          "
+        >
+          Copy Key
+        </button>
+        <button
+          onclick="document.dispatchEvent(new CustomEvent('nexus:regenerateMnemonic')); event.stopPropagation();"
+          style="
+            flex: 1;
+            padding: 6px 10px;
+            background: #ef4444;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+          "
+        >
+          ↺ Regenerate
+        </button>
+      </div>
+      <label>Scan to Open Dashboard</label>
+      <div style="display: flex; justify-content: center; margin: 6px 0 4px">
+        <canvas id="dashboardQrCode" style="border-radius: 8px"></canvas>
+      </div>
+      <div style="font-size: 10px; opacity: 0.45; text-align: center; line-height: 1.5; margin-bottom: 10px">
+        Scan with your phone to open the dashboard directly.
+      </div>
+    </div>
+  </div>
+  <!-- Discord Logging Feature -->
+  <div
+    class="feature"
+    id="discordLoggingFeature"
+    title="Send live activity updates to a Discord channel via webhook"
+  >
+    <div class="feature-content">
+      Discord Logging
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Sends a message to a Discord webhook every time an activity completes or an error occurs. Set a User ID to receive pings for important events."
+        onclick="document.getElementById('discordLoggingOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="discordLoggingOptions" onclick="event.stopPropagation()">
+      <label>Webhook URL</label>
+      <input
+        id="discordWebhookUrl"
+        type="text"
+        placeholder="https://discord.com/api/webhooks/..."
+        style="max-width: 95%"
+      />
+      <label style="margin-top: 8px">Ping User ID <span style="opacity:0.5;font-size:10px">(on error &amp; class complete)</span></label>
+      <input
+        id="discordPingUserId"
+        type="text"
+        placeholder="e.g. 123456789012345678"
+        style="max-width: 95%"
+      />
+    </div>
+  </div>
+</div>
+<div class="tab-content" id="settings" style="display: none">
+      <!-- Appearance Section -->
+      <div class="settings-section">
+        <div class="settings-section-header">
+          <i class="fas fa-palette"></i>
+          <span>Appearance</span>
+        </div>
+        <div class="settings-section-content">
+          <div class="settings-row">
+            <label class="settings-row-label">Theme</label>
+            <select id="menuTheme" class="settings-select">
+              <option selected>Blue</option>
+              <option>Red</option>
+              <option>Green</option>
+              <option>Purple</option>
+              <option>Orange</option>
+              <option>Teal</option>
+              <option>Yellow</option>
+              <option>Pink</option>
+              <option>Indigo</option>
+              <option>Rose</option>
+              <option>Emerald</option>
+              <option>Amber</option>
+              <option>Slate</option>
+              <option>Nord</option>
+              <option>Cyber</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section"><div class="settings-section-header"><span>Profiles</span></div><div class="config-empty"><i class="fas fa-folder"></i><span>Preview only</span><small>Save profiles in the installed script.</small></div></div><!-- Shortcuts Section -->
+      <div class="settings-section">
+        <div class="settings-section-header">
+          <i class="fas fa-keyboard"></i>
+          <span>Keyboard Shortcuts</span>
+        </div>
+        <div class="settings-section-content">
+          <div class="shortcut-row">
+            <span class="shortcut-label">Kill Switch</span>
+            <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>A</kbd></span>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-label">Hide Menu</span>
+            <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>D</kbd></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  <div class="tab-content" id="about" hidden><div class="about-hero"><div class="about-logo-container"></div><div class="about-title">Edgyx</div><div class="about-tagline">Browser tools for Edgenuity</div><div class="about-version"><span class="version-badge">v1.5.13</span></div></div><div class="settings-section-header">Resources</div><div class="about-links"><a class="about-link" target="_parent" href="/download/">Setup help</a><a class="about-link" target="_parent" href="/features/">Feature library</a></div></div></div><div class="menu-footer" id="menuFooter">
+        <div class="theme-toggle">
+          <i class="fas fa-moon"></i> Light/Dark Mode
+        </div>
+        <a class="support" href="/#faq" target="_parent" rel="noopener noreferrer">
+          <i class="fas fa-life-ring"></i> Support
+        </a>
+      </div>
+    </div>
+    <div class="nexustoast-container" style="z-index:2147483647"><div class="nexustoast"></div></div><script src="edgyx-panel.js"></script><script src="preview.js"></script>

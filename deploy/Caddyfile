@@ -1,0 +1,15 @@
+edgyx.net {
+ root * /opt/edgyx/website
+ encode zstd gzip
+ file_server
+}
+www.edgyx.net {
+ redir https://edgyx.net{uri} permanent
+}
+api.edgyx.net {
+ @admin path /api/admin/* /admin /admin.js
+ respond @admin 404
+ reverse_proxy 127.0.0.1:4181 {
+  header_up Host 127.0.0.1:4181
+ }
+}
