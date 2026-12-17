@@ -11,7 +11,7 @@ let metadata = original.slice(0, original.indexOf('// ==/UserScript==') + '// ==
   .replace(/^\/\/ @author.*$/m, '// @author       Skyme')
   .replace(/^\/\/ @namespace.*$/m, '// @namespace    https://edgyx.net')
   .replace(/^\/\/ @copyright.*$/m, '// @copyright    Edgyx. Made by Skyme.')
-  .replace(/^\/\/ @version.*$/m, '// @version      1.5.18')
+  .replace(/^\/\/ @version.*$/m, '// @version      1.5.19')
   .replace(/^\/\/ @connect\s+(api-rs|improv)\.nexusbot\.net.*\r?\n/gm, '')
   .replace(/^\/\/ @(updateURL|downloadURL).*\r?\n/gm, '');
 const accounts = (await read('reconstructed/account-lookups.js'))
@@ -27,7 +27,7 @@ const errors = stripExports(await read('reconstructed/request-errors.js'));
 const backendClient = removeClientImports(stripExports(await read('reconstructed/owned-backend.js')));
 const assets = Object.fromEntries(await Promise.all(['style.css','darkStyles.css','features.html','features-edmentum.html'].map(async name =>
   [name,await read('backend/assets/'+name)])));
-assets.logoUrl='data:image/png;base64,'+(await readFile(new URL('backend/assets/edgyx.png',root))).toString('base64');
+assets.logoUrl='https://edgyx.net/logo.png';
 assets["style.css"] += "\n" + await read("backend/assets/edgyx.css");
 const edgyxPanel = stripExports(await read("reconstructed/edgyx-panel.js"));
 const loader = removeClientImports(await read('reconstructed/loader.js'))
@@ -65,17 +65,26 @@ ${accounts}
 ${errors}
 ${backendClient}
 ${loader}
-const moduleSources = ${JSON.stringify(modules, null, 2)};
+
+const resourceBase=${JSON.stringify(backendUrl)}+'/static/releases/${buildId}/';
+function fetchResource(name){
+ return new Promise((resolve,reject)=>GM_xmlhttpRequest({
+  method:'GET',url:resourceBase+name,anonymous:true,timeout:20000,
+  onload:r=>r.status===200?resolve(r.responseText):reject(Error('Edgyx download failed: '+r.status)),
+  onerror:()=>reject(Error('Edgyx download failed')),ontimeout:()=>reject(Error('Edgyx download timed out'))
+ }));
+}
+const assets=JSON.parse(await fetchResource('assets.json'));
 const host = {
   ${bindings},
   window, document, navigator, HTMLIFrameElement, MutationObserver, Storage,
   alert: window.alert.bind(window), fetch: window.fetch.bind(window),
   async importLocalModule(url) {
-    const name = new URL(url).pathname.split('/').pop();
-    if (!Object.hasOwn(moduleSources, name)) throw Error('Unknown reconstructed module: ' + name);
-    const objectUrl = URL.createObjectURL(new Blob([moduleSources[name]], { type: 'application/javascript' }));
-    try { return await import(objectUrl); }
-    finally { URL.revokeObjectURL(objectUrl); }
+    const name=new URL(url).pathname.split('/').pop();
+    if(!['module.js','module-edmentum.js','novamodule.js'].includes(name))throw Error('Unknown Edgyx module');
+    const source=await fetchResource(name);
+    const objectUrl=URL.createObjectURL(new Blob([source],{type:'application/javascript'}));
+    try{return await import(objectUrl);}finally{URL.revokeObjectURL(objectUrl);}
   },
 };
 for (const name of ['GM_xmlhttpRequest', 'GM_getValue', 'GM_setValue']) {
@@ -83,12 +92,16 @@ for (const name of ['GM_xmlhttpRequest', 'GM_getValue', 'GM_setValue']) {
 }
 if (!host.GM_info?.script) throw Error('Missing userscript metadata (GM_info).');
 host.baseUrl = ${JSON.stringify(backendUrl)};
-host.GM_xmlhttpRequest = createOwnedBackendClient(host, {baseUrl:host.baseUrl,assets:${JSON.stringify(assets)},version:'1.5.18',activityInbox}).transport;
+host.GM_xmlhttpRequest = createOwnedBackendClient(host, {baseUrl:host.baseUrl,assets,version:'1.5.19',activityInbox}).transport;
 await createNexusReview(host).startNexus();
 })().catch(error => console.error('[Nexus readable] Startup failed:', error));
 `;
 await mkdir(new URL('dist/', root), { recursive: true });
+const releaseDirectory=new URL('dist/releases/'+buildId+'/',root);
+await mkdir(releaseDirectory,{recursive:true});
+for(const [name,source] of Object.entries(modules))await writeFile(new URL(name,releaseDirectory),source);
+await writeFile(new URL('assets.json',releaseDirectory),JSON.stringify(assets));
 const target = new URL('dist/nexus-readable.user.js', root);
 await writeFile(target, output);
-await writeFile(new URL('dist/build-info.json', root), JSON.stringify({buildId,builtAt,sourceHash,version:'1.5.18',backend:backendUrl,activation:'existing activation screen'}, null, 2) + '\n');
+await writeFile(new URL('dist/build-info.json', root), JSON.stringify({buildId,builtAt,sourceHash,version:'1.5.19',backend:backendUrl,activation:'existing activation screen'}, null, 2) + '\n');
 console.log(fileURLToPath(target));

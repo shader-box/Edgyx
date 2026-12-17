@@ -12,7 +12,7 @@ const {JSDOM}=require(path.join(deps,'jsdom'));
   const origin='http://127.0.0.1:'+server.address().port,issued=store.createLicense({keyType:'service'});
   const source=fs.readFileSync(path.join(__dirname,'../dist/nexus-readable.user.js'),'utf8');
   const metadata=source.split('// ==/UserScript==')[0];
-  assert.match(metadata,/@version\s+1\.5\.18/);
+  assert.match(metadata,/@version\s+1\.5\.19/);
   assert.match(metadata,/@match\s+https:\/\/items\.learnosity\.com\/\*/);
   assert.match(metadata,/@run-at\s+document-start/);
   assert.ok(metadata.includes('// @connect      '+new URL((process.env.EDGYX_API_URL||'https://api.edgyx.net')).hostname));
@@ -28,13 +28,13 @@ const {JSDOM}=require(path.join(deps,'jsdom'));
   try {
     const window=dom.window,calls=[],errors=[],logs=[],values=new Map();
     Object.defineProperty(window,'crypto',{value:webcrypto});
-    Object.assign(window,{TextEncoder,TextDecoder,GM_info:{script:{version:'1.5.18'}},GM_getValue:(key,fallback)=>values.has(key)?values.get(key):fallback,GM_setValue:(key,value)=>values.set(key,value),GM_registerMenuCommand:()=>{},GM_listValues:()=>[],GM_addStyle:()=>{},GM_addValueChangeListener:()=>{},alert:message=>errors.push(message),fetch:async()=>{throw Error('Platform network disabled');}});
+    Object.assign(window,{TextEncoder,TextDecoder,GM_info:{script:{version:'1.5.19'}},GM_getValue:(key,fallback)=>values.has(key)?values.get(key):fallback,GM_setValue:(key,value)=>values.set(key,value),GM_registerMenuCommand:()=>{},GM_listValues:()=>[],GM_addStyle:()=>{},GM_addValueChangeListener:()=>{},alert:message=>errors.push(message),fetch:async()=>{throw Error('Platform network disabled');}});
     window.console={info:(...args)=>logs.push(args),log:(...args)=>logs.push(args),error:(...args)=>errors.push(args)};
     window.document.cookie='TokenData={"UserId":"fixture-user"}';
     window.GM_xmlhttpRequest=options=>{
       const url=new URL(options.url);
       assert.equal(url.origin,(process.env.EDGYX_API_URL||'https://api.edgyx.net'),'Generated script must use its configured backend');
-      calls.push(url.pathname);
+      if(!url.pathname.startsWith('/static/releases/'))calls.push(url.pathname);
       // Test against an isolated backend, without touching the user's keys/database.
       fetch(origin+url.pathname,{method:options.method,headers:{...options.headers,Origin:window.location.origin,'Sec-Fetch-Site':'cross-site'},body:options.data})
         .then(async response=>options.onload({status:response.status,responseText:await response.text()}))

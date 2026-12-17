@@ -5,7 +5,7 @@ export const OWNED_SESSION_KEY = 'ownedBackendSessionsV1';
 const PUBLIC_TRANSPORT_KEY = 'NkZCcW5HMHoyOWNVcDE0S2xzZWt0U3drcWg0OG9xYUQ=';
 
 /** Adapt the existing client envelope to our authenticated JSON backend. */
-export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',assets={},version='1.5.18',accounts=createAccountLookups(host),activityInbox}={}) {
+export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',assets={},version='1.5.19',accounts=createAccountLookups(host),activityInbox}={}) {
   const origin=new URL(baseUrl).origin;
   if(!['127.0.0.1','localhost'].includes(new URL(origin).hostname)&&origin!=='https://api.edgyx.net')throw Error('Unsupported Edgyx backend address.');
   const nativeRequest=host.GM_xmlhttpRequest;
@@ -73,12 +73,20 @@ export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',
     const cookies=Object.fromEntries((document?.cookie??'').split(';').map(part=>{
       const index=part.indexOf('=');return [part.slice(0,index).trim(),part.slice(index+1)];
     }));
-    const raw=cookies.access_token??cookies.EdgeToken;
+    let raw=cookies.access_token??cookies.EdgeToken??Object.entries(cookies).find(([name])=>name.startsWith('access_token'))?.[1];
+    if(!raw&&typeof host.GM_cookie?.list==='function'){
+      const values=await new Promise((resolve,reject)=>{
+        const result=host.GM_cookie.list({url:host.window.location.href},(items,error)=>error?reject(Error('Could not read platform login cookie')):resolve(items));
+        result?.then?.(resolve,reject);
+      });
+      raw=values?.find(cookie=>cookie.name==='EdgeToken'||cookie.name.startsWith('access_token'))?.value;
+    }
     if(!raw)throw Error('No platform login available for license recovery.');
     let accessToken;
     try{accessToken=decodeURIComponent(raw);}catch{accessToken=raw;}
     let realm;
     try{realm=JSON.parse(cookies.TokenData??'{}').Realm;}catch{}
+    if(realm==null)try{realm=JSON.parse(new TextDecoder().decode(decodeBase64(accessToken.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))).Realm;}catch{}
     const mode=host.window.location.href.includes('student.ex')||host.window.location.href.includes('nova-player')?'edgeex':'classic';
     const result=await json('/api/auth/restore',{...owner,accessToken,mode,realm});
     remember(owner,result);
@@ -95,7 +103,11 @@ export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',
       catch(error){
         if(error.status!==401&&error.status!==403)throw error;
         remember(owner,null);
-        try{return await restore(owner);}catch(recoveryError){recoveryError.status??=401;throw recoveryError;}
+        try{return await restore(owner);}catch(recoveryError){
+          recoveryError.status??=401;
+          (host.console??globalThis.console).warn('Edgyx account restoration unavailable',{status:recoveryError.status,code:recoveryError.payload?.code??'platform_login_unavailable'});
+          throw recoveryError;
+        }
       }
     },
     async removeService(){const owner=await identity();const result=await json('/api/auth/remove-service',owner,tokenFor(owner));remember(owner,null);return result;},

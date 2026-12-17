@@ -10,7 +10,7 @@ export async function verifyEdgenuityLogin(input,{fetchImpl=fetch,now=Date.now}=
     if(parts.length!==3)throw deny();
     claims=JSON.parse(Buffer.from(parts[1],'base64url').toString('utf8'));
   }catch{throw deny();}
-  const userId=String(claims.userid??'');
+  const userId=String(claims.userid??claims.userId??claims.UserId??'');
   if(!/^[a-zA-Z0-9-]{1,128}$/.test(userId)||userId!==String(input.userId)||!Number.isFinite(claims.exp)||claims.exp*1000<=now())throw deny();
   let url;
   if(input.mode==='edgeex'){
@@ -25,7 +25,8 @@ export async function verifyEdgenuityLogin(input,{fetchImpl=fetch,now=Date.now}=
   if(!response.ok)throw deny();
   let profile;
   try{profile=await response.json();}catch{throw deny();}
-  const profileId=profile?.userId??profile?.userid??profile?.UserId??profile?.id??profile?.studentId;
+  const account=profile?.data?.student??profile?.student??profile?.data?.user??profile?.user??profile?.data??profile;
+  const profileId=account?.userId??account?.userid??account?.UserId??account?.id??account?.studentId;
   if(String(profileId)!==userId)throw deny();
   return {userId,platform:'edgenuity'};
 }
