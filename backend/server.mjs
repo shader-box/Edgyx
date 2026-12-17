@@ -139,7 +139,7 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url) {
     try { await (await import('./discord-bot.mjs')).startLicenseBot(); } catch(error) { console.error('License bot startup failed:',error.name); }
     console.log('Custom backend: http://127.0.0.1:'+port);
     console.log('Admin panel: http://127.0.0.1:'+port+'/admin');
-    console.log('Cloud AI: '+(aiProvider?'Puter configured':'not configured — set PUTER_AUTH_TOKEN or backend/data/ai.json'));
+    console.log('Cloud AI: '+(aiProvider?aiProvider.name+' configured':'not configured'));
     if(credentials.credentialPath)console.log('Administrator credential file: '+credentials.credentialPath);
   });
 }
