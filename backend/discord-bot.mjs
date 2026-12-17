@@ -3,6 +3,21 @@ import {appendFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
 import {loadBackendCredentials} from './bootstrap.mjs';
 
+
+const clip=(value,max=1000)=>String(value??'Not linked').slice(0,max);
+export const botEmbed=(title,description,color=0x2585ec,fields=[])=>({
+ embeds:[{author:{name:'Edgyx',icon_url:'https://edgyx.net/logo.png'},title,description,color,fields,
+ footer:{text:'Edgyx • Made by Skyme'},timestamp:new Date().toISOString()}],
+ allowedMentions:{parse:[]}
+});
+const licenseFields=l=>[
+ {name:'License ID',value:clip(l.id),inline:false},
+ {name:'Type',value:clip(l.keyType),inline:true},
+ {name:'Status',value:clip(l.status),inline:true},
+ {name:'Expires',value:clip(l.expiresAt??'Lifetime'),inline:true},
+ {name:'Linked account',value:clip(l.userId??'Not activated'),inline:true},
+ {name:'Platform',value:clip(l.platform??'Assigned on activation'),inline:true}
+];
 export async function startLicenseBot(){
  const {DISCORD_BOT_TOKEN:token,DISCORD_GUILD_ID:guildId,DISCORD_ADMIN_ROLE_ID:roleId,DISCORD_LOG_CHANNEL_ID:logId}=process.env;
  if(!token)return null;
@@ -32,7 +47,7 @@ export async function startLicenseBot(){
   await api('audit',record);
   await mkdir(directory,{recursive:true});
   await appendFile(path.join(directory,'discord-audit.jsonl'),JSON.stringify(record)+'\n');
-  try{const channel=await client.channels.fetch(logId);if(!channel?.isTextBased())throw Error('Invalid log channel');await channel.send({content:'License audit\n'+JSON.stringify(record),allowedMentions:{parse:[]}});}
+  try{const channel=await client.channels.fetch(logId);if(!channel?.isTextBased())throw Error('Invalid log channel');await channel.send(botEmbed(event==='created'?'License created':'License revoked','Action performed by <@'+actor+'>',event==='created'?0x35b777:0xe35858,licenseFields(license)));}
   catch{console.error('Discord audit delivery failed. Event saved in discord-audit.jsonl.');}
  };
  client.once('clientReady',async()=>{
@@ -42,29 +57,29 @@ export async function startLicenseBot(){
  client.on('interactionCreate',async i=>{
   if(!i.isChatInputCommand())return;
   if(i.guildId!==guildId||!i.member?.roles?.cache?.has(roleId)){
-   await i.reply({content:'You need the configured license administrator role.',flags:MessageFlags.Ephemeral});return;
+   await i.reply({...botEmbed('Access restricted','You need the configured license administrator role.',0xe35858),flags:MessageFlags.Ephemeral});return;
   }
   await i.deferReply({flags:MessageFlags.Ephemeral});
   try{
    if(i.commandName==='key-create'){
     const result=await api('licenses',{keyType:i.options.getString('type',true),durationDays:i.options.getInteger('days',true)});
     await audit('created',i.user.id,result.license);
-    await i.editReply({content:result.key+'\nLicense ID '+result.license.id,allowedMentions:{parse:[]}});
+    await i.editReply(botEmbed('Your license is ready','Keep this key private. It binds to the first account that activates it.',0x35b777,[{name:'Activation key',value:'\`'+result.key+'\`'},...licenseFields(result.license)]));
    }else if(i.commandName==='key-lookup'){
     const query=i.options.getString('query',true).trim().toLowerCase();
     const {licenses}=await api('licenses');
     const matches=licenses.filter(l=>[l.id,l.userId,l.keyHint].some(v=>String(v||'').toLowerCase().includes(query)));
-    const lines=matches.slice(0,6).map(l=>JSON.stringify({id:l.id,account:l.userId,platform:l.platform,status:l.status,expires:l.expiresAt}));
-    await i.editReply({content:lines.length?matches.length+' results\n'+lines.join('\n'):'No licenses found.',allowedMentions:{parse:[]}});
+    const fields=matches.slice(0,6).map(l=>({name:clip(l.id,256),value:clip('Account '+(l.userId??'Not activated')+'\nPlatform '+(l.platform??'Unassigned')+'\nStatus '+l.status+'\nExpires '+(l.expiresAt??'Lifetime'))}));
+    await i.editReply(botEmbed('License lookup',matches.length?matches.length+' matches. Showing up to six. Use the license ID to revoke access.':'No matching licenses found.',0x2585ec,fields));
    }else if(i.commandName==='key-revoke'){
-    if(!i.options.getBoolean('confirm',true)){await i.editReply('Revocation cancelled.');return;}
+    if(!i.options.getBoolean('confirm',true)){await i.editReply(botEmbed('Revocation cancelled','The license remains unchanged.'));return;}
     const id=i.options.getString('id',true);
     if(!/^[a-f0-9-]{36}$/.test(id))throw Error('Use a license UUID from key-lookup.');
     const {license}=await api('licenses/'+id+'/revoke',{});
     await audit('revoked',i.user.id,license);
-    await i.editReply('Revoked '+license.id);
+    await i.editReply(botEmbed('License revoked','Access and existing sessions have been revoked.',0xe35858,licenseFields(license)));
    }
-  }catch(error){console.error('License command failed:',error.name);await i.editReply('Command failed. Check the backend logs before retrying.');}
+  }catch(error){console.error('License command failed:',error.name);await i.editReply(botEmbed('Command failed','Check the backend logs before retrying.',0xe35858));}
  });
  await client.login(token);
  return client;

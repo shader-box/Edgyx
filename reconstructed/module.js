@@ -6105,12 +6105,13 @@ function helper280(arg1, arg2, arg3) {
     });
   }
   const options2 = {
+    author: {name: "Edgyx activity", icon_url: "https://edgyx.net/logo.png"},
     title: "" + eventIcons[arg2] + " " + eventTitles[arg2],
     color: eventColors[arg2],
     timestamp: new Date().toISOString(),
     footer: {
-      text: "Nexus - Enhance your learning.",
-      icon_url: state257,
+      text: "Edgyx • Activity log • Made by Skyme",
+      icon_url: "https://edgyx.net/logo.png",
     },
   };
   if (items2.length > 0) {
@@ -6123,8 +6124,8 @@ function helper280(arg1, arg2, arg3) {
           {
             type: 2,
             style: 5,
-            label: "Open Dashboard",
-            url: "http://127.0.0.1:4181/admin",
+            label: "Open Edgyx",
+            url: "https://edgyx.net",
             emoji: {
               name: "\uD83D\uDCCA",
             },
@@ -6133,8 +6134,8 @@ function helper280(arg1, arg2, arg3) {
       },
     ],
     options3 = {
-      username: value2 || "Nexus",
-      avatar_url: state257,
+      username: "Edgyx",
+      avatar_url: "https://edgyx.net/logo.png",
       embeds: [options2],
       components: items3,
     };
