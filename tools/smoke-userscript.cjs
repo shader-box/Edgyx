@@ -15,7 +15,7 @@ const {JSDOM}=require(path.join(deps,'jsdom'));
   assert.match(metadata,/@version\s+1\.5\.13/);
   assert.match(metadata,/@match\s+https:\/\/items\.learnosity\.com\/\*/);
   assert.match(metadata,/@run-at\s+document-start/);
-  assert.match(metadata,/@connect\s+127\.0\.0\.1/);
+  assert.ok(metadata.includes('// @connect      '+new URL(source.match(/host\.baseUrl = ['"]([^'"]+)['"]/)[1]).hostname));
   assert.ok(!/@connect\s+(api-rs|improv)\.nexusbot\.net/.test(metadata));
   const captureDom=new JSDOM('',{url:'https://items.learnosity.com/v2026.1.LTS/xdomain',runScripts:'outside-only'});
   try {
@@ -33,7 +33,7 @@ const {JSDOM}=require(path.join(deps,'jsdom'));
     window.document.cookie='TokenData={"UserId":"fixture-user"}';
     window.GM_xmlhttpRequest=options=>{
       const url=new URL(options.url);
-      assert.equal(url.origin,'http://127.0.0.1:4181','Generated script must use our default backend');
+      assert.equal(url.origin,source.match(/host\.baseUrl = ['"]([^'"]+)['"]/)[1],'Generated script must use its configured backend');
       calls.push(url.pathname);
       // Test against an isolated backend, without touching the user's keys/database.
       fetch(origin+url.pathname,{method:options.method,headers:{...options.headers,Origin:origin},body:options.data})

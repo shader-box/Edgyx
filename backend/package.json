@@ -3,5 +3,8 @@
     "@heyputer/puter.js": "2.6.5",
     "discord.js": "^14.28.1",
     "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "js-confuser": "^2.1.3"
   }
 }

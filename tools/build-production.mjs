@@ -1,0 +1,11 @@
+import {spawnSync} from 'node:child_process';
+import {readFile,writeFile} from 'node:fs/promises';
+process.env.EDGYX_API_URL='https://api.edgyx.net';
+process.env.EDGYX_OBFUSCATE='1';
+const result=spawnSync(process.execPath,['tools/build-userscript.mjs'],{stdio:'inherit',env:process.env});
+if(result.status!==0)process.exit(result.status||1);
+const source=await readFile('dist/nexus-readable.user.js','utf8');
+if(!source.includes('host.baseUrl = "https://api.edgyx.net"'))throw Error('Production API URL missing');
+if(source.includes('The custom backend must be local.'))throw Error('Local-only backend restriction remains');
+await writeFile('website/nexus.user.js',source);
+console.log('Production modules obfuscated and public installer updated.');
