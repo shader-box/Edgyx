@@ -30,7 +30,7 @@ main {background:linear-gradient(145deg,#141414 0%,#202020 55%,#161616 100%)}
 .grid article,.steps article {background:linear-gradient(145deg,#222,#1b1b1b);border-color:#ffffff16}
 .sample {background:#202020;box-shadow:none}
 .site-footer {display:block;width:min(calc(100% - 40px),1600px);padding:0 40px;margin:24px auto 20px;background:#101010;border:1px solid #ffffff0c;border-radius:14px;box-shadow:0 8px 30px #0003;color:#969696}
-.footer-inner {display:grid;grid-template-columns:minmax(220px,1.45fr) repeat(3,minmax(130px,1fr));gap:36px;width:min(100%,1200px);margin:auto;padding:56px 0 42px}
+.footer-inner {display:grid;grid-template-columns:minmax(220px,1.45fr) repeat(2,minmax(130px,1fr));gap:36px;width:min(100%,1200px);margin:auto;padding:56px 0 42px}
 .footer-brand .brand {font-size:24px;color:#fff;display:inline-flex;gap:12px}
 .footer-brand img {width:44px;height:44px;border-radius:10px;object-fit:cover}
 .footer-brand p {font-size:13px;color:#9b9b9b;margin:14px 0 0;line-height:1.6}
