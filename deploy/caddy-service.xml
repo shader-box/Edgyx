@@ -1,0 +1,10 @@
+<service>
+ <id>EdgyxCaddy</id>
+ <name>Edgyx Caddy</name>
+ <executable>C:\Caddy\caddy.exe</executable>
+ <arguments>run --config C:\Edgyx\deploy\Caddyfile --adapter caddyfile</arguments>
+ <workingdirectory>C:\Caddy</workingdirectory>
+ <startmode>Automatic</startmode>
+ <onfailure action="restart" delay="5 sec"/>
+ <log mode="roll"/>
+</service>

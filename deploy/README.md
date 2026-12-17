@@ -1,23 +1,58 @@
-Run on Debian or Ubuntu with Node.js 22.13+ and Caddy installed.
+# Windows VPS deployment
 
-Create DNS A records for edgyx.net, www.edgyx.net and api.edgyx.net pointing to the VPS. Only add AAAA records if IPv6 works. Allow inbound TCP ports 80 and 443. Keep 4181 private.
+The default deployment targets Windows Server. The included systemd file is only for Linux.
 
-Clone this repository into /opt/edgyx. Create a system account named edgyx and a directory /var/lib/edgyx owned by that account.
+Install Git, Node.js 22.13 or newer, Caddy, and the WinSW v2 service wrapper.
+Download Caddy from https://caddyserver.com/download and WinSW v2 from https://github.com/winsw/winsw/releases.
+Use the official Caddy Windows service guidance at https://caddyserver.com/docs/running#windows-service.
 
-Install dependencies with npm ci --prefix backend.
+Clone the repository to C:\Edgyx. Place caddy.exe in C:\Caddy.
+Run npm ci --prefix C:\Edgyx\backend.
 
-Create /etc/edgyx.env with mode 600, owned by root. Set CUSTOM_BACKEND_DATA_DIR=/var/lib/edgyx and CUSTOM_BACKEND_PORT=4181. Add the four Discord variables documented in backend/DISCORD.md, plus your AI provider configuration.
+Create C:\EdgyxData and C:\EdgyxSecrets. Restrict those directories to Administrators and SYSTEM using the Windows Security permissions dialog. Store secrets outside the public website directory.
 
-Copy deploy/edgyx.service to /etc/systemd/system/edgyx.service. Run systemctl daemon-reload and systemctl enable --now edgyx.
+Create C:\EdgyxSecrets\backend.env containing
+CUSTOM_BACKEND_DATA_DIR=C:/EdgyxData
+CUSTOM_BACKEND_PORT=4181
 
-Copy deploy/Caddyfile to /etc/caddy/Caddyfile, merging it with any existing sites. Validate with caddy validate --config /etc/caddy/Caddyfile and reload with systemctl reload caddy.
+Add the four Discord environment variables documented in backend/DISCORD.md and your AI configuration.
+Never commit this file. Existing local licenses require a database migration while both backends are stopped.
 
-Check https://api.edgyx.net/health and https://edgyx.net. Install the production userscript from https://edgyx.net/nexus.user.js.
+Copy the WinSW v2 executable twice into C:\Edgyx\deploy, named edgyx-service.exe and caddy-service.exe. Their XML configuration files are included alongside them. Confirm the Node executable path in edgyx-service.xml matches your installation.
 
-Public administrator routes are blocked by Caddy. The Discord bot uses localhost to administer licenses. Access the web admin through an SSH tunnel if needed.
+In Administrator PowerShell run
 
-Back up /var/lib/edgyx securely. Existing local licenses will not transfer unless you migrate the database while the backend is stopped.
+    C:\Caddy\caddy.exe validate --config C:\Edgyx\deploy\Caddyfile --adapter caddyfile
+    C:\Edgyx\deploy\edgyx-service.exe install
+    C:\Edgyx\deploy\edgyx-service.exe start
+    C:\Edgyx\deploy\caddy-service.exe install
+    C:\Edgyx\deploy\caddy-service.exe start
 
-Future production builds use EDGYX_API_URL=https://api.edgyx.net node tools/build-userscript.mjs. Copy dist/nexus-readable.user.js to website/nexus.user.js afterward. Default builds continue using localhost.
+These install automatic Windows services. WinSW records logs and restarts failed processes.
+If services already exist, use their existing configuration instead of installing duplicates.
 
-VPS deployment and HTTPS have not been tested here. Dependency vulnerabilities noted in the previous audit still require review before release.
+Create DNS A records for edgyx.net, www.edgyx.net and api.edgyx.net pointing to your VPS. Only create AAAA records if IPv6 is configured. Allow TCP 80 and 443 in Windows Firewall and your VPS provider firewall. Keep port 4181 private. Ensure IIS or another web server is not already using ports 80 or 443.
+
+edgyx.net serves C:\Edgyx\website. api.edgyx.net proxies to localhost:4181.
+Public administrator routes are blocked. The Discord bot calls the backend locally.
+Caddy manages HTTPS certificates once DNS and inbound connectivity work.
+
+Check https://api.edgyx.net/health and https://edgyx.net.
+Install https://edgyx.net/nexus.user.js.
+
+To reload Caddy after configuration changes
+
+    C:\Caddy\caddy.exe reload --config C:\Edgyx\deploy\Caddyfile --adapter caddyfile
+
+To rebuild the production userscript in PowerShell
+
+    Set-Location C:\Edgyx
+    $env:EDGYX_API_URL='https://api.edgyx.net'
+    node tools/build-userscript.mjs
+    Copy-Item dist/nexus-readable.user.js website/nexus.user.js
+
+Back up C:\EdgyxData and protect Caddy's service-account certificate storage.
+The service defaults to LocalSystem. Consider a dedicated service identity with access restricted to its required folders.
+
+Windows service installation and public HTTPS remain untested on your VPS.
+The previously reported dependency vulnerabilities still need review.

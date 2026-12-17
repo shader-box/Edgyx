@@ -1,0 +1,11 @@
+<service>
+ <id>EdgyxBackend</id>
+ <name>Edgyx Backend</name>
+ <executable>C:\Program Files\nodejs\node.exe</executable>
+ <arguments>--env-file=C:\EdgyxSecrets\backend.env C:\Edgyx\backend\server.mjs</arguments>
+ <workingdirectory>C:\Edgyx</workingdirectory>
+ <startmode>Automatic</startmode>
+ <onfailure action="restart" delay="5 sec"/>
+ <logpath>C:\EdgyxData\logs</logpath>
+ <log mode="roll"/>
+</service>

@@ -1,5 +1,5 @@
 edgyx.net {
- root * /opt/edgyx/website
+ root * C:/Edgyx/website
  encode zstd gzip
  file_server
 }
