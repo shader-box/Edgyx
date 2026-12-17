@@ -193,3 +193,19 @@ html.ex-demo #nexusmenu.menu.collapsed{width:202px;height:62px;max-height:62px}
 html.ex-demo #nexusmenu.collapsed .menu-content,
 html.ex-demo #nexusmenu.collapsed .menu-footer,
 html.ex-demo #nexusmenu.collapsed .tabs{visibility:hidden;opacity:0;transition:none}
+
+/* Avoid Chromium iframe repaint trails during geometry transitions. */
+html.ex-demo #nexusmenu.menu,
+html.ex-demo #nexusmenu.menu.collapsed {
+  contain:layout paint;
+  overflow:hidden!important;
+  transition:none!important;
+  transform:none!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
+html.ex-demo #nexusmenu.menu.collapsed .menu-content,
+html.ex-demo #nexusmenu.menu.collapsed .menu-footer,
+html.ex-demo #nexusmenu.menu.collapsed .tabs {display:none!important}
+html.ex-demo #nexusmenu.menu .menu-header {animation:preview-header-fade .16s ease-out}
+@keyframes preview-header-fade{from{opacity:.6}to{opacity:1}}

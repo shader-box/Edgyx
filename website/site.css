@@ -64,3 +64,13 @@ main {background:linear-gradient(145deg,#141414 0%,#202020 55%,#161616 100%)}
   clip-path:inset(0 max(0px,calc(100% - 202px)) calc(100% - 62px) 0 round 16px);
 }
 @media(prefers-reduced-motion:reduce){.demo iframe{transition:none}}
+
+/* Embedded previews use a fixed paint surface in both states. */
+.demo iframe,.demo iframe.ex-small,.demo iframe.ex-floating {
+  width:min(346px,100%)!important;
+  height:530px!important;
+  clip-path:none!important;
+  transform:none!important;
+  transition:none!important;
+  overflow:hidden;
+}
