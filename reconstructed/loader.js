@@ -873,9 +873,9 @@ export function createNexusReview(host) {
       }
       if (!novaPage && !slidePage) {
         console.log(
-          "%c" + config.BRAND_NAME + " %c\u2665",
+          "%c" + config.BRAND_NAME + " %c· Ready",
           "color: lightblue; font-size: 48px; font-weight: bold;",
-          "color: red; font-size: 48px;",
+          "color: #94a3b8; font-size: 18px;",
         );
         console.log("" + config.BRAND_NAME + ": Script has started.");
       }
