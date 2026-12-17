@@ -163,7 +163,7 @@ function mountEdgyx(menu,save,frame=null){
 function renderEdgyxToast(el,message,duration=3000,kind='default'){
   if(!el)return;
   const raw=String(message);
-  const text=raw.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u,'').replace(/^Nexus:\s*/i,'');
+  const text=raw.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u,'').replace(/^Edgyx:\s*/i,'');
   const preset=/^Applied "(.+)" preset$/.exec(text);
   if(kind==='default'){
     if(/^❌/.test(raw))kind='error';

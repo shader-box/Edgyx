@@ -46,7 +46,7 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
         throw new BackendError(403,'local_only','Local requests only.');
       }
       const url=new URL(request.url,'http://'+request.headers.host),route=url.pathname,token=bearer(request);
-      if(request.method==='GET'&&['/nexus.user.js','/nexus-readable.user.js'].includes(route))return send(200,await readFile(new URL('../dist/nexus-readable.user.js',import.meta.url),'utf8'),'application/javascript');
+      if(request.method==='GET'&&['/edgyx.user.js','/nexus.user.js','/nexus-readable.user.js'].includes(route))return send(200,await readFile(new URL('../dist/nexus-readable.user.js',import.meta.url),'utf8'),'application/javascript');
       if(request.method==='GET'&&staticFiles.has(route)) {
         const [file,type]=staticFiles.get(route);
         return send(200,await readFile(new URL('public/'+file,import.meta.url),'utf8'),type);
