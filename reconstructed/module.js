@@ -1828,7 +1828,7 @@ function apiBase() {
   return state189 || config._bakedBaseUrl;
 }
 const config = {
-    BRAND_NAME: "Nexus",
+    BRAND_NAME: "Edgyx",
     _bakedBaseUrl: "http://127.0.0.1:4181",
     get BASE_URL() {
       return apiBase();
@@ -3575,7 +3575,7 @@ function helper220(arg1, arg2) {
 
       <!-- Footer -->
       <div class="about-footer">
-        <span>Made with ❤️ by Luck & uninit :)</span>
+        <span>Made by Skyme</span>
       </div>
     </div>
   `

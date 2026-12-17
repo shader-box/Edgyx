@@ -10,7 +10,7 @@ function apiBase() {
   return config._bakedBaseUrl;
 }
 const config = {
-  BRAND_NAME: "Nexus",
+  BRAND_NAME: "Edgyx",
   _bakedBaseUrl: "http://127.0.0.1:4181",
   get BASE_URL() {
     return apiBase();
