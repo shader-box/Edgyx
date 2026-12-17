@@ -1,0 +1,4 @@
+{
+  "token": "",
+  "models": ["openai/gpt-4o-mini", "openai/gpt-4.1-mini"]
+}

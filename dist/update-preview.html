@@ -1,0 +1,48 @@
+<!doctype html><meta charset=utf-8><title>Edgyx update preview</title><style>
+#nexus-overlay.ex-access{all:initial;position:fixed;inset:0;z-index:2147483647;background:#141516;color:#f6f7f9;font:15px/1.55 "Segoe UI",system-ui,sans-serif;overflow:auto;color-scheme:dark;display:grid;grid-template-rows:auto 1fr auto}
+#nexus-overlay.ex-access *{box-sizing:border-box;font:inherit;color:inherit;text-align:left;letter-spacing:normal;text-shadow:none;box-shadow:none;margin:0;padding:0;border:0;background:none;float:none}
+#nexus-overlay.ex-access :is(button,a,summary){cursor:pointer;text-decoration:none}
+#nexus-overlay.ex-access :is(button,a,summary):focus-visible{outline:2px solid #63adff;outline-offset:3px}
+#nexus-overlay.ex-access [hidden]{display:none!important}
+#nexus-overlay.ex-access .ex-line{display:flex;align-items:center;gap:14px}
+#nexus-overlay.ex-access .ex-bar{padding:18px clamp(16px,4vw,64px);border-bottom:1px solid #ffffff12;font-size:14px;color:#b7bac0}
+#nexus-overlay.ex-access .ex-brand{margin-right:auto;font-size:21px;font-weight:750;letter-spacing:-.7px;color:#fff;gap:9px}
+#nexus-overlay.ex-access .ex-brand img{width:36px;height:36px;border-radius:10px}
+#nexus-overlay.ex-access #nexus-header-close{width:32px;height:32px;text-align:center;border-radius:9px;background:#292b2e;font-size:22px;line-height:1}
+#nexus-overlay.ex-access .ex-card{display:block;align-self:center;justify-self:center;width:min(432px,92vw);margin:20px auto;overflow:hidden;border-radius:24px;border:1px solid #3b3d41;background:#202123}
+#nexus-overlay.ex-access .ex-form{padding:clamp(22px,4vw,32px);min-width:0}
+#nexus-overlay.ex-access h1{font-size:27px;font-weight:700;letter-spacing:-1.3px;line-height:1.15;margin:0 0 12px}
+#nexus-overlay.ex-access p{font-size:14px;color:#b7bbc3;line-height:1.55}
+#nexus-overlay.ex-access label{display:block;margin:28px 0 8px;font-size:14px;font-weight:600}
+#nexus-overlay.ex-access .ex-key{background:#151618;border:1px solid #45484e;border-radius:11px;padding:0 14px;gap:10px}
+#nexus-overlay.ex-access .ex-key:focus-within{border-color:#5b9fff}
+#nexus-overlay.ex-access .ex-key:has(.error){border-color:#eb8383}
+#nexus-overlay.ex-access #auth-key{height:49px;min-width:0;width:100%;flex:1;outline:none;color:#fff;font-size:15px}
+#nexus-overlay.ex-access #ex-reveal{font-size:13px;color:#8dbfff;font-weight:600}
+#nexus-overlay.ex-access .ex-action{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;width:100%;padding:14px 10px;background:#126de3;border-radius:11px;font-weight:650;color:white;margin-top:18px}
+#nexus-overlay.ex-access .ex-action:hover{background:#237aed}
+#nexus-overlay.ex-access .ex-action[aria-busy=true]{background:#244c7b;cursor:progress}
+#nexus-overlay.ex-access .ex-action[aria-busy=true]:after{content:"";position:absolute;bottom:0;left:0;height:3px;width:45%;background:#9fceff;animation:ex-progress 1.15s ease-in-out infinite alternate}
+@keyframes ex-progress{to{transform:translateX(123%)}}
+@media(prefers-reduced-motion:reduce){#nexus-overlay.ex-access .ex-action[aria-busy=true]:after{animation:none;width:100%}}
+#nexus-overlay.ex-access #nexus-status:not(:empty){margin-top:13px;font-size:14px;color:#ffaaa4;overflow-wrap:anywhere}
+#nexus-overlay.ex-access #nexus-status.success{color:#86e2bb}
+#nexus-overlay.ex-access .ex-action[data-done]{background:#19624a}
+#nexus-overlay.ex-access details{border-top:1px solid #ffffff16;margin-top:26px;padding-top:17px;font-size:13px;color:#c2c6cf}
+#nexus-overlay.ex-access details p{margin-top:10px}
+#nexus-overlay.ex-access a:hover,#nexus-overlay.ex-access summary:hover{color:#fff}
+#nexus-overlay.ex-access .ex-foot{padding:18px 4vw;font-size:13px;color:#9b9fa8;justify-content:center}
+#nexus-overlay.ex-access #ex-help{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 0 0;margin-top:20px;border-top:1px solid #ffffff1c;font-size:14px;color:#ccd0d7}
+#nexus-overlay.ex-access #ex-help:after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:4px}
+#nexus-overlay.ex-access #ex-help[aria-expanded=true]:after{transform:rotate(225deg)}
+#nexus-overlay.ex-access #ex-answer{padding-top:12px}
+</style><body><div id="nexus-overlay" class="ex-access" role="dialog" aria-modal="true" aria-labelledby="ex-title">
+      <div class="ex-line ex-bar"><div class="ex-line ex-brand"><img src="https://nexus-toolkit-155.celestialcaramel.chatgpt.site/logo.png" alt="">Edgyx</div>
+      <a href="https://nexus-toolkit-155.celestialcaramel.chatgpt.site/download/" target="_blank" rel="noopener">Setup guide</a>
+      <button type="button" hidden aria-label="Close">×</button></div>
+      <div class="ex-card">
+        <div class="ex-form">
+        <h1 id="ex-title">Update Edgyx</h1><p>Install the current version, then refresh your course page.</p><a class="ex-action" target="_blank" rel="noopener" href="http://127.0.0.1:4181/nexus.user.js">Download Update</a>
+        </div></div>
+        <div class="ex-line ex-foot">To disable Edgyx, turn it off in Tampermonkey.</div>
+    </div>

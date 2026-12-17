@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Custom answer backend</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head><body>
+<nav><a href="/nexus.user.js">Install / update userscript</a><a href="/">Answer reader</a><a href="/admin">Key administration</a></nav>
+<h1>Custom answer backend</h1><p>Activate a license for your platform account, then read activity answers. When cloud AI is configured, missing answers are generated from the supplied question content.</p>
+<section><h2>Your license</h2><form id="activate"><label for="key">License key</label><input id="key" type="password" autocomplete="off" required>
+<div class="row"><div><label for="platform">Platform</label><select id="platform"><option value="edgenuity">Edgenuity / EdgeEx</option><option value="edmentum">Edmentum</option></select></div><div><label for="user">User ID</label><input id="user" required autocomplete="off" placeholder="Platform account ID"></div></div>
+<button id="activate-button">Activate license</button><button id="logout" type="button" class="secondary" hidden>Sign out</button><button id="remove-service" type="button" class="secondary" hidden>Remove service access</button></form><p id="license-status" class="status" role="status"></p></section>
+<section><h2>Read an activity response</h2><form id="reader"><label for="activity">Activity response JSON</label><textarea id="activity" spellcheck="false" required></textarea><button id="read-button" disabled>Get answers</button></form><p id="status" class="status" role="status"></p><pre id="output" hidden></pre></section>
+<footer><a href="https://developer.puter.com">Powered by Puter</a></footer>
+</body></html>

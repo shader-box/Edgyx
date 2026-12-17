@@ -1,0 +1,611 @@
+<div class="tab-content" id="features">
+  <!-- Auto Advance Feature -->
+  <div
+    class="feature"
+    id="autoAdvanceFeature"
+    title="Automatically advance to the next assignment after completion"
+  >
+    <div class="feature-content">
+      Auto Advance
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Moves to the next activity after completion. Configure delays, mute videos, or restrict navigation to assessments only."
+        onclick="document.getElementById('autoAdvanceOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="autoAdvanceOptions" onclick="event.stopPropagation()">
+      <div id="autoAdvanceDelays">
+        <div class="delay-accordion open">
+          <button class="delay-accordion-header" type="button"><span>Default</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoAdvanceMinDelay-default" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoAdvanceMinDelayTime-default" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoAdvanceMaxDelay-default" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoAdvanceMaxDelayTime-default" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Instruction (EdgeEx)</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoAdvanceMinDelay-ungraded" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoAdvanceMinDelayTime-ungraded" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoAdvanceMaxDelay-ungraded" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoAdvanceMaxDelayTime-ungraded" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Assignment</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoAdvanceMinDelay-assignment" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoAdvanceMinDelayTime-assignment" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoAdvanceMaxDelay-assignment" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoAdvanceMaxDelayTime-assignment" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+      </div>
+      <div style="margin-top: 10px">
+        <div class="toggle-row">
+          <label class="toggle-label">Skip Locked Assignments</label>
+          <label class="toggle-switch">
+            <input id="autoAdvanceSkipLocked" type="checkbox" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle-label">Mute Videos</label>
+          <label class="toggle-switch">
+            <input id="autoAdvanceMuteVideos" type="checkbox" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle-label">Show Auto Advance Timer</label>
+          <label class="toggle-switch">
+            <input id="autoAdvanceShowTimer" type="checkbox" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle-label" title="Skip all non-assessment activities on the coursemap">Assessments Only</label>
+          <label class="toggle-switch">
+            <input id="autoAdvanceAssessmentsOnly" type="checkbox" />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Auto Submit Feature -->
+  <div
+    class="feature"
+    id="autoSubmitFeature"
+    title="Automatically submit assignments after a specified delay"
+  >
+    <div class="feature-content">
+      Auto Submit
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Submits the current activity after a random delay within your range. Configure separately per activity type."
+        onclick="document.getElementById('autoSubmitOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="autoSubmitOptions" onclick="event.stopPropagation()">
+      <div id="autoSubmitDelays">
+        <div class="delay-accordion open">
+          <button class="delay-accordion-header" type="button"><span>Quiz</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-quiz" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-quiz" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-quiz" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoSubmitMaxDelayTime-quiz" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Test</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-test" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-test" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-test" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoSubmitMaxDelayTime-test" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Exam</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-exam" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-exam" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-exam" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoSubmitMaxDelayTime-exam" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Writing</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-writing" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-writing" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-writing" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoSubmitMaxDelayTime-writing" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Language Skip</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-language" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-language" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-language" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoSubmitMaxDelayTime-language" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Project</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-project" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-project" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-project" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoSubmitMaxDelayTime-project" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Vocabulary</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-vocabulary" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-vocabulary" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-vocabulary" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoSubmitMaxDelayTime-vocabulary" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Auto Notes Feature -->
+  <div
+    class="feature"
+    id="autoNotesFeature"
+    title="Automatically take notes from video and reading assignments"
+  >
+    <div class="feature-content">
+      Auto eNotes
+    </div>
+  </div>
+  <!-- Auto Instruction Feature -->
+  <div
+    class="feature"
+    id="autoInstructionFeature"
+    title="Automatically complete instructional questions and vocabulary activities"
+  >
+    <div class="feature-content">
+      Auto Instruction/Vocab
+    </div>
+  </div>
+  <!-- Auto Assignment Feature -->
+  <div
+    class="feature"
+    id="autoAssignmentFeature"
+    title="Automatically answer graded assignment questions"
+  >
+    <div class="feature-content">
+      Auto Assignment
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Answers graded assignment questions from the Nexus database. Enable AI Guess for questions not in the database."
+        onclick="document.getElementById('autoAssignmentOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="autoAssignmentOptions" onclick="event.stopPropagation()">
+      <label style="margin-right: 5px">Guess Unknown Answers</label>
+      <select id="autoAssignmentGuessUnknown" style="max-width: 70%" placeholder="disabled">
+        <option value="disabled" selected>Disabled</option>
+        <option value="ai">AI Guess</option>
+      </select>
+    </div>
+  </div>
+  <!-- Auto Assessment Feature -->
+  <div
+    class="feature"
+    id="autoAssessmentFeature"
+    title="Automatically complete assessments with a desired grade range"
+  >
+    <div class="feature-content">
+      Auto Assessment
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Completes quizzes, tests, and exams within your target grade range. Set a range below 100% to leave some answers wrong naturally."
+        onclick="document.getElementById('autoAssessmentOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="autoAssessmentOptions" onclick="event.stopPropagation()">
+      <div id="autoAssessmentGradeRange">
+        <label>Grade Range</label>
+        <input id="autoAssessmentMinGradeRange" style="max-width: 30%" type="text" placeholder="70%" />
+        to
+        <input id="autoAssessmentMaxGradeRange" style="max-width: 30%" type="text" placeholder="100%" />
+      </div>
+      <label style="margin-right: 5px">Guess Unknown Answers</label>
+      <select id="autoAssessmentGuessUnknown" style="max-width: 70%" placeholder="disabled">
+        <option value="disabled" selected>Disabled</option>
+        <option value="ai">AI Guess</option>
+      </select>
+    </div>
+  </div>
+  <!-- Auto Write Feature -->
+  <div
+    class="feature"
+    id="autoWriteFeature"
+    title="Automatically generate written responses for writing assignments"
+  >
+    <div class="feature-content">
+      Auto Write
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Generates responses for writing prompts and short answers. Choose natural wording to adjust the writing style."
+        onclick="document.getElementById('autoWriteOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="autoWriteOptions" onclick="event.stopPropagation()">
+      <label style="margin-right: 5px">Method</label>
+      <select id="autoWriteAiMethod" style="max-width: 95%">
+        <option value="aionly" selected>AI (Faster)</option>
+        <option value="aihumanize">AI (Natural wording)</option>
+        <option value="fakeerror">Fake Error</option>
+      </select>
+      <label style="margin-right: 5px">Online Content Method</label>
+      <select id="autoWriteOnlineContentMethod" style="max-width: 95%">
+        <option value="keywords" selected>Keywords (100% Accurate, Faster)</option>
+        <option value="ai">AI Answer (Less Detectable, Slower)</option>
+      </select>
+    </div>
+  </div>
+  <!-- Auto Project Feature -->
+  <div
+    class="feature"
+    id="autoProjectFeature"
+    title="Automatically complete project assignments"
+  >
+    <div class="feature-content">
+      Auto Project
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Submits project assignments by attaching a generated file. The corrupted PDF method satisfies the submission requirement automatically."
+        onclick="document.getElementById('autoProjectOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="autoProjectOptions" onclick="event.stopPropagation()">
+      <label style="margin-right: 5px">Method</label>
+      <select id="autoProjectMethod" style="max-width: 95%">
+        <option value="corruptedFile" selected>Corrupted PDF File</option>
+        <option value="coursehero" disabled>Fetch from Coursehero (Coming soon..)</option>
+      </select>
+    </div>
+  </div>
+  <!-- Skip Language Feature -->
+  <div
+    class="feature"
+    id="skipLanguageFeature"
+    title="Skip language assignments, with option to skip speaking assignments"
+  >
+    <div class="feature-content">
+      Language Activity Skipper
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Bypasses foreign language activities automatically. Optionally skips speaking and pronunciation exercises too."
+        onclick="document.getElementById('skipLanguageFeatureOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="skipLanguageFeatureOptions" onclick="event.stopPropagation()">
+      <label style="margin-right: 5px">Skip Speaking Assignments</label>
+      <select id="skipLanguageSpeaking" style="max-width: 95%">
+        <option value="disabled" selected>Disabled</option>
+        <option value="enabled">Enabled</option>
+      </select>
+    </div>
+  </div>
+  <!-- Video Controls Feature -->
+  <div
+    class="feature"
+    id="videoControlsFeature"
+    title="Control video playback speed and skip videos on EdgeEx"
+  >
+    <div class="feature-content">
+      Video Controls
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Increases video playback speed or skips videos entirely. The skipper is risky — some activities track watch time."
+        onclick="document.getElementById('videoControlsOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="videoControlsOptions" onclick="event.stopPropagation()">
+      <label>Video Skipper (Risky)</label>
+      <select id="videoControlsSkipper" style="max-width: 90%">
+        <option value="disabled" selected>Disabled</option>
+        <option value="enabled">Enabled</option>
+      </select>
+      <div id="videoControlsSpeedContainer">
+        <label>Playback Speed</label>
+        <input id="videoControlsSpeed" style="max-width: 25%" type="text" placeholder="100%" />
+      </div>
+    </div>
+  </div>
+  <!-- Prevent Logout Feature -->
+  <div
+    class="feature"
+    id="preventLogoutFeature"
+    title="Prevent automatic logout due to inactivity"
+  >
+    <div class="feature-content">
+      Prevent Logout
+    </div>
+  </div>
+  <!-- Censor Private Info Feature -->
+  <div
+    class="feature"
+    id="censorPrivateInfoFeature"
+    title="Censor private information on pages"
+  >
+    <div class="feature-content">
+      Censor Private Info
+    </div>
+  </div>
+  <!-- Remote Control Feature -->
+  <div
+    class="feature"
+    id="dashboardRelayFeature"
+    title="Connect to the Nexus remote control dashboard to monitor and control from anywhere"
+  >
+    <div class="feature-content">
+      Remote Control
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Links your session to the Nexus dashboard so you can monitor progress, pause automation, and issue commands from any device."
+        onclick="
+          var opts = document.getElementById('dashboardRelayOptions');
+          var opening = !opts.classList.contains('visible');
+          opts.classList.toggle('visible');
+          event.stopPropagation();
+          if (opening) {
+            document.dispatchEvent(new CustomEvent('nexus:showMnemonic'));
+          }
+        "
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="dashboardRelayOptions" onclick="event.stopPropagation()">
+      <label>Dashboard URL</label>
+      <div
+        id="dashboardUrlDisplay"
+        style="
+          font-size: 11px;
+          word-break: break-all;
+          background: rgba(0,0,0,0.2);
+          padding: 6px 8px;
+          border-radius: 6px;
+          margin: 4px 0 8px;
+          line-height: 1.6;
+          font-family: monospace;
+          color: #60a5fa;
+        "
+      >—</div>
+      <label>Connection Key</label>
+      <div
+        id="dashboardMnemonicDisplay"
+        style="
+          font-size: 11px;
+          word-break: break-word;
+          background: rgba(0,0,0,0.2);
+          padding: 6px 8px;
+          border-radius: 6px;
+          margin: 4px 0 6px;
+          line-height: 1.6;
+          font-family: monospace;
+        "
+      >—</div>
+      <div style="display: flex; gap: 6px; margin-bottom: 10px">
+        <button
+          onclick="
+            navigator.clipboard.writeText(document.getElementById('dashboardMnemonicDisplay').textContent.trim());
+            this.textContent = '✓ Copied!';
+            setTimeout(() => this.textContent = 'Copy Key', 2000);
+            event.stopPropagation();
+          "
+          style="
+            flex: 1;
+            padding: 6px 10px;
+            background: #3b82f6;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+          "
+        >
+          Copy Key
+        </button>
+        <button
+          onclick="document.dispatchEvent(new CustomEvent('nexus:regenerateMnemonic')); event.stopPropagation();"
+          style="
+            flex: 1;
+            padding: 6px 10px;
+            background: #ef4444;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+          "
+        >
+          ↺ Regenerate
+        </button>
+      </div>
+      <label>Scan to Open Dashboard</label>
+      <div style="display: flex; justify-content: center; margin: 6px 0 4px">
+        <canvas id="dashboardQrCode" style="border-radius: 8px"></canvas>
+      </div>
+      <div style="font-size: 10px; opacity: 0.45; text-align: center; line-height: 1.5; margin-bottom: 10px">
+        Scan with your phone to open the dashboard directly.
+      </div>
+    </div>
+  </div>
+  <!-- Discord Logging Feature -->
+  <div
+    class="feature"
+    id="discordLoggingFeature"
+    title="Send live activity updates to a Discord channel via webhook"
+  >
+    <div class="feature-content">
+      Discord Logging
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Sends a message to a Discord webhook every time an activity completes or an error occurs. Set a User ID to receive pings for important events."
+        onclick="document.getElementById('discordLoggingOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div class="feature-options" id="discordLoggingOptions" onclick="event.stopPropagation()">
+      <label>Webhook URL</label>
+      <input
+        id="discordWebhookUrl"
+        type="text"
+        placeholder="https://discord.com/api/webhooks/..."
+        style="max-width: 95%"
+      />
+      <label style="margin-top: 8px">Ping User ID <span style="opacity:0.5;font-size:10px">(on error &amp; class complete)</span></label>
+      <input
+        id="discordPingUserId"
+        type="text"
+        placeholder="e.g. 123456789012345678"
+        style="max-width: 95%"
+      />
+    </div>
+  </div>
+</div>

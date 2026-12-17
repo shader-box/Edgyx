@@ -1,0 +1,335 @@
+<div class="tab-content" id="features">
+  <!-- Auto Advance Feature -->
+  <div
+    class="feature"
+    id="autoAdvanceFeature"
+    title="Automatically advance to the next assignment after completion"
+  >
+    <div class="feature-content">
+      Auto Advance
+      <span
+        class="settings"
+        onclick="document.getElementById('autoAdvanceOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div
+      class="feature-options"
+      id="autoAdvanceOptions"
+      onclick="event.stopPropagation();"
+    >
+      <div id="autoAdvanceDelays" style="margin-bottom: 12px;">
+        <div class="delay-accordion open">
+          <button class="delay-accordion-header" type="button"><span>Default</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoAdvanceMinDelay-default" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoAdvanceMinDelayTime-default" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoAdvanceMaxDelay-default" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoAdvanceMaxDelayTime-default" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <label class="toggle-label">Show Auto Advance Timer</label>
+        <label class="toggle-switch">
+          <input id="autoAdvanceShowTimer" type="checkbox" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <label class="toggle-label">Skip Graded Activities</label>
+        <label class="toggle-switch">
+          <input id="autoAdvanceSkipGraded" type="checkbox" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+  <!-- Auto Submit Feature -->
+  <div
+    class="feature"
+    id="autoSubmitFeature"
+    title="Automatically submit activities after a delay"
+  >
+    <div class="feature-content">
+      Auto Submit
+      <span
+        class="settings nexus-tip"
+        data-nexus-tip="Submits the activity after a random delay within your range. Configure separately per activity type."
+        onclick="document.getElementById('autoSubmitOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div
+      class="feature-options"
+      id="autoSubmitOptions"
+      onclick="event.stopPropagation();"
+    >
+      <div id="autoSubmitDelays">
+        <div class="delay-accordion open">
+          <button class="delay-accordion-header" type="button"><span>Assignment</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-assignment" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-assignment" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-assignment" style="max-width: 25%" type="text" placeholder="10" />
+            <select id="autoSubmitMaxDelayTime-assignment" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Tutorial</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-tutorial" style="max-width: 25%" type="text" placeholder="2" />
+            <select id="autoSubmitMinDelayTime-tutorial" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-tutorial" style="max-width: 25%" type="text" placeholder="4" />
+            <select id="autoSubmitMaxDelayTime-tutorial" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Practice</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-practice" style="max-width: 25%" type="text" placeholder="2" />
+            <select id="autoSubmitMinDelayTime-practice" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-practice" style="max-width: 25%" type="text" placeholder="4" />
+            <select id="autoSubmitMaxDelayTime-practice" style="max-width: 45%">
+              <option value="sec" selected>Seconds</option>
+              <option value="mins">Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Pretest</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-pretest" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMinDelayTime-pretest" style="max-width: 45%">
+              <option value="sec">Seconds</option>
+              <option value="mins" selected>Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-pretest" style="max-width: 25%" type="text" placeholder="10" />
+            <select id="autoSubmitMaxDelayTime-pretest" style="max-width: 45%">
+              <option value="sec">Seconds</option>
+              <option value="mins" selected>Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Mastery Test</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-masterytest" style="max-width: 25%" type="text" placeholder="10" />
+            <select id="autoSubmitMinDelayTime-masterytest" style="max-width: 45%">
+              <option value="sec">Seconds</option>
+              <option value="mins" selected>Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-masterytest" style="max-width: 25%" type="text" placeholder="15" />
+            <select id="autoSubmitMaxDelayTime-masterytest" style="max-width: 45%">
+              <option value="sec">Seconds</option>
+              <option value="mins" selected>Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Posttest</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-posttest" style="max-width: 25%" type="text" placeholder="20" />
+            <select id="autoSubmitMinDelayTime-posttest" style="max-width: 45%">
+              <option value="sec">Seconds</option>
+              <option value="mins" selected>Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-posttest" style="max-width: 25%" type="text" placeholder="30" />
+            <select id="autoSubmitMaxDelayTime-posttest" style="max-width: 45%">
+              <option value="sec">Seconds</option>
+              <option value="mins" selected>Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>End-of-Course Test</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-eoctest" style="max-width: 25%" type="text" placeholder="45" />
+            <select id="autoSubmitMinDelayTime-eoctest" style="max-width: 45%">
+              <option value="sec">Seconds</option>
+              <option value="mins" selected>Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-eoctest" style="max-width: 25%" type="text" placeholder="55" />
+            <select id="autoSubmitMaxDelayTime-eoctest" style="max-width: 45%">
+              <option value="sec">Seconds</option>
+              <option value="mins" selected>Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Exam</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-exam" style="max-width: 25%" type="text" placeholder="50" />
+            <select id="autoSubmitMinDelayTime-exam" style="max-width: 45%">
+              <option value="sec">Seconds</option>
+              <option value="mins" selected>Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-exam" style="max-width: 25%" type="text" placeholder="55" />
+            <select id="autoSubmitMaxDelayTime-exam" style="max-width: 45%">
+              <option value="sec">Seconds</option>
+              <option value="mins" selected>Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+        <div class="delay-accordion">
+          <button class="delay-accordion-header" type="button"><span>Discussion</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
+          <div class="delay-accordion-body"><div class="delay-accordion-inner">
+            <label>Minimum</label>
+            <input id="autoSubmitMinDelay-discussion" style="max-width: 25%" type="text" placeholder="2" />
+            <select id="autoSubmitMinDelayTime-discussion" style="max-width: 45%">
+              <option value="sec">Seconds</option>
+              <option value="mins" selected>Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+            <label>Maximum</label>
+            <input id="autoSubmitMaxDelay-discussion" style="max-width: 25%" type="text" placeholder="5" />
+            <select id="autoSubmitMaxDelayTime-discussion" style="max-width: 45%">
+              <option value="sec">Seconds</option>
+              <option value="mins" selected>Minutes</option>
+              <option value="hrs">Hours</option>
+            </select>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Auto Tutorial Feature -->
+  <div
+    class="feature"
+    id="autoTutorialFeature"
+    title="Automatically complete tutorial activities"
+  >
+    <div class="feature-content">Auto Tutorial</div>
+  </div>
+  <!-- Auto Discussion Feature -->
+  <div
+    class="feature"
+    id="autoDiscussionFeature"
+    title="Automatically generate and submit a response to discussion activities. Risky: the AI-written response is unique to your prompt but plagiarism detectors and teacher review still apply — use at your own discretion."
+  >
+    <div class="feature-content">Auto Discussion (Risky)</div>
+  </div>
+  <!-- Auto Answer Feature -->
+  <div
+    class="feature"
+    id="autoAnswerFeature"
+    title="Automatically answer questions within a target grade range"
+  >
+    <div class="feature-content">
+      Auto Answer
+      <span
+        class="settings"
+        onclick="document.getElementById('autoAnswerOptions').classList.toggle('visible'); event.stopPropagation();"
+        title="Settings"
+      >
+        <i class="fas fa-cog"></i>
+      </span>
+    </div>
+    <div
+      class="feature-options"
+      id="autoAnswerOptions"
+      onclick="event.stopPropagation();"
+    >
+      <div id="autoAnswerGradeRange">
+        <label>Grade Range</label>
+        <input
+          id="autoAssessmentMinGradeRange"
+          style="max-width: 30%"
+          type="text"
+          placeholder="70%"
+        />
+        to
+        <input
+          id="autoAssessmentMaxGradeRange"
+          style="max-width: 30%"
+          type="text"
+          placeholder="100%"
+        />
+      </div>
+      <div class="toggle-row" style="margin-top: 12px;">
+        <label class="toggle-label">Retry "Completed Not Mastered" Tests</label>
+        <label class="toggle-switch">
+          <input id="autoAnswerRetryNotMastered" type="checkbox" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+  <!-- Prevent Logout Feature -->
+  <div
+    class="feature"
+    id="preventLogoutFeature"
+    title="Prevent automatic logout due to inactivity"
+  >
+    <div class="feature-content">Prevent Logout</div>
+  </div>
+  <!-- Censor Private Info Feature -->
+  <div
+    class="feature"
+    id="censorPrivateInfoFeature"
+    title="Censor private information on pages"
+  >
+    <div class="feature-content">Censor Private Info</div>
+  </div>
+</div>

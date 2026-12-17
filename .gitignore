@@ -1,0 +1,7 @@
+/backend/data/
+/backend/node_modules/
+
+.env
+.env.*
+*.tar.gz
+

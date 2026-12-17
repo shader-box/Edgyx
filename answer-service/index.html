@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activity answer reader</title>
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#10151d;color:#edf1f6}
+    body{max-width:920px;margin:48px auto;padding:0 24px}h1{font-size:30px;margin-bottom:10px}
+    p{color:#acb8c7;line-height:1.6}label{display:block;font-weight:600;margin:24px 0 10px}
+    textarea,pre{box-sizing:border-box;width:100%;padding:18px;border:1px solid #374457;border-radius:10px;background:#171f2b;color:#edf1f6;font:13px/1.6 ui-monospace,monospace}
+    textarea{min-height:300px;resize:vertical}textarea:focus{outline:2px solid #86baff;outline-offset:2px}
+    button{background:#a6caff;border:0;border-radius:8px;padding:12px 18px;color:#10151d;font-weight:700;font-size:14px;cursor:pointer;margin-top:14px}
+    button:disabled{opacity:.6;cursor:wait}pre{overflow:auto;max-height:600px}#status{min-height:26px}code{color:#c6ddff}
+  </style>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <h1>Activity answer reader</h1>
+  <p>Paste the JSON response from the activity request. This reads accepted answers included in its validation data. Questions without exposed answers are listed as unresolved.</p>
+  <form id="reader">
+    <label for="activity">Activity response</label>
+    <textarea id="activity" spellcheck="false" required placeholder='{"data":{"apiActivity":…}}'></textarea>
+    <button id="submit" type="submit">Read included answers</button>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="results" hidden>
+    <h2>Result</h2>
+    <pre id="output"></pre>
+  </section>
+  <p>Local endpoint: <code>POST /api/answers/learnosity</code>. Responses stay on this computer.</p>
+</body>
+</html>

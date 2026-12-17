@@ -1,0 +1,118 @@
+import {createAccountLookups} from './account-lookups.js';
+import {createRequestError} from './request-errors.js';
+
+export const OWNED_SESSION_KEY = 'ownedBackendSessionsV1';
+const PUBLIC_TRANSPORT_KEY = 'NkZCcW5HMHoyOWNVcDE0S2xzZWt0U3drcWg0OG9xYUQ=';
+
+/** Adapt the existing client envelope to our authenticated JSON backend. */
+export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',assets={},version='1.5.13',accounts=createAccountLookups(host),activityInbox}={}) {
+  const origin=new URL(baseUrl).origin;
+  if(!['127.0.0.1','localhost'].includes(new URL(origin).hostname))throw Error('The custom backend must be local.');
+  const nativeRequest=host.GM_xmlhttpRequest;
+  const crypto=host.crypto??globalThis.crypto;
+  const encodeBase64=bytes=>btoa(Array.from(bytes,byte=>String.fromCharCode(byte)).join(''));
+  const decodeBase64=value=>Uint8Array.from(atob(value),char=>char.charCodeAt(0));
+  const key=crypto.subtle.importKey('raw',decodeBase64(PUBLIC_TRANSPORT_KEY),{name:'AES-GCM'},false,['encrypt','decrypt']);
+  async function encode(value) {
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const encrypted=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key,new TextEncoder().encode(JSON.stringify(value))));
+    const bytes=new Uint8Array(iv.length+encrypted.length);bytes.set(iv);bytes.set(encrypted,iv.length);
+    return encodeBase64(bytes);
+  }
+  async function decode(value) {
+    const bytes=decodeBase64(value);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},await key,bytes.slice(12))));
+  }
+  async function identity() {
+    const href=host.window.location.href;
+    const platform=href.includes('edmentum.com')?'edmentum':'edgenuity';
+    const profile=platform==='edmentum'?await accounts.edmentumProfile():null;
+    const userId=profile?(profile.id??profile.studentId??profile.userId):await accounts.edgenuityId();
+    if(userId==null||!String(userId).trim()||String(userId)==='unknown')throw Error('Could not identify the current platform account.');
+    return {userId:String(userId),platform};
+  }
+  const sessionId=owner=>JSON.stringify([owner.platform,owner.userId]);
+  function sessions() {
+    const value=host.GM_getValue(OWNED_SESSION_KEY,{});
+    return value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+  }
+  function remember(owner,session) {
+    const values={...sessions()};
+    if(owner.platform==='edgenuity')for(const alias of ['edgeex','nova'])delete values[JSON.stringify([alias,owner.userId])];
+    if(session)values[sessionId(owner)]={sessionToken:session.sessionToken,expiresAt:session.sessionExpiresAt};
+    else delete values[sessionId(owner)];
+    host.GM_setValue(OWNED_SESSION_KEY,values);
+  }
+  function tokenFor(owner) {
+    const values=sessions();
+    const saved=values[sessionId(owner)]??(owner.platform==='edgenuity'?(values[JSON.stringify(['edgeex',owner.userId])]??values[JSON.stringify(['nova',owner.userId])]):null);
+    if(!saved?.sessionToken||!Number.isFinite(Date.parse(saved.expiresAt))||Date.parse(saved.expiresAt)<=Date.now()) {
+      const error=new Error('No active local license. Enter your key in the activation box.');error.status=401;throw error;
+    }
+    return saved.sessionToken;
+  }
+  async function json(path,payload,token) {
+    return new Promise((resolve,reject)=>nativeRequest({
+      method:payload===undefined?'GET':'POST',url:origin+path,anonymous:true,timeout:20000,
+      headers:{Origin:origin,...(payload===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},
+      ...(payload===undefined?{}:{data:JSON.stringify(payload)}),
+      onload(response) {
+        let body;
+        try{body=JSON.parse(response.responseText);}catch{reject(createRequestError(path,response));return;}
+        if(response.status<200||response.status>=300||body?.error){const error=createRequestError(path,response,body);error.payload=body;reject(error);}
+        else resolve(body);
+      },
+      onerror:response=>reject(createRequestError(path,response)),
+      ontimeout:()=>reject(new Error('The backend timed out. Check the server and cloud AI connection.')),
+    }));
+  }
+  const view=result=>({...result,version,reviewSaveEnabled:false});
+  const client={
+    baseUrl:origin,logoUrl:assets.logoUrl,
+    listenActivities:listener=>activityInbox?.subscribe(listener)??(()=>{}),
+    asset(name){if(typeof assets[name]!=='string')throw Error('Missing bundled client asset: '+name);return assets[name];},
+    async redeem(licenseKey){const owner=await identity();const result=await json('/api/auth/redeem',{key:licenseKey,...owner});remember(owner,result);return view(result);},
+    async login(){const owner=await identity();try{return view(await json('/api/auth/login',owner,tokenFor(owner)));}catch(error){if(error.status===401||error.status===403)remember(owner,null);throw error;}},
+    async removeService(){const owner=await identity();const result=await json('/api/auth/remove-service',owner,tokenFor(owner));remember(owner,null);return result;},
+    async request(path,payload){
+      const owner=await identity(),token=tokenFor(owner);
+      try{
+        const result=await json(path,payload,token);
+        if(path==='/api/answers/learnosity')(host.console??globalThis.console).info('[Nexus local] Activity answer extraction:',{...result.summary,aiStatus:result.ai?.status??'not-needed',aiAttempted:result.ai?.attempted??0});
+        return result;
+      }catch(error){if(error.status===401)remember(owner,null);throw error;}
+    },
+  };
+  function transport(options) {
+    let cancelled=false;
+    const response=(status,responseText)=>({status,responseText,responseHeaders:'Content-Type: application/json',finalUrl:options.url});
+    (async()=>{
+      const url=new URL(options.url);
+      if(url.origin!==origin) {
+        if(url.hostname==='api-rs.nexusbot.net'||url.hostname==='improv.nexusbot.net')throw Error('The old Nexus backend is disabled in this build.');
+        if(!cancelled)nativeRequest(options);
+        return;
+      }
+      if(options.method==='GET'&&url.pathname==='/api/version') {
+        const info=await json('/api/version');
+        if(info.product!=='custom-backend')throw Error('This URL is not our custom backend.');
+        if(!cancelled)options.onload?.(response(200,JSON.stringify(info)));
+        return;
+      }
+      const payload=await decode(options.data);
+      const result=url.pathname==='/api/auth/redeem'?await client.redeem(payload.key)
+        :url.pathname==='/api/auth/login'?await client.login()
+        :url.pathname==='/api/auth/remove-service'?await client.removeService()
+        :await client.request(url.pathname,payload);
+      const encoded=await encode(result);
+      if(!cancelled)options.onload?.(response(200,encoded));
+    })().catch(async error=>{
+      if(cancelled)return;
+      if(error.status&&options.method!=='GET')options.onload?.(response(error.status,await encode({error:true,message:error.payload?.message??error.message,code:error.code??null})));
+      else options.onerror?.({status:error.status??0,message:error.message,responseText:JSON.stringify({error:true,message:error.message})});
+    });
+    return {abort(){cancelled=true;}};
+  }
+  transport.customBackend=client;
+  return {client,transport};
+}

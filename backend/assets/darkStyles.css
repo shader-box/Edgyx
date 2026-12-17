@@ -1,0 +1,165 @@
+:root,
+[data-bs-theme="light"] {
+  --bs-body-bg: #1b1d1e !important;
+  --bs-light-rgb: 36, 37, 38 !important;
+}
+
+.home-page-background {
+  background-color: #1b1d1e !important;
+}
+
+.sle-card.card {
+  background-color: #181a1b !important;
+}
+
+.card {
+  --bs-card-color: #fff !important;
+}
+
+:root {
+  --bs-body-color: #fff !important;
+}
+
+.progress-label {
+  color: #fff !important;
+}
+
+.card-subject {
+  color: #adadad !important;
+}
+
+.navbar {
+  background-color: #181a1b !important;
+  border-bottom: 3px solid #3a3f42 !important;
+}
+
+.header-icon {
+  color: #fff !important;
+}
+
+.profile-button {
+  background-color: #3a3b3c !important;
+  color: #fff !important;
+}
+
+.footer a:link,
+.footer a:visited {
+  color: #fff !important;
+  text-decoration: none !important;
+}
+
+.dropdown-menu {
+  background-color: #1b1d1e !important;
+}
+
+.nav-link {
+  color: #fff !important;
+}
+
+.nav-link:active {
+  background-color: #1b1d1e !important;
+}
+
+.sidebar .nav-link.active {
+  background-color: #1b1d1e !important;
+}
+
+.ActivityTile-border-default {
+  border: 2px solid #444647;
+  background-color: #d0d6db;
+}
+
+.header .courseware {
+  background-color: #1b1d1e !important;
+}
+
+.ActivityTile-day,
+.ActivityTile-month {
+  color: #fff !important;
+}
+
+.page-title {
+  background-color: #1b1d1e !important;
+  border-bottom: 1px solid #444647 !important;
+}
+
+.sidebar {
+  background-color: #1b1d1e !important;
+  border-right: 1px solid #444647 !important;
+}
+
+.btn-primary {
+  background-color: #0982f8 !important;
+  border-color: #0982f8 !important;
+}
+
+.btn-outline-primary {
+  background-color: #0982f8 !important;
+  border-color: #0982f8 !important;
+  color: #fff !important;
+}
+
+.ActivityTile-status-completed {
+  background-color: #3a3b3c !important;
+}
+
+.font-weight-bold {
+  color: #ffffff !important;
+}
+
+.h2.my-0.ml-2 {
+  color: #fff !important;
+}
+
+.container-progress {
+  background-color: #2d2f33 !important;
+}
+
+.ActivityTile-border-gated {
+  border: 2px solid #444647 !important;
+  background-color: #3a3b3c !important;
+  opacity: 50% !important;
+}
+
+.activityActive.dark {
+  background-color: #1b1d1e !important;
+}
+
+.gradebar-wrap .gradebar {
+  background: #3a3b3c !important;
+  border: 1px solid #3a3b3c !important;
+}
+
+.Toolbar {
+  background-color: #3a3b3c !important;
+}
+
+.Played {
+  background-image: linear-gradient(to top, #0982f8, #4e44c4) !important;
+}
+
+.Toolbar .FramesList li.FrameRight a {
+  filter: hue-rotate(231.4deg) !important;
+}
+
+.Toolbar .FramesList li.FrameLeft a {
+  filter: hue-rotate(231.4deg) !important;
+}
+
+.Toolbar .FramesList li.FrameCurrent a {
+  background-image: linear-gradient(to top, #695cfe, #4e44c4) !important;
+  background-color: #0982f8 !important;
+}
+
+.Toolbar .FramesList li.FrameComplete a {
+  border: 1px solid #0982f8 !important;
+}
+
+.Scrubber {
+  filter: hue-rotate(231.4deg) !important;
+}
+
+.Scrubber {
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+}

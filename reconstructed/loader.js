@@ -1,0 +1,920 @@
+import { createAccountLookups } from "./account-lookups.js";
+/**
+ * Static review of main scrtip.js, Nexus 1.2.0.
+ * Reconstructed names are inferred. See README.md for exclusions and verification.
+ * The host supplies offline fixtures. Importing does not start the userscript.
+ */
+export function createNexusReview(host) {
+  const {
+    GM_xmlhttpRequest,
+    GM_info,
+    GM_listValues,
+    GM_setValue,
+    GM_getValue,
+    GM_registerMenuCommand,
+    GM_addStyle,
+    GM_addValueChangeListener,
+    GM_cookie,
+    window,
+    document,
+    alert,
+    navigator,
+    HTMLIFrameElement,
+    MutationObserver,
+  } = host;
+  /* G7JQo5 */
+  function isEdgenuity() {
+    return window.location.href.includes("edgenuity");
+  }
+  /* waT2ym8 */
+  function isNova() {
+    const frames = Array.from(document.querySelectorAll("iframe.x-origin-frame"));
+    for (const item of frames) {
+      if (item instanceof HTMLIFrameElement && item.src.includes("items.learnosity.com")) {
+        return true;
+      }
+    }
+    return window.location.href.includes("nova-player");
+  }
+  /* UI7lis */
+  function isSlide() {
+    return window.location.href.includes("content-delivery/slide");
+  }
+  /* qdT9dz */
+  function skipFrame() {
+    if (isNova()) {
+      return false;
+    }
+    if (window.top === window.self) {
+      return false;
+    }
+    return true;
+  }
+  const defaultBaseUrl = "http://127.0.0.1:4181";
+  const overrideBaseUrl = null;
+  /* StwEQJ */
+  function apiBase() {
+    return overrideBaseUrl || config._bakedBaseUrl || defaultBaseUrl;
+  }
+  const config = {
+    BRAND_NAME: "Edgyx",
+    _bakedBaseUrl: host.baseUrl ?? defaultBaseUrl,
+    get BASE_URL() {
+      return apiBase();
+    },
+    PURCHASE_KEY_URL: "http://127.0.0.1:4181/admin",
+    SUPPORT_URL: "http://127.0.0.1:4181",
+    SECRET_KEY_BASE64: host.fixtureKeyBase64 ?? "NkZCcW5HMHoyOWNVcDE0S2xzZWt0U3drcWg0OG9xYUQ=",
+    MAX_RETRY_ATTEMPTS: 5,
+    RETRY_DELAY: 1000,
+  };
+  const endpoints = {
+    get VERSION() {
+      return "" + config.BASE_URL + "/api/version";
+    },
+    get AUTH_REDEEM() {
+      return "" + config.BASE_URL + "/api/auth/redeem";
+    },
+    get AUTH_LOGIN() {
+      return "" + config.BASE_URL + "/api/auth/login";
+    },
+    get SCRIPT_UPDATE() {
+      return "" + config.BASE_URL + "/nexus.user.js";
+    },
+  };
+  function decodeTokenPart(raw) {
+    const value2 = raw.replace(/-/g, "+").replace(/_/g, "/");
+    return atob(value2 + "=".repeat((4 - (value2.length % 4)) % 4));
+  }
+  function base64Bytes(encodedText) {
+    const decoded = atob(encodedText);
+    return Uint8Array.from(decoded, (c) => c.charCodeAt(0));
+  }
+  /* TaRGlmV */
+  function encodeBase64(bytes) {
+    let value2 = "";
+    for (let index = 0; index < bytes.length; index++) {
+      value2 += String.fromCharCode(bytes[index]);
+    }
+    return btoa(value2);
+  }
+  /* HyjA3qe → wuSCQ1 */
+  async function importKey() {
+    const keyBytes = base64Bytes(config.SECRET_KEY_BASE64);
+    return crypto.subtle.importKey(
+      "raw",
+      keyBytes,
+      {
+        name: "AES-GCM",
+      },
+      false,
+      ["encrypt", "decrypt"],
+    );
+  }
+  /* ySdqO2 → ogWMsA */
+  async function encryptMessage(payload, key2) {
+    const iv2 = crypto.getRandomValues(new Uint8Array(12)),
+      plaintext = new TextEncoder().encode(JSON.stringify(payload)),
+      ciphertext = await crypto.subtle.encrypt(
+        {
+          name: "AES-GCM",
+          iv: iv2,
+        },
+        key2,
+        plaintext,
+      ),
+      envelope = new Uint8Array(iv2.length + ciphertext.byteLength);
+    envelope.set(iv2, 0);
+    envelope.set(new Uint8Array(ciphertext), iv2.length);
+    return encodeBase64(envelope);
+  }
+  /* IFLD8ml → pAUacdM */
+  async function decryptMessage(encoded, key2) {
+    const bytes = base64Bytes(encoded),
+      iv2 = bytes.slice(0, 12),
+      ciphertext = bytes.slice(12),
+      plaintext = await crypto.subtle.decrypt(
+        {
+          name: "AES-GCM",
+          iv: iv2,
+        },
+        key2,
+        ciphertext,
+      );
+    return await JSON.parse(new TextDecoder().decode(plaintext));
+  }
+  /* HwXbRC → ylFPSfp */
+  async function login(options, request2 = GM_xmlhttpRequest, registerMenu = GM_registerMenuCommand) {
+    if (request2.customBackend) return request2.customBackend.login();
+    const pageUrl = window.location.href;
+    let userId2 = null;
+    if (host.getAccount) {
+      userId2 = (await lookupAccount(options.platform)).id;
+    } else if (pageUrl.includes("edgenuity.com") && !options.isEdgenuityNova) {
+      userId2 = await retry(edgenuityId);
+    } else {
+      if (pageUrl.includes("edmentum.com") && !options.isEdmentumSlide) {
+        const value2 = await retry(edmentumProfile);
+        userId2 = value2?.id || value2?.studentId || value2?.userId;
+      } else {
+        if (!options.isEdgenuityNova && !options.isEdmentumSlide) {
+          throw new Error("Unsupported platform.");
+        }
+      }
+    }
+    const key2 = await importKey();
+    let beta2 = false;
+    try {
+      beta2 =
+        typeof GM_getValue === "function" && String(GM_getValue("nexusBetaChannel", false)) === "true";
+    } catch {}
+    const fields = {
+        userId: String(userId2 || "unknown"),
+        isNova: options.isEdgenuityNova || false,
+        isSlide: options.isEdmentumSlide || false,
+        platform: options.platform,
+        noModule: options.noModule || false,
+        beta: beta2,
+      },
+      encrypted = await encryptMessage(fields, key2);
+    if (fields.userId) {
+      registerMenu("" + config.BRAND_NAME + ": Copy user ID", () => {
+        navigator.clipboard.writeText(fields.userId);
+        alert("User ID copied to clipboard.");
+      });
+    }
+    return await new Promise((resolve2, reject2) => {
+      request2({
+        method: "POST",
+        url: "" + endpoints.AUTH_LOGIN,
+        data: encrypted,
+        headers: {
+          "Content-Type": "text/plain",
+        },
+        onload: async (response2) => {
+          try {
+            const value2 = response2.responseText,
+              response3 = await decryptMessage(value2, key2);
+            response3.error
+              ? reject2(new Error(response3.message || "Authentication failed."))
+              : resolve2(response3);
+          } catch (error2) {
+            reject2(error2);
+          }
+        },
+        onerror: (response2) => {
+          reject2(new Error("Network error during authentication."));
+        },
+      });
+    });
+  }
+  async function lookupAccount(platform) {
+    const account = await host.getAccount(platform);
+    if (typeof account?.id !== "string" || !account.id.trim()) {
+      throw new Error("Account lookup returned no user ID.");
+    }
+    return account;
+  }
+  /* VkgLtlk → q9xSOj */
+  async function edgenuityId() {
+    if (host.getAccount) return (await lookupAccount("edgenuity")).id;
+    return typeof host.edgenuityId === "function" ? host.edgenuityId() : createAccountLookups(host).edgenuityId();
+  }
+  /* jJbP3yX → MKoYukf */
+  async function edgenuityProfile() {
+    if (host.getAccount) return lookupAccount("edgenuity");
+    return typeof host.edgenuityProfile === "function" ? host.edgenuityProfile() : createAccountLookups(host).edgenuityProfile();
+  }
+  /* bnu2wc5 → IAXE0s */
+  async function edmentumProfile() {
+    if (host.getAccount) return lookupAccount("edmentum");
+    if (typeof host.edmentumProfile === "function") return host.edmentumProfile();
+    return createAccountLookups(host).edmentumProfile();
+  }
+  let profilePromise = null;
+  /* L8D1rwi → JyWxWHt */
+  async function loadProfile() {
+    if (host.getAccount) {
+      return window.location.href.includes("edmentum.com") ? edmentumProfile() : edgenuityProfile();
+    }
+    if (profilePromise) {
+      return profilePromise;
+    }
+    profilePromise = (async () => {
+      const href2 = window.location.href;
+      if (href2.includes("edgenuity.com")) {
+        return await retry(edgenuityProfile);
+      } else {
+        if (href2.includes("edmentum.com")) {
+          return await retry(edmentumProfile);
+        } else {
+          throw new Error("Unsupported platform.");
+        }
+      }
+    })();
+    profilePromise.catch(() => {
+      profilePromise = null;
+    });
+    return profilePromise;
+  }
+  /* OYfpkgZ → h43eaLh */
+  async function retry(operation, maxAttempts = 5) {
+    let attempt = 0,
+      lastError;
+    const sleep = (arg1) => {
+      return new Promise((resolve2) => {
+        return setTimeout(resolve2, arg1);
+      });
+    };
+    while (attempt < maxAttempts)
+      try {
+        return await operation();
+      } catch (error2) {
+        lastError = error2;
+        attempt++;
+        const value2 = Math.pow(2, attempt) * 100;
+        await sleep(value2);
+      }
+    throw new Error(
+      "Max retries reached: " + (lastError instanceof Error ? lastError.message : String(lastError)),
+    );
+  }
+  const cacheLifetime = 30 * 60 * 1000;
+  /* wAcCoYE → D0j4HgR */
+  async function cacheIdentity(platform2) {
+    if (host.getAccount) return (await lookupAccount(platform2)).id;
+    if (platform2 === "edgenuity") {
+      try {
+        return await edgenuityId();
+      } catch {
+        return "";
+      }
+    }
+    return "__platform__:" + platform2;
+  }
+  /* pRTLWo */
+  function readCache(getValue, key2, maxAge, platform2, userId2) {
+    try {
+      const value2 = getValue(key2, "");
+      if (!value2) {
+        return null;
+      }
+      const parsed = JSON.parse(value2);
+      if (
+        !parsed ||
+        typeof parsed.timestamp !== "number" ||
+        !parsed.data ||
+        typeof parsed.userId !== "string" ||
+        parsed.platform !== platform2
+      ) {
+        return null;
+      }
+      if (Date.now() - parsed.timestamp > maxAge) {
+        return null;
+      }
+      if (userId2 && parsed.userId !== userId2) {
+        return null;
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+  /* JrmbqU */
+  function saveCache(setValue, key2, data2, userId2, platform2) {
+    try {
+      setValue(
+        key2,
+        JSON.stringify({
+          data: data2,
+          userId: userId2,
+          platform: platform2,
+          timestamp: Date.now(),
+        }),
+      );
+    } catch {}
+  }
+  /* JpYFlnq → JLr2kr0 */
+  function clearAuthCache(setValue, key2 = "nexusAuthCache") {
+    try {
+      setValue(key2, "");
+    } catch {}
+  }
+  /* b9XBte → Q66h5P */
+  async function loginWithCache(options, request2, getValue, setValue, registerMenu, cacheOptions = {}) {
+    if (request2?.customBackend) return login(options, request2, registerMenu);
+    const storageKey2 = cacheOptions.storageKey ?? "nexusAuthCache",
+      ttlMs2 = cacheOptions.ttlMs ?? cacheLifetime,
+      platform2 = options.platform,
+      userId2 = await cacheIdentity(platform2),
+      cached = readCache(getValue, storageKey2, ttlMs2, platform2, userId2);
+    if (cached) {
+      if (userId2 && !userId2.startsWith("__platform__:")) {
+        registerMenu("" + config.BRAND_NAME + ": Copy user ID", () => {
+          navigator.clipboard.writeText(userId2);
+          alert("User ID copied to clipboard.");
+        });
+      }
+      return cached.data;
+    }
+    const response2 = await login(options, request2, registerMenu);
+    saveCache(setValue, storageKey2, response2, userId2, platform2);
+    return response2;
+  }
+  const overlayStyles = `
+#nexus-overlay.ex-access{all:initial;position:fixed;inset:0;z-index:2147483647;background:#141516;color:#f6f7f9;font:15px/1.55 "Segoe UI",system-ui,sans-serif;overflow:auto;color-scheme:dark;display:grid;grid-template-rows:auto 1fr auto}
+#nexus-overlay.ex-access *{box-sizing:border-box;font:inherit;color:inherit;text-align:left;letter-spacing:normal;text-shadow:none;box-shadow:none;margin:0;padding:0;border:0;background:none;float:none}
+#nexus-overlay.ex-access :is(button,a,summary){cursor:pointer;text-decoration:none}
+#nexus-overlay.ex-access :is(button,a,summary):focus-visible{outline:2px solid #63adff;outline-offset:3px}
+#nexus-overlay.ex-access [hidden]{display:none!important}
+#nexus-overlay.ex-access .ex-line{display:flex;align-items:center;gap:14px}
+#nexus-overlay.ex-access .ex-bar{padding:18px clamp(16px,4vw,64px);border-bottom:1px solid #ffffff12;font-size:14px;color:#b7bac0}
+#nexus-overlay.ex-access .ex-brand{margin-right:auto;font-size:21px;font-weight:750;letter-spacing:-.7px;color:#fff;gap:9px}
+#nexus-overlay.ex-access .ex-brand img{width:36px;height:36px;border-radius:10px}
+#nexus-overlay.ex-access #nexus-header-close{width:32px;height:32px;text-align:center;border-radius:9px;background:#292b2e;font-size:22px;line-height:1}
+#nexus-overlay.ex-access .ex-card{display:block;align-self:center;justify-self:center;width:min(432px,92vw);margin:20px auto;overflow:hidden;border-radius:24px;border:1px solid #3b3d41;background:#202123}
+#nexus-overlay.ex-access .ex-form{padding:clamp(22px,4vw,32px);min-width:0}
+#nexus-overlay.ex-access h1{font-size:27px;font-weight:700;letter-spacing:-1.3px;line-height:1.15;margin:0 0 12px}
+#nexus-overlay.ex-access p{font-size:14px;color:#b7bbc3;line-height:1.55}
+#nexus-overlay.ex-access label{display:block;margin:28px 0 8px;font-size:14px;font-weight:600}
+#nexus-overlay.ex-access .ex-key{background:#151618;border:1px solid #45484e;border-radius:11px;padding:0 14px;gap:10px}
+#nexus-overlay.ex-access .ex-key:focus-within{border-color:#5b9fff}
+#nexus-overlay.ex-access .ex-key:has(.error){border-color:#eb8383}
+#nexus-overlay.ex-access #auth-key{height:49px;min-width:0;width:100%;flex:1;outline:none;color:#fff;font-size:15px}
+#nexus-overlay.ex-access #ex-reveal{font-size:13px;color:#8dbfff;font-weight:600}
+#nexus-overlay.ex-access .ex-action{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;width:100%;padding:14px 10px;background:#126de3;border-radius:11px;font-weight:650;color:white;margin-top:18px}
+#nexus-overlay.ex-access .ex-action:hover{background:#237aed}
+#nexus-overlay.ex-access .ex-action[aria-busy=true]{background:#244c7b;cursor:progress}
+#nexus-overlay.ex-access .ex-action[aria-busy=true]:after{content:"";position:absolute;bottom:0;left:0;height:3px;width:45%;background:#9fceff;animation:ex-progress 1.15s ease-in-out infinite alternate}
+@keyframes ex-progress{to{transform:translateX(123%)}}
+@media(prefers-reduced-motion:reduce){#nexus-overlay.ex-access .ex-action[aria-busy=true]:after{animation:none;width:100%}}
+#nexus-overlay.ex-access #nexus-status:not(:empty){margin-top:13px;font-size:14px;color:#ffaaa4;overflow-wrap:anywhere}
+#nexus-overlay.ex-access #nexus-status.success{color:#86e2bb}
+#nexus-overlay.ex-access .ex-action[data-done]{background:#19624a}
+#nexus-overlay.ex-access details{border-top:1px solid #ffffff16;margin-top:26px;padding-top:17px;font-size:13px;color:#c2c6cf}
+#nexus-overlay.ex-access details p{margin-top:10px}
+#nexus-overlay.ex-access a:hover,#nexus-overlay.ex-access summary:hover{color:#fff}
+#nexus-overlay.ex-access .ex-foot{padding:18px 4vw;font-size:13px;color:#9b9fa8;justify-content:center}
+#nexus-overlay.ex-access #ex-help{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 0 0;margin-top:20px;border-top:1px solid #ffffff1c;font-size:14px;color:#ccd0d7}
+#nexus-overlay.ex-access #ex-help:after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:4px}
+#nexus-overlay.ex-access #ex-help[aria-expanded=true]:after{transform:rotate(225deg)}
+#nexus-overlay.ex-access #ex-answer{padding-top:12px}
+`;
+  function accessPage(update) {
+    const help='https://nexus-toolkit-155.celestialcaramel.chatgpt.site/download/';
+    const logo=GM_xmlhttpRequest?.customBackend?.logoUrl || 'https://nexus-toolkit-155.celestialcaramel.chatgpt.site/logo.png';
+    return `<div id="nexus-overlay" class="ex-access" role="dialog" aria-modal="true" aria-labelledby="ex-title">
+      <div class="ex-line ex-bar"><div class="ex-line ex-brand"><img src="${logo}" alt="">Edgyx</div>
+      <a href="${help}" target="_blank" rel="noopener">Setup guide</a>
+      <button type="button" id="nexus-header-close" aria-label="Close">×</button></div>
+      <div class="ex-card">
+        <div class="ex-form">
+        ${update ? '<h1 id="ex-title">Update Edgyx</h1><p>Install the current version, then refresh your course page.</p><a class="ex-action" target="_blank" rel="noopener" href="'+endpoints.SCRIPT_UPDATE+'">Download Update</a>' :
+        '<h1 id="ex-title">Activate Edgyx</h1><p>Your key links to this account on first use.</p><label for="auth-key">License key</label><div class="ex-line ex-key"><input id="auth-key" type="password" autocomplete="off" spellcheck="false" placeholder="Edgyx-…" aria-describedby="nexus-status"><button type="button" id="ex-reveal" aria-pressed="false">Show</button></div><button type="button" class="ex-action" id="nexus-redeem">Activate license</button><div id="nexus-status" role="status" aria-live="polite"></div><button type="button" id="ex-help" aria-controls="ex-answer" aria-expanded="false">Where can I find my key?</button><p id="ex-answer" hidden>Use the key you received when your license was issued. If you lost it, ask the person who issued it for a replacement.</p>'}
+        </div></div>
+        <div class="ex-line ex-foot">To disable Edgyx, turn it off in Tampermonkey.</div>
+    </div>`;
+  }
+  function activationMarkup(){return accessPage(false)}
+  function updateMarkup(){return accessPage(true)}
+  function setStatus(message,kind,input){
+    const status=document.getElementById('nexus-status');
+    status.textContent=message;
+    status.className=kind;
+    input.classList.toggle('error',kind==='error');
+    input.setAttribute('aria-invalid',String(kind==='error'));
+  }
+  function setLoading(button,loading){
+    button.classList.toggle('disabled',loading);
+    button.disabled=loading;
+    button.setAttribute('aria-busy',String(loading));
+    button.textContent=loading?'Checking your key…':'Activate license';
+    document.getElementById('auth-key').disabled=loading;
+    document.getElementById('ex-reveal').disabled=loading;
+  }
+  function closeOverlay(){document.getElementById('nexus-overlay')?.remove()}
+
+  async function redeemKey(licenseKey) {
+    if (GM_xmlhttpRequest.customBackend) {
+      await GM_xmlhttpRequest.customBackend.redeem(licenseKey);
+      clearAuthCache(GM_setValue);
+      return;
+    }
+    const profile = await loadProfile();
+    if (!profile) {
+      throw new Error("Failed to fetch user data, try again!");
+    }
+    const fields = {
+        key: licenseKey,
+        userId: String(profile.id || profile.studentId || profile.userId || "unknown"),
+        name: profile.firstName ? "" + profile.firstName + " " + profile.lastName : "",
+        username: profile.userName || "",
+        email: profile.email || "",
+        platform: isEdgenuity() ? "edgenuity" : "edmentum",
+      },
+      key2 = await importKey(),
+      encrypted = await encryptMessage(fields, key2);
+    return new Promise((resolve2, reject2) => {
+      GM_xmlhttpRequest({
+        method: "POST",
+        url: endpoints.AUTH_REDEEM,
+        data: encrypted,
+        headers: {
+          "Content-Type": "text/plain",
+        },
+        onload: async (response2) => {
+          try {
+            const response3 = await decryptMessage(response2.responseText, key2);
+            if (!response3.error) {
+              clearAuthCache(GM_setValue);
+              resolve2();
+            } else {
+              const value2 = response3.message || "Invalid key, try again!";
+              reject2(new Error(value2));
+            }
+          } catch (error2) {
+            reject2(error2);
+          }
+        },
+        onerror: (response2) => {
+          let value2;
+          if (!navigator.onLine) {
+            value2 = "No internet connection. Please check your network and try again.";
+          } else {
+            if (response2.status === 0 || response2.status === void 0) {
+              value2 = "Unable to reach the server. It may be down or blocked \u2014 try again later.";
+            } else {
+              if (response2.status === 200) {
+                value2 = "Reached max user limit, or you already have an active key.";
+              } else {
+                response2.status === 403
+                  ? (value2 = "Access denied (403). Your request was blocked by the server.")
+                  : response2.status === 400
+                    ? (value2 =
+                        "Key not found, is expired, or is revoked. Please check your key and try again.")
+                    : response2.status === 429
+                      ? (value2 = "Too many requests (429). Please wait a moment and try again.")
+                      : response2.status >= 500
+                        ? (value2 = "Server error (" + response2.status + "). Please try again later.")
+                        : (value2 = "Request failed (" + response2.status + "). Please try again.");
+              }
+            }
+          }
+          const value3 = response2.statusText || response2.responseText;
+          if (value3) {
+            value2 += " \u2014 " + value3;
+          }
+          reject2(new Error(value2));
+        },
+      });
+    });
+  }
+  /* ak0PdJK → QvPCPe */
+  async function submitKey(input, button) {
+    if (button.classList.contains("disabled")) {
+      return;
+    }
+    const licenseKey = input.value.trim();
+    if (!licenseKey || licenseKey.length < 4) {
+      setStatus("Please enter a valid license key", "error", input);
+      return;
+    }
+    input.type="password";
+    const reveal=document.getElementById("ex-reveal");
+    reveal.textContent="Show";
+    reveal.setAttribute("aria-pressed","false");
+    setLoading(button, true);
+    try {
+      await redeemKey(licenseKey);
+      if(!button.isConnected)return;
+      button.setAttribute("aria-busy","false");
+      button.dataset.done="true";
+      button.textContent="✓ License activated";
+      input.value="";
+      setStatus("Success! Reloading...", "success", input);
+      setTimeout(() => {
+        return window.location.reload();
+      }, 1100);
+    } catch (error2) {
+      if(!button.isConnected)return;
+      setLoading(button, false);
+      setStatus(error2.message || "Activation failed. Try again.", "error", input);
+    }
+  }
+  /* XVtvPz → Bk1FgD */
+  async function activateNative(licenseKey) {
+    try {
+      await redeemKey(licenseKey);
+    } catch (error2) {
+      console.log("" + config.BRAND_NAME + ": Error redeeming key:", error2);
+      alert("" + config.BRAND_NAME + ": " + error2);
+      throw error2;
+    }
+  }
+  /* TaN3CMj → WzAUuhj */
+  function showOverlay(updateRequired = false) {
+    GM_addStyle(overlayStyles);
+    const markup = updateRequired ? updateMarkup() : activationMarkup();
+    document.body.insertAdjacentHTML("beforeend", markup);
+    const overlay = document.getElementById("nexus-overlay");
+    if (!overlay) {
+      return;
+    }
+    const stopEvent = (arg1) => {
+        return arg1.stopPropagation();
+      },
+      eventNames = [
+        "click",
+        "mousedown",
+        "mouseup",
+        "pointerdown",
+        "pointerup",
+        "touchstart",
+        "touchend",
+        "keydown",
+        "keyup",
+        "keypress",
+        "focusin",
+        "focusout",
+      ];
+    for (const item of eventNames) overlay.addEventListener(item, stopEvent, false);
+    const htmlStyle = document.documentElement.style.cssText,
+      bodyStyle = document.body.style.cssText;
+    document.documentElement.style.cssText += `
+    overflow: hidden !important;
+    height: 100% !important;
+    width: 100% !important;
+    position: relative !important;
+    transform: none !important;
+    zoom: 1 !important;
+  `;
+    document.body.style.cssText += `
+    overflow: hidden !important;
+    height: 100% !important;
+    width: 100% !important;
+    position: relative !important;
+    transform: none !important;
+    zoom: 1 !important;
+  `;
+    const closeButton = document.getElementById("nexus-close-btn"),
+      headerClose = document.getElementById("nexus-header-close"),
+      close = () => {
+        closeOverlay();
+        document.documentElement.style.cssText = htmlStyle;
+        document.body.style.cssText = bodyStyle;
+      };
+    if (closeButton) {
+      closeButton.addEventListener("click", close);
+    }
+    if (headerClose) {
+      headerClose.addEventListener("click", close);
+    }
+    if (!updateRequired) {
+      const authKeyElement = document.getElementById("auth-key"),
+        redeemElement = document.getElementById("nexus-redeem");
+      if (authKeyElement && redeemElement) {
+        const reveal=document.getElementById("ex-reveal");
+        const help=overlay.querySelector("#ex-help"),answer=overlay.querySelector("#ex-answer");
+        help.onclick=()=>{
+          answer.hidden=!answer.hidden;
+          help.setAttribute("aria-expanded",String(!answer.hidden));
+        };
+        reveal.onclick=()=>{
+          const visible=authKeyElement.type==="password";
+          authKeyElement.type=visible?"text":"password";
+          reveal.textContent=visible?"Hide":"Show";
+          reveal.setAttribute("aria-pressed",String(visible));
+        };
+        authKeyElement.focus();
+        redeemElement.addEventListener("click", (event2) => {
+          event2.preventDefault();
+          submitKey(authKeyElement, redeemElement);
+        });
+        authKeyElement.addEventListener("keypress", (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            submitKey(authKeyElement, redeemElement);
+          }
+        });
+        authKeyElement.addEventListener("input", () => {
+          authKeyElement.classList.remove("error", "success");authKeyElement.removeAttribute("aria-invalid");
+          const status = document.getElementById("nexus-status");
+          if (status) {
+            status.className = "nexus-status";
+            status.innerHTML = "";
+          }
+        });
+      }
+    }
+    const keyInput = new MutationObserver(() => {
+      if (!document.body.contains(overlay)) {
+        document.documentElement.style.cssText = htmlStyle;
+        document.body.style.cssText = bodyStyle;
+        keyInput.disconnect();
+      }
+    });
+    keyInput.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+  }
+  function installPageStorageHook() {
+    if (host.onPageHook) return host.onPageHook();
+    const Storage = host.Storage ?? window.Storage;
+    const marker = Symbol.for("nexus.storage-filter.v1");
+    const originalSetItem = Storage.prototype.setItem;
+    if (originalSetItem[marker]) return;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "RecentPageID" || key === "WrongPageID") return;
+      return originalSetItem.call(this, key, value);
+    };
+    Object.defineProperty(Storage.prototype.setItem, marker, { value: true });
+  }
+  async function requestVersion(url) {
+    return new Promise((resolve, reject) =>
+      GM_xmlhttpRequest({
+        method: "GET",
+        url,
+        onload: (response) => resolve(response.responseText),
+        onerror: reject,
+      }),
+    );
+  }
+  /* Vshl1l → KaGhki3 */
+  async function needsUpdate() {
+    try {
+      const value2 = await requestVersion(endpoints.VERSION),
+        { version: remoteVersion } = await JSON.parse(value2),
+        value3 = GM_info.script.version;
+      const remote = String(remoteVersion).match(/^\d+(?:\.\d+)*$/);
+      const local = String(value3).match(/^\d+(?:\.\d+)*$/);
+      if (!remote || !local) return false;
+      const a = remote[0].split('.').map(Number), b = local[0].split('.').map(Number);
+      for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+      }
+      return false;
+    } catch (error2) {
+      console.error("" + config.BRAND_NAME + ": Failed to check for updates");
+      throw Error("Version check failed");
+    }
+  }
+  /* Bhbz2p_ → z_eJtpu */
+  async function downloadModule(url, request = GM_xmlhttpRequest) {
+    try {
+      const response = await host.fetch(url);
+      if (response.ok) {
+        const text = await response.text();
+        if (text) return text;
+      }
+    } catch {}
+    return new Promise((resolve, reject) => {
+      const fail = (message) => {
+        alert(config.BRAND_NAME + ": " + message);
+        reject(new Error(message));
+      };
+      request({
+        method: "GET",
+        url,
+        onload(response) {
+          if (response.status >= 200 && response.status < 300 && response.responseText)
+            resolve(response.responseText);
+          else fail("Failed to download module from server (HTTP " + response.status + ")");
+        },
+        onerror() {
+          fail("Network error while downloading module. Check your internet connection.");
+        },
+      });
+    });
+  }
+  async function importDownloadedModule(source) {
+    const URL = host.URL ?? globalThis.URL;
+    const Blob = host.Blob ?? globalThis.Blob;
+    const objectUrl = URL.createObjectURL(new Blob([source], { type: "application/javascript" }));
+    try { return await import(objectUrl); }
+    finally { URL.revokeObjectURL(objectUrl); }
+  }
+  /* dyStn3c → T0Y2aA3 */
+  /* _KsUWvy → OYlgnH */
+  async function loadModule(platform2, api, baseUrl, overridePath) {
+    const modulePath =
+        overridePath || "/static/module" + (platform2 !== "edgenuity" ? "-" + platform2 : "") + ".js",
+      moduleUrl = "" + baseUrl + modulePath;
+    const loadedModule = host.importLocalModule
+      ? await host.importLocalModule(moduleUrl)
+      : host.moduleFixture
+        ? await host.moduleFixture(await downloadModule(moduleUrl, api.GM_xmlhttpRequest))
+        : await importDownloadedModule(await downloadModule(moduleUrl, api.GM_xmlhttpRequest));
+    if (loadedModule.nexusOnTop) {
+      await loadedModule.nexusOnTop(
+        api.GM_xmlhttpRequest,
+        api.GM_getValue,
+        api.GM_setValue,
+        api.GM_addStyle,
+        api.GM_addValueChangeListener,
+        api.GM_listValues,
+        api.GM_registerMenuCommand,
+        baseUrl,
+        api.GM_info,
+        api.GM_cookie,
+      );
+    } else {
+      const error2 = new Error("Module loaded but is invalid (missing entry point)");
+      console.error("" + config.BRAND_NAME + ":", error2);
+      alert("" + config.BRAND_NAME + ": " + error2.message);
+      throw error2;
+    }
+  }
+  /* cFytbX0 → G3rr_sm */
+  async function wait(milliseconds) {
+    return new Promise((resolve2) => {
+      return setTimeout(resolve2, milliseconds);
+    });
+  }
+  const userscriptApi = {
+    GM_xmlhttpRequest: GM_xmlhttpRequest,
+    GM_getValue: GM_getValue,
+    GM_setValue: GM_setValue,
+    GM_addStyle: GM_addStyle,
+    GM_addValueChangeListener: GM_addValueChangeListener,
+    GM_listValues: GM_listValues,
+    GM_registerMenuCommand: GM_registerMenuCommand,
+    GM_info: GM_info,
+    GM_cookie: typeof GM_cookie !== "undefined" ? GM_cookie : void 0,
+  };
+  /* VV70gql → tcn540 */
+  async function initialize(page) {
+    try {
+      const updateRequired = await needsUpdate();
+      if (updateRequired) {
+        if (GM_info.script.isNative) {
+          return alert(
+            "" +
+              config.BRAND_NAME +
+              ": An update is required. Please contact support. (update_required: " +
+              GM_info.script.version +
+              ")",
+          );
+        }
+        return showOverlay(true);
+      }
+    } catch (error2) {
+      console.error(error2);
+      console.error("" + config.BRAND_NAME + ": Failed to check for updates, retrying...");
+      await wait(1000);
+      return initialize(page);
+    }
+    let session;
+    try {
+      if (page.isNova && GM_xmlhttpRequest.customBackend && window.location.hostname === "nova-player.edgenuity.com" && window.top !== window.self) {
+        await loadModule("edgenuity", userscriptApi, config.BASE_URL, "/static/novamodule.js");
+        return;
+      }
+      const platform = isEdgenuity() ? "edgenuity" : "edmentum",
+        options = {
+          platform,
+          isEdgenuityNova: page.isNova,
+          isEdmentumSlide: page.isSlide,
+          noModule: true,
+        };
+      session =
+        page.isNova || page.isSlide
+          ? await login(options)
+          : await loginWithCache(
+              options,
+              GM_xmlhttpRequest,
+              GM_getValue,
+              GM_setValue,
+              GM_registerMenuCommand,
+            );
+      if (page.isNova) {
+        await loadModule("edgenuity", userscriptApi, config.BASE_URL, "/static/novamodule.js");
+      } else {
+        const { error: loginError } = session;
+        if (loginError) {
+          throw new Error("Failed to load module content");
+        }
+        await loadModule(platform, userscriptApi, config.BASE_URL);
+      }
+    } catch (error2) {
+      if (session && !session.error) {
+        console.error("" + config.BRAND_NAME + ": Module loading failed:", error2);
+        alert("" + config.BRAND_NAME + ": Failed to load module. Please try refreshing the page.");
+        return;
+      }
+      console.error("" + config.BRAND_NAME + ": Authentication failed:", error2);
+      if (GM_info.script.isNative) {
+        return activateNative(GM_info.script.key);
+      }
+      return showOverlay(false);
+    }
+    console.log("" + config.BRAND_NAME + ": Successfully logged in.");
+  }
+  async function startNexus() {
+    try {
+      if (skipFrame()) {
+        return;
+      }
+      try {
+        const url2 = new URL(window.location.href);
+        if (
+          url2.pathname.toLowerCase() === "/assessments-delivery/ed/assessment/error/contenterror" &&
+          url2.searchParams.get("errorType")?.toLowerCase() === "resourcelocked"
+        ) {
+          window.history.go(-1);
+          return;
+        }
+      } catch {}
+      const novaPage = isNova(),
+        slidePage = isSlide();
+      if (novaPage && window.location.href.includes("assets")) {
+        return;
+      }
+      if (!novaPage && !slidePage) {
+        console.log(
+          "%c" + config.BRAND_NAME + " %c\u2665",
+          "color: lightblue; font-size: 48px; font-weight: bold;",
+          "color: red; font-size: 48px;",
+        );
+        console.log("" + config.BRAND_NAME + ": Script has started.");
+      }
+      if (isEdgenuity()) {
+        installPageStorageHook();
+      }
+      await initialize({
+        isNova: novaPage,
+        isSlide: slidePage,
+      });
+    } catch (error2) {
+      console.error("" + config.BRAND_NAME + ": Fatal error:", error2);
+      alert(
+        "" +
+          config.BRAND_NAME +
+          " Error: " +
+          (error2 instanceof Error ? error2.message : String(error2)),
+      );
+    }
+  }
+  return {
+    loadProfile,
+    installPageStorageHook,
+    importDownloadedModule,
+    startNexus,
+    isNova,
+    isSlide,
+    skipFrame,
+    initialize,
+    loadModule,
+    downloadModule,
+    needsUpdate,
+    retry,
+    readCache,
+    saveCache,
+    showOverlay,
+    activationMarkup,
+    updateMarkup,
+    closeOverlay,
+    encryptMessage,
+    decryptMessage,
+  };
+}
