@@ -1,7 +1,7 @@
 {
-  "buildId": "readable-20261217T060013671Z-8fd25d1202",
-  "builtAt": "2026-12-17T06:00:13.671Z",
-  "sourceHash": "8fd25d1202ac351a52deef15cc2e9b2a541739d5371dbfe50d27414251a299c3",
+  "buildId": "readable-20261217T060325126Z-581f762145",
+  "builtAt": "2026-12-17T06:03:25.126Z",
+  "sourceHash": "581f762145643d72ba68321c4038d1adecaae1b701b6376095dade9fc2efbf47",
   "version": "1.5.13",
   "backend": "https://api.edgyx.net",
   "activation": "existing activation screen"

@@ -12,8 +12,8 @@ const marker='// ==/UserScript==';
 const end=source.indexOf(marker)+marker.length;
 const metadata=source.slice(0,end);
 const resultCode=await JSConfuser.obfuscate(source.slice(end),{
-  target:'browser',preset:'low',renameGlobals:false,
-  stringConcealing:false,stringEncoding:false
+  target:'browser',preset:'medium',renameGlobals:false,
+  stringConcealing:true,stringEncoding:true
 });
 const production=metadata+'\n'+resultCode.code+'\n';
 await writeFile('dist/nexus-readable.user.js',production);
