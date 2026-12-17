@@ -79,7 +79,7 @@ export function createNexusReview(host) {
       return "" + config.BASE_URL + "/api/auth/login";
     },
     get SCRIPT_UPDATE() {
-      return "" + config.BASE_URL + "/nexus.user.js";
+      return "" + config.BASE_URL + "/edgyx.user.js";
     },
   };
   function decodeTokenPart(raw) {

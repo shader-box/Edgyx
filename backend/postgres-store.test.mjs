@@ -22,7 +22,11 @@ test('PostgreSQL binding, login, lookup, revocation and rollback',{skip:!process
   }));
   assert.notEqual((await store.getLicense(license.id)).label,'rollback-test');
   assert.equal((await store.listLicenses()).find(l=>l.id===license.id).accounts.length,5);
+  const restored=await store.restore({...identity,userId:identity.userId+'-1'});
+  assert.equal((await store.login(restored.sessionToken,{...identity,userId:identity.userId+'-1'})).userId,identity.userId+'-1');
+  await assert.rejects(store.restore({...identity,userId:'unlinked-account'}),e=>e.code==='no_linked_license');
   await store.revokeLicense(license.id);
+  await assert.rejects(store.restore({...identity,userId:identity.userId+'-1'}),e=>e.code==='no_linked_license');
   await assert.rejects(store.session(others[0].sessionToken),e=>e.code==='invalid_session');
   await assert.rejects(store.session(result.sessionToken),e=>e.code==='invalid_session');
  }finally{await store.close();}

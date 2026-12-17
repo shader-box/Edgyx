@@ -238,7 +238,7 @@ function helper076() {
   var [[], eh6HOg] = arguments;
   eh6HOg.KxEo0S(
     "Stay Focused",
-    "Nexus works better when this window is focused and in view. Minimizing or switching tabs may affect automation features.",
+    "Edgyx works better when this window is focused and in view. Minimizing or switching tabs may affect automation features.",
     [
       {
         text: "Got it",

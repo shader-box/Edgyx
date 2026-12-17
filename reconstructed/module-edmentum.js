@@ -41,7 +41,7 @@ function helper018() {
   var [[], cCJbmHh] = arguments;
   cCJbmHh.qJctoDg(
     "Stay Focused",
-    "Nexus works better when this window is focused and in view. Minimizing or switching tabs may affect automation features.",
+    "Edgyx works better when this window is focused and in view. Minimizing or switching tabs may affect automation features.",
     [
       {
         text: "Got it",

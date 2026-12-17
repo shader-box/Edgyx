@@ -171,6 +171,20 @@ export class PostgresLicenseStore {
     }
     return {row,license,view:this.sessionView(license,row.expires_at,{userId:row.user_id,platform:row.platform})};
   }
+  async restore(owner) {
+    const {userId,platform}=identity(owner);
+    return this.transaction(async()=>{
+      const licenses=await this.db.prepare('SELECT l.* FROM licenses l JOIN license_bindings b ON b.license_id=l.id WHERE b.user_id=? AND b.platform=? AND l.revoked_at IS NULL AND (l.expires_at IS NULL OR l.expires_at>?) ORDER BY l.expires_at DESC NULLS FIRST,l.created_at DESC').all(userId,platform,this.now());
+      const license=licenses[0];
+      if(!license)fail(401,'no_linked_license','No active license is linked to this account. Enter your key.');
+      const sessionToken=token('ses'),now=this.now();
+      const expiresAt=Math.min(now+this.sessionHours*3600000,license.expires_at??Infinity);
+      await this.db.prepare('DELETE FROM sessions WHERE expires_at<=?').run(now);
+      await this.db.prepare('INSERT INTO sessions VALUES(?,?,?,?,?,?,?)').run(randomUUID(),hashToken(sessionToken),license.id,userId,platform,now,expiresAt);
+      await this.audit('session_restored',license.id);
+      return {error:false,...this.sessionView(license,expiresAt,{userId,platform}),sessionToken};
+    });
+  }
   async login(tokenValue,input){return {error:false,...(await this.session(tokenValue,input)).view};}
   async logout(tokenValue) {
     const {row}=(await this.session(tokenValue));

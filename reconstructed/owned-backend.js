@@ -5,7 +5,7 @@ export const OWNED_SESSION_KEY = 'ownedBackendSessionsV1';
 const PUBLIC_TRANSPORT_KEY = 'NkZCcW5HMHoyOWNVcDE0S2xzZWt0U3drcWg0OG9xYUQ=';
 
 /** Adapt the existing client envelope to our authenticated JSON backend. */
-export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',assets={},version='1.5.17',accounts=createAccountLookups(host),activityInbox}={}) {
+export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',assets={},version='1.5.18',accounts=createAccountLookups(host),activityInbox}={}) {
   const origin=new URL(baseUrl).origin;
   if(!['127.0.0.1','localhost'].includes(new URL(origin).hostname)&&origin!=='https://api.edgyx.net')throw Error('Unsupported Edgyx backend address.');
   const nativeRequest=host.GM_xmlhttpRequest;
@@ -67,12 +67,37 @@ export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',
     }));
   }
   const view=result=>({...result,version,reviewSaveEnabled:false});
+  async function restore(owner){
+    if(owner.platform!=='edgenuity')throw Error('Enter your key to activate this platform.');
+    const document=host.document??host.window?.document;
+    const cookies=Object.fromEntries((document?.cookie??'').split(';').map(part=>{
+      const index=part.indexOf('=');return [part.slice(0,index).trim(),part.slice(index+1)];
+    }));
+    const raw=cookies.access_token??cookies.EdgeToken;
+    if(!raw)throw Error('No platform login available for license recovery.');
+    let accessToken;
+    try{accessToken=decodeURIComponent(raw);}catch{accessToken=raw;}
+    let realm;
+    try{realm=JSON.parse(cookies.TokenData??'{}').Realm;}catch{}
+    const mode=host.window.location.href.includes('student.ex')||host.window.location.href.includes('nova-player')?'edgeex':'classic';
+    const result=await json('/api/auth/restore',{...owner,accessToken,mode,realm});
+    remember(owner,result);
+    return view(result);
+  }
   const client={
     baseUrl:origin,logoUrl:assets.logoUrl,
     listenActivities:listener=>activityInbox?.subscribe(listener)??(()=>{}),
     asset(name){if(typeof assets[name]!=='string')throw Error('Missing bundled client asset: '+name);return assets[name];},
     async redeem(licenseKey){const owner=await identity();const result=await json('/api/auth/redeem',{key:licenseKey,...owner});remember(owner,result);return view(result);},
-    async login(){const owner=await identity();try{return view(await json('/api/auth/login',owner,tokenFor(owner)));}catch(error){if(error.status===401||error.status===403)remember(owner,null);throw error;}},
+    async login(){
+      const owner=await identity();
+      try{return view(await json('/api/auth/login',owner,tokenFor(owner)));}
+      catch(error){
+        if(error.status!==401&&error.status!==403)throw error;
+        remember(owner,null);
+        try{return await restore(owner);}catch(recoveryError){recoveryError.status??=401;throw recoveryError;}
+      }
+    },
     async removeService(){const owner=await identity();const result=await json('/api/auth/remove-service',owner,tokenFor(owner));remember(owner,null);return result;},
     async request(path,payload){
       const owner=await identity(),token=tokenFor(owner);
