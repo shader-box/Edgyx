@@ -8,7 +8,9 @@ www.edgyx.net {
  redir https://edgyx.net{uri} permanent
 }
 api.edgyx.net {
- @admin path /api/admin/* /admin /admin.js
+ @homepage path / /index.html
+ redir @homepage https://edgyx.net/ 302
+ @admin path /api/admin /api/admin/* /admin /admin/* /admin.js /app.js /style.css
  respond @admin 404
  reverse_proxy 127.0.0.1:4181 {
   header_up Host 127.0.0.1:4181
