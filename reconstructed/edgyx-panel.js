@@ -64,6 +64,11 @@ export function mountEdgyx(menu,save,frame=null){
   const changes=new MutationObserver(filter);
   rows.forEach(row=>changes.observe(row,{attributes:true,attributeFilter:['class']}));filter();
   const settings=menu.querySelector('#settings');
+  const presets=settings.querySelector('.config-presets');
+  if(presets){
+    presets.classList.add('ex-starting-presets');
+    settings.insertBefore(presets,settings.querySelector('.settings-section'));
+  }
   for(const section of settings.querySelectorAll('.settings-section')){
     const heading=section.querySelector('.settings-section-header');
     if(!heading)continue;

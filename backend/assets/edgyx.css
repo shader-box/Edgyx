@@ -186,3 +186,5 @@ body:not(.dark-mode) #nexusmenu{--surface:#f4f7ff;--tile:white;--ink:#142137;--m
 #nexusmenu.collapsed .collapse-button:after{transform:rotate(-135deg)}
 html.ex-demo #nexusmenu.menu{height:100vh;width:100vw;transition:none}
 @media(prefers-reduced-motion:reduce){#nexusmenu.menu,#nexusmenu.menu *,#nexusmenu.menu *:after{transition:none!important}}
+
+#nexusmenu .ex-starting-presets{margin:0 0 16px;padding:12px;border:1px solid #ffffff18;border-radius:12px;background:var(--bg-secondary,#242424)}

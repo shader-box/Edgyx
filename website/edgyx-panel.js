@@ -1,4 +1,4 @@
-function mountEdgyx(menu,save,frame=null){
+export function mountEdgyx(menu,save,frame=null){
   const doc=menu.ownerDocument,header=menu.querySelector('.menu-header'),box=frame||menu,win=box.ownerDocument.defaultView;
 
   const mark=header.querySelector(".logo").cloneNode();mark.removeAttribute("class");mark.style.cssText="display:block;width:100%;height:100%;object-fit:contain";
@@ -64,6 +64,11 @@ function mountEdgyx(menu,save,frame=null){
   const changes=new MutationObserver(filter);
   rows.forEach(row=>changes.observe(row,{attributes:true,attributeFilter:['class']}));filter();
   const settings=menu.querySelector('#settings');
+  const presets=settings.querySelector('.config-presets');
+  if(presets){
+    presets.classList.add('ex-starting-presets');
+    settings.insertBefore(presets,settings.querySelector('.settings-section'));
+  }
   for(const section of settings.querySelectorAll('.settings-section')){
     const heading=section.querySelector('.settings-section-header');
     if(!heading)continue;
@@ -160,10 +165,10 @@ function mountEdgyx(menu,save,frame=null){
   new MutationObserver(syncSize).observe(menu,{attributes:true,attributeFilter:['class']});
 }
 
-function renderEdgyxToast(el,message,duration=3000,kind='default'){
+export function renderEdgyxToast(el,message,duration=3000,kind='default'){
   if(!el)return;
   const raw=String(message);
-  const text=raw.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u,'').replace(/^Edgyx:\s*/i,'');
+  const text=raw.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u,'').replace(/^Nexus:\s*/i,'');
   const preset=/^Applied "(.+)" preset$/.exec(text);
   if(kind==='default'){
     if(/^❌/.test(raw))kind='error';
