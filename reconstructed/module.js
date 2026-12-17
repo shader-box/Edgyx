@@ -1833,8 +1833,8 @@ const config = {
     get BASE_URL() {
       return apiBase();
     },
-    PURCHASE_KEY_URL: "http://127.0.0.1:4181/admin",
-    SUPPORT_URL: "http://127.0.0.1:4181",
+    PURCHASE_KEY_URL: "https://edgyx.net/pricing/",
+    SUPPORT_URL: "https://discord.gg/WGvuBQnsE9",
     SECRET_KEY_BASE64: "NkZCcW5HMHoyOWNVcDE0S2xzZWt0U3drcWg0OG9xYUQ=",
     MAX_RETRY_ATTEMPTS: 5,
     RETRY_DELAY: 1000,
@@ -3558,13 +3558,13 @@ function helper220(arg1, arg2) {
         <div class="settings-section-content">
           <div class="about-links">
             <a href="` +
-    "https://nexus-toolkit-155.celestialcaramel.chatgpt.site/download/" + `" target="_blank" rel="noopener noreferrer" class="about-link">
+    "https://edgyx.net/download/" + `" target="_blank" rel="noopener noreferrer" class="about-link">
               <i class="fab fa-discord"></i>
               <span>Setup help</span>
               <i class="fas fa-external-link-alt about-link-arrow"></i>
             </a>
             <a href="` +
-    "https://nexus-toolkit-155.celestialcaramel.chatgpt.site/" + `" target="_blank" rel="noopener noreferrer" class="about-link">
+    "https://edgyx.net/" + `" target="_blank" rel="noopener noreferrer" class="about-link">
               <i class="fas fa-globe"></i>
               <span>Official Website</span>
               <i class="fas fa-external-link-alt about-link-arrow"></i>

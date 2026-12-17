@@ -15,8 +15,8 @@ const config = {
   get BASE_URL() {
     return apiBase();
   },
-  PURCHASE_KEY_URL: "http://127.0.0.1:4181/admin",
-  SUPPORT_URL: "http://127.0.0.1:4181",
+  PURCHASE_KEY_URL: "https://edgyx.net/pricing/",
+  SUPPORT_URL: "https://discord.gg/WGvuBQnsE9",
   SECRET_KEY_BASE64: "NkZCcW5HMHoyOWNVcDE0S2xzZWt0U3drcWg0OG9xYUQ=",
   MAX_RETRY_ATTEMPTS: 5,
   RETRY_DELAY: 1000,

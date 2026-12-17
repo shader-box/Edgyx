@@ -54,7 +54,7 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
         return send(200,await readFile(new URL('public/'+file,import.meta.url),'utf8'),type);
       }
       if(request.method==='GET'&&route==='/health')return send(200,{status:'ok',product:'custom-backend',version:'0.1.0'});
-      if(request.method==='GET'&&route==='/api/version')return send(200,{version:'1.5.15',apiVersion:'0.2.0',product:'custom-backend'});
+      if(request.method==='GET'&&route==='/api/version')return send(200,{version:'1.5.16',apiVersion:'0.2.0',product:'custom-backend'});
       const now=clock(),group=route.startsWith('/api/auth/')?'auth':'api',bucketKey=request.socket.remoteAddress+':'+group;
       for(const [key,bucket]of buckets)if(bucket.until<=now)buckets.delete(key);
       const bucket=buckets.get(bucketKey)??{count:0,until:now+60000};

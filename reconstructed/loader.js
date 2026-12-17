@@ -62,8 +62,8 @@ export function createNexusReview(host) {
     get BASE_URL() {
       return apiBase();
     },
-    PURCHASE_KEY_URL: "http://127.0.0.1:4181/admin",
-    SUPPORT_URL: "http://127.0.0.1:4181",
+    PURCHASE_KEY_URL: "https://edgyx.net/pricing/",
+    SUPPORT_URL: "https://discord.gg/WGvuBQnsE9",
     SECRET_KEY_BASE64: host.fixtureKeyBase64 ?? "NkZCcW5HMHoyOWNVcDE0S2xzZWt0U3drcWg0OG9xYUQ=",
     MAX_RETRY_ATTEMPTS: 5,
     RETRY_DELAY: 1000,
@@ -401,8 +401,8 @@ export function createNexusReview(host) {
 #nexus-overlay.ex-access #ex-answer{padding-top:12px}
 `;
   function accessPage(update) {
-    const help='https://nexus-toolkit-155.celestialcaramel.chatgpt.site/download/';
-    const logo=GM_xmlhttpRequest?.customBackend?.logoUrl || 'https://nexus-toolkit-155.celestialcaramel.chatgpt.site/logo.png';
+    const help='https://edgyx.net/download/';
+    const logo=GM_xmlhttpRequest?.customBackend?.logoUrl || 'https://edgyx.net/logo.png';
     return `<div id="nexus-overlay" class="ex-access" role="dialog" aria-modal="true" aria-labelledby="ex-title">
       <div class="ex-line ex-bar"><div class="ex-line ex-brand"><img src="${logo}" alt="">Edgyx</div>
       <a href="${help}" target="_blank" rel="noopener">Setup guide</a>
