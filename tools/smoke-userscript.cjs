@@ -41,7 +41,7 @@ const {JSDOM}=require(path.join(deps,'jsdom'));
         .catch(error=>{errors.push(error);options.onerror({status:0});});
     };
     window.eval(source);
-    await waitFor(()=>window.document.getElementById('auth-key'));
+    await waitFor(()=>window.document.getElementById('auth-key')).catch(error=>{console.error('Startup errors',errors);throw error;});
     assert.deepEqual(calls,['/api/version']);
     const input=window.document.getElementById('auth-key'),activate=window.document.getElementById('nexus-redeem');
     const help=window.document.getElementById('ex-help'),answer=window.document.getElementById('ex-answer');
