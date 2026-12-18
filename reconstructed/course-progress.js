@@ -44,11 +44,10 @@ export function mountCourseProgress(menu,ctx,{doc=document,win=window}={}){
   const about=menu.querySelector('#about');
   if(!about)return;
   const section=doc.createElement('section');section.id='edgyx-course-progress';section.className='ex-progress';
-  section.innerHTML='<div class="ex-progress-heading"><h3>Class progress</h3><button type="button" data-action="refresh">Refresh</button></div><p class="ex-progress-message" role="status">Loading saved classes…</p><label class="ex-course-picker">Class<select aria-label="Tracked class"></select></label><div class="ex-course-detail"></div><p class="ex-progress-note">Progress syncs to your Edgyx account across devices. EdgeEX only.</p>';
+  section.innerHTML='<div class="ex-progress-heading"><h3>Class progress</h3><button type="button" data-action="refresh">Refresh</button></div><p class="ex-progress-message" role="status">Loading saved classes…</p><label class="ex-course-picker">Class<select aria-label="Tracked class"></select></label><div class="ex-course-detail"></div><p class="ex-progress-note">Tracks the active EdgeEX page and syncs saved progress across devices.</p>';
   about.querySelector('.about-hero')?.after(section);
   const picker=section.querySelector('select'),detail=section.querySelector('.ex-course-detail'),message=section.querySelector('[role="status"]'),refresh=section.querySelector('button');
-  let courses=[],selected='',busy=false,lastSent='',lastLoad=0,stopped=false;
-  const attempts=new Map();
+  let courses=[],selected='',busy=false,collecting=false,lastSent='',lastLoad=0,stopped=false,debounce=0;
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const labels={completed:'Completed',bypassed:'Bypassed',teacher_completed:'Teacher marked',current:'Current',pending:'Remaining',locked:'Locked',failed:'Failed pretest',unknown:'Unknown'};
   function render(){
@@ -62,7 +61,7 @@ export function mountCourseProgress(menu,ctx,{doc=document,win=window}={}){
     const activities=Object.values(c.activities??{}),bypassed=activities.filter(a=>a.status==='bypassed').length;
     const current=activities.find(a=>a.id===c.current&&a.status==='current')||activities.find(a=>a.status==='current');
     const percent=c.percent==null?'—':c.percent+'%';
-    detail.innerHTML='<div class="ex-progress-percent"><strong>'+percent+'</strong><span>course completion</span></div><progress max="100" value="'+(c.percent??0)+'" aria-label="Course completion"></progress><div class="ex-progress-counts"><div><strong>'+esc(c.completed??'—')+'</strong><span>Done · EdgeEX total</span></div><div><strong>'+esc(c.remaining??'—')+'</strong><span>Remaining</span></div><div><strong>'+bypassed+'</strong><span>Bypassed · tracked</span></div></div><p class="ex-progress-current"><span>Current activity</span><b>'+esc(current?current.title+' · '+current.lesson:'Not yet observed')+'</b></p><div class="ex-progress-actions"><button type="button" data-action="scan">Sync EdgeEX</button><a href="https://student.ex.edgenuity.com/learning/enrollment/'+encodeURIComponent(c.enrollmentId)+'/overview" target="_blank" rel="noopener">Course overview ↗</a></div><p class="ex-progress-note">'+activities.length+' activity statuses collected'+(c.scannedAt?' · Last course scan '+esc(new Date(c.scannedAt).toLocaleString()):' · Open lessons or sync to collect more')+'. Bypassed is separate from completed. EdgeEX totals may include teacher-marked and tested-out work.</p><details class="ex-activity-details"><summary>Activity history</summary><label>Filter<select aria-label="Activity status"><option value="all">All statuses</option>'+Object.entries(labels).map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('')+'</select></label><div class="ex-progress-activities"></div></details><p class="ex-progress-note">Last synced '+esc(new Date(c.updatedAt).toLocaleString())+'</p>';
+    detail.innerHTML='<div class="ex-progress-percent"><strong>'+percent+'</strong><span>course completion</span></div><progress max="100" value="'+(c.percent??0)+'" aria-label="Course completion"></progress><div class="ex-progress-counts"><div><strong>'+esc(c.completed??'—')+'</strong><span>Done · EdgeEX total</span></div><div><strong>'+esc(c.remaining??'—')+'</strong><span>Remaining</span></div><div><strong>'+bypassed+'</strong><span>Bypassed · tracked</span></div></div><p class="ex-progress-current"><span>Current activity</span><b>'+esc(current?current.title+' · '+current.lesson:'Not yet observed')+'</b></p><div class="ex-progress-actions"><button type="button" data-action="scan">Sync this page</button><a href="https://student.ex.edgenuity.com/learning/enrollment/'+encodeURIComponent(c.enrollmentId)+'/overview" >Course overview →</a></div><p class="ex-progress-note">'+activities.length+' activity statuses collected · Open lessons in this tab to collect more'+'. Bypassed is separate from completed. EdgeEX totals may include teacher-marked and tested-out work.</p><details class="ex-activity-details"><summary>Activity history</summary><label>Filter<select aria-label="Activity status"><option value="all">All statuses</option>'+Object.entries(labels).map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('')+'</select></label><div class="ex-progress-activities"></div></details><p class="ex-progress-note">Last synced '+esc(new Date(c.updatedAt).toLocaleString())+'</p>';
     const list=detail.querySelector('.ex-progress-activities'),filter=detail.querySelector('select');
     if(wasOpen)detail.querySelector('details').open=true;
     if(oldFilter)filter.value=oldFilter;
@@ -71,7 +70,7 @@ export function mountCourseProgress(menu,ctx,{doc=document,win=window}={}){
       list.innerHTML=values.length?values.map(a=>'<div class="ex-progress-activity"><span><b>'+esc(a.title)+'</b><small>'+esc(a.lesson)+' · '+esc(a.unit)+'</small></span><em data-status="'+a.status+'" title="'+esc(a.detail)+'">'+labels[a.status]+'</em></div>').join(''):'<p>No activities with this status have been collected.</p>';
     }
     filter.onchange=draw;draw();
-    detail.querySelector('button').onclick=()=>scan(c.enrollmentId);
+    detail.querySelector('button').onclick=syncPage;
   }
   async function load(){
     try{const data=await api.request('/api/progress');courses=data.courses;lastLoad=Date.now();render();message.textContent='Saved to your account';}
@@ -83,76 +82,44 @@ export function mountCourseProgress(menu,ctx,{doc=document,win=window}={}){
     courses=[data.course,...courses.filter(c=>c.enrollmentId!==data.course.enrollmentId)];render();message.textContent='Saved to your account';
   }
   async function collect(){
-    if(busy||stopped)return;
+    if(busy||collecting||stopped)return;
     const snapshot=readEdgeExProgress(doc,win.location.href);
     if(!snapshot)return;
     const signature=JSON.stringify({...snapshot,observedAt:0});
     if(signature===lastSent)return;
+    collecting=true;
     try{await save(snapshot);lastSent=signature;}catch(error){message.textContent='Sync failed. Retrying automatically: '+error.message;}
+    finally{collecting=false;}
   }
-  const pause=ms=>new Promise(resolve=>win.setTimeout(resolve,ms));
-  async function until(check,timeout=20000){
-    const end=Date.now()+timeout;
-    while(Date.now()<end&&!stopped){const value=check();if(value)return value;await pause(150);}
-    throw Error('EdgeEX did not load the course data. Open the course map and progress overview, then refresh.');
-  }
-  async function scan(enrollmentId){
-    if(busy)return;
-    if(win.location.hostname!=='student.ex.edgenuity.com'){message.textContent='Open the course overview link and use Sync EdgeEX there to refresh all statuses.';return;}
-    busy=true;refresh.disabled=true;message.textContent='Reading EdgeEX course progress…';
-    attempts.set(enrollmentId,Date.now());
-    const frame=doc.createElement('iframe');frame.name='edgyx-course-reader';frame.title='EdgeEX progress reader';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;frame.style.cssText='position:fixed;left:-20000px;top:0;width:1100px;height:800px;pointer-events:none;opacity:0';
-    const base='/learning/enrollment/'+enrollmentId;
-    async function open(path,selector){
-      frame.src=win.location.origin+path; if(!frame.isConnected)doc.body.append(frame);
-      return until(()=>{try{const d=frame.contentDocument;return d?.location.pathname===path&&d.querySelector(selector)?d:null;}catch{return null;}});
-    }
+  async function syncPage(){
+    if(busy||stopped)return;
+    busy=true;refresh.disabled=true;
     try{
-      const overview=await open(base+'/overview','#activities-completed-value');
-      await save(readEdgeExProgress(overview,frame.src));
-      const map=await open(base,'#course-completion-score');
-      await until(()=>map.querySelector('h3 button[aria-expanded]'));
-      let complete=true;
-      for(const button of map.querySelectorAll('h3 button[aria-expanded]')){
-        if(button.getAttribute('aria-expanded')==='false'){button.click();await pause(250);}
-      }
-      // Expand only lesson disclosures. Never launch, answer, or submit an activity.
-      await pause(500);
-      const lessons=[...map.querySelectorAll('h4 button[aria-label^="Lesson:"]')];
-      if(!lessons.length)throw Error('EdgeEX lesson list is unavailable. Open the course map and try again.');
-      const all=new Map();
-      for(let i=0;i<lessons.length;i++){
-        message.textContent='Reading lesson '+(i+1)+' of '+lessons.length+'…';
-        const button=lessons[i],card=button.closest('h4').parentElement;
-        if(button.getAttribute('aria-expanded')==='false')button.click();
-        try{await until(()=>card.querySelector('[data-testid="activity-card-button"]'),5000);}catch{complete=false;}
-        const snapshot=readEdgeExProgress(map,frame.src);
-        for(const a of snapshot.activities)all.set(a.id,a);
-        if(button.getAttribute('aria-expanded')==='true')button.click();
-        await pause(100);
-      }
-      const snapshot=readEdgeExProgress(map,frame.src);snapshot.activities=[...all.values()];
-      const current=snapshot.activities.find(a=>a.status==='current');snapshot.current=current?.id??null;
-      if(complete)snapshot.scannedAt=snapshot.observedAt;
-      await save(snapshot);
-      message.textContent=complete?'Course synced to your account':'Partial sync saved. Some lessons did not load. Try Sync EdgeEX again.';
-    }catch(error){message.textContent='Course sync failed: '+error.message;}
-    finally{frame.remove();busy=false;refresh.disabled=false;}
+      await save(readEdgeExProgress(doc,win.location.href));
+      await load();
+      message.textContent='Active page synced. Open lessons here for activity details, or Course overview here for totals.';
+    }catch(error){message.textContent='Sync failed: '+error.message;}
+    finally{busy=false;refresh.disabled=false;}
   }
   picker.onchange=()=>{selected=picker.value;render();};
-  refresh.onclick=async()=>{await collect();await load();};
-  load().then(async()=>{
-    await collect();
-    const id=readEdgeExProgress(doc,win.location.href)?.enrollmentId;
-    const saved=courses.find(c=>c.enrollmentId===id);
-    if(id&&win.location.hostname==='student.ex.edgenuity.com'&&Date.now()-(saved?.scannedAt??0)>300000)scan(id);
+  refresh.onclick=syncPage;
+  load().then(collect);
+  // Read DOM changes on this page only. Opening another EdgeEX app instance,
+  // including an iframe, registers a competing enrollment session.
+  const observer=new win.MutationObserver(records=>{
+    const outsidePanel=records.some(record=>{
+      const node=record.target.nodeType===1?record.target:record.target.parentElement;
+      return node&&!menu.contains(node);
+    });
+    if(!outsidePanel||stopped)return;
+    win.clearTimeout(debounce);
+    debounce=win.setTimeout(()=>{if(doc.visibilityState!=='hidden')collect();},1000);
   });
+  observer.observe(doc.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label']});
   const timer=win.setInterval(()=>{
     if(doc.visibilityState==='hidden')return;
     collect();
     if(!busy&&Date.now()-lastLoad>30000&&about.style.display!=='none')load();
-    const id=readEdgeExProgress(doc,win.location.href)?.enrollmentId;
-    if(id&&!busy&&Date.now()-(courses.find(c=>c.enrollmentId===id)?.scannedAt??0)>300000&&Date.now()-(attempts.get(id)??0)>60000)scan(id);
   },15000);
-  win.addEventListener('pagehide',()=>{stopped=true;win.clearInterval(timer);},{once:true});
+  win.addEventListener('pagehide',()=>{stopped=true;win.clearInterval(timer);win.clearTimeout(debounce);observer.disconnect();},{once:true});
 }

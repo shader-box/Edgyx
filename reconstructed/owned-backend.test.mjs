@@ -32,7 +32,7 @@ test('existing activation uses a local service license and stores only its sessi
   await assert.rejects(f.client.login(),error=>error.status===401);
   assert.equal(f.calls.length,0);
   const activated=await f.client.redeem(f.issued.key);
-  assert.equal(activated.isService,true);assert.equal(activated.version,'1.5.21');
+  assert.equal(activated.isService,true);assert.equal(activated.version,'1.5.22');
   assert.equal((await f.client.login()).userId,'fixture-user');
   assert.ok(!JSON.stringify(f.values.get(OWNED_SESSION_KEY)).includes(f.issued.key));
   assert.ok(f.calls.every(call=>new URL(call.url).origin===f.baseUrl));
