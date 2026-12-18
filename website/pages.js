@@ -145,57 +145,81 @@ for (const button of browsers) button.onclick = () => {
 };
 browsers[0]?.click();
 
-// The three strokes shrink as the trailing point catches up with the mouse.
+// Reveal short connections between fixed points near the pointer. The points
+// are anchored to the page, so moving the mouse never drags the pattern along.
 function addPointerEffects() {
   const enabled = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  const strokes = document.createElement('div');
-  strokes.className = 'pointer-strokes';
-  strokes.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < 3; i++) strokes.append(document.createElement('i'));
-  document.body.append(strokes);
-  let x, y, tailX, tailY, last, frame;
-  function paint(now) {
+  const mesh = document.createElement('canvas');
+  const ctx = mesh.getContext('2d');
+  if (!ctx) return;
+  mesh.className = 'background-links';
+  mesh.setAttribute('aria-hidden','true');
+  const radius = 260;
+  const scale = Math.min(2, window.devicePixelRatio || 1);
+  mesh.width = mesh.height = Math.round(2 * radius * scale);
+  ctx.scale(scale,scale);
+  ctx.strokeStyle = '#97bcee';
+  ctx.lineWidth = 0.9;
+  document.body.append(mesh);
+
+  // Generate just the nearby area regardless of document length. The same
+  // cell always returns the same offset, including after scrolling.
+  function offset(a,b) {
+    const v = Math.sin(a*127.1 + b*311.7)*43758.5453;
+    return v - Math.floor(v);
+  }
+  const step = 120;
+  let mouseX, mouseY, frame, timer;
+  function paint() {
     frame = 0;
-    const dx = x - tailX, dy = y - tailY;
-    const distance = Math.hypot(dx,dy);
-    if (distance < 8) {
-      tailX = x;
-      tailY = y;
-      strokes.style.opacity = '0';
-      return;
+    const x = Math.round(mouseX), y = Math.round(mouseY + window.scrollY);
+    const col = Math.floor(x/step), row = Math.floor(y/step);
+    mesh.style.transform = `translate3d(${x-radius}px,${y-radius-window.scrollY}px,0)`;
+    ctx.clearRect(0,0,radius*2,radius*2);
+    const points = [];
+    for (let i = col-2; i <= col+2; i++) {
+      for (let j = row-2; j <= row+2; j++) {
+        const dx = (i+.1+.8*offset(i,j))*step-x;
+        const dy = (j+.1+.8*offset(j+41,i))*step-y;
+        const distance = Math.hypot(dx,dy);
+        if (distance < radius) points.push({dx,dy,weight:1-distance/radius});
+      }
     }
-    const length = Math.min(1, (distance-8)/76);
-    strokes.style.transform = `translate3d(${x}px,${y}px,0) rotate(${Math.atan2(dy,dx)}rad) translateX(-10px) scaleX(${length})`;
-    strokes.style.opacity = String(Math.min(.78,length*1.4));
-    const follow = 1 - Math.exp(-Math.max(0,now-last)/64);
-    tailX += dx * follow;
-    tailY += dy * follow;
-    last = now;
-    frame = requestAnimationFrame(paint);
+    for (const [index,a] of points.entries()) {
+      for (let j = index+1; j < points.length; j++) {
+        const b = points[j];
+        const distance = Math.hypot(a.dx-b.dx,a.dy-b.dy);
+        if (distance > 180) continue;
+        const opacity = .26 * Math.sqrt(a.weight*b.weight) * Math.min(1,(180-distance)/60);
+        if (opacity < .012) continue;
+        ctx.globalAlpha = opacity;
+        ctx.beginPath();
+        ctx.moveTo(radius+a.dx,radius+a.dy);
+        ctx.lineTo(radius+b.dx,radius+b.dy);
+        ctx.stroke();
+      }
+    }
+    mesh.classList.add('visible');
+    clearTimeout(timer);
+    timer = setTimeout(hide,230);
   }
   function hide() {
+    clearTimeout(timer);
     cancelAnimationFrame(frame);
     frame = 0;
-    tailX = undefined;
-    strokes.style.opacity = '0';
+    mesh.classList.remove('visible');
   }
   window.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse' || !enabled.matches || e.buttons) return;
-    x = e.clientX;
-    y = e.clientY;
-    if (tailX === undefined) {
-      tailX = x;
-      tailY = y;
-    } else if (!frame) {
-      last = performance.now();
-      frame = requestAnimationFrame(paint);
-    }
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    if (!frame) frame = requestAnimationFrame(paint);
   }, {passive:true});
-  q('.demo iframe')?.addEventListener('pointerenter', hide);
-  window.addEventListener('pointerdown', hide);
-  window.addEventListener('scroll', hide, {passive:true});
-  document.documentElement.addEventListener('pointerleave', hide);
-  window.addEventListener('blur', hide);
-  enabled.addEventListener('change', hide);
+  q('.demo iframe')?.addEventListener('pointerenter',hide);
+  window.addEventListener('pointerdown',hide);
+  window.addEventListener('scroll',hide,{passive:true});
+  document.documentElement.addEventListener('pointerleave',hide);
+  window.addEventListener('blur',hide);
+  enabled.addEventListener('change',hide);
 }
 addPointerEffects();

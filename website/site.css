@@ -238,12 +238,11 @@ main:has(.sub){background:linear-gradient(#161a21,transparent 480px)}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 @media(max-width:370px){#copy{width:87px;gap:4px}.order-actions a{padding-inline:6px;font-size:13px}}
-.pointer-strokes{display:none}
+.hero-inner,.section,.sub,footer .wrap{position:relative;z-index:1}
+.background-links{display:none}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .pointer-strokes{display:block;position:fixed;top:0;left:0;pointer-events:none;z-index:4;opacity:0;transform-origin:0 0}
-  .pointer-strokes i{position:absolute;right:0;top:-1px;width:76px;height:2px;background:#529fff;clip-path:polygon(0 50%,96% 0,100% 100%)}
-  .pointer-strokes i:first-child{right:6px;top:-5px;width:44px;background:#afd6ff}
-  .pointer-strokes i:last-child{right:10px;top:3px;width:28px;background:#327de5}
+  .background-links{display:block;position:fixed;top:0;left:0;width:520px;height:520px;pointer-events:none;opacity:0;transition:opacity .48s ease-out}
+  .background-links.visible{opacity:1;transition-duration:.18s}
   .platforms article:hover{border-color:#ffffff36;transform:translateY(-3px)}
   .button:hover>.icon:first-child,.library article:hover .icon,.how li:hover>.icon{transform:translateY(-2px) rotate(-9deg)}
   .button>.icon,.library .icon,.how li>.icon{transition:transform .28s var(--ease)}
