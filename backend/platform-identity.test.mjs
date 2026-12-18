@@ -19,3 +19,16 @@ test('account restore rejects forged, mismatched and unverifiable identities',as
  await assert.rejects(verifyEdgenuityLogin(input,{fetchImpl:async()=>({ok:true,json:async()=>({userId:'456'})})}));
  await assert.rejects(verifyEdgenuityLogin(input,{now:()=>Date.now()+3600000}));
 });
+test('dashboard without a realm can verify an EdgeEX login',async()=>{
+ const owner=await verifyEdgenuityLogin({...input,mode:'classic'},{fetchImpl:async()=>({ok:true,json:async()=>({data:{student:{userId:'123'}}})})});
+ assert.equal(owner.userId,'123');
+});
+test('verification tries another supported endpoint when the first route is unavailable',async()=>{
+ let count=0;
+ const owner=await verifyEdgenuityLogin(input,{fetchImpl:async()=>{
+  count++;
+  return count===1?{ok:false}:{ok:true,json:async()=>({userId:'123'})};
+ }});
+ assert.equal(owner.userId,'123');
+ assert.equal(count,2);
+});

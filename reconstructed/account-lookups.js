@@ -8,16 +8,25 @@ export function createAccountLookups(host = globalThis) {
     const base64 = raw.replace(/-/g, '+').replace(/_/g, '/');
     return atob(base64 + '='.repeat((4 - base64.length % 4) % 4));
   };
-  const cookieParts = () => document.cookie.split('; ');
+  const cookieParts = () => document.cookie.split(';').map(part=>part.trim());
+  const decodeCookie=value=>{try{return decodeURIComponent(value);}catch{return value;}};
   const token = () => cookieParts().find(value => value.startsWith('access_token'))?.split('=')[1]
     || cookieParts().find(value => value.startsWith('EdgeToken'))?.split('=')[1];
   async function edgenuityId() {
     const tokenData = cookieParts().find(value => value.startsWith('TokenData'))?.split('=').slice(1).join('=');
-    const data = tokenData ? await JSON.parse(tokenData) : null;
+    const data = tokenData ? await JSON.parse(decodeCookie(tokenData)) : null;
     if (data?.UserId) return String(data.UserId);
-    const accessToken = token();
+    let accessToken = token();
+    if(!accessToken&&typeof host.GM_cookie?.list==='function'){
+      const cookies=await new Promise(resolve=>{
+        const timer=setTimeout(()=>resolve([]),3000);
+        const finish=items=>{clearTimeout(timer);resolve(items??[]);};
+        try{host.GM_cookie.list({url:page.location.href},(items,error)=>finish(error?[]:items))?.then?.(finish,()=>finish([]));}catch{finish([]);}
+      });
+      accessToken=cookies.find(cookie=>cookie.name==='EdgeToken'||cookie.name.startsWith('access_token'))?.value;
+    }
     if (!accessToken) throw Error('Access token not found.');
-    const payload = await JSON.parse(decodeTokenPart(accessToken.split('.')[1]));
+    const payload = await JSON.parse(decodeTokenPart(decodeCookie(accessToken).split('.')[1]));
     if (!payload?.userid) throw Error('User ID not found in token.');
     return String(payload.userid);
   }

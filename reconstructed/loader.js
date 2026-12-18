@@ -552,13 +552,22 @@ export function createNexusReview(host) {
     }
   }
   /* TaN3CMj → WzAUuhj */
-  function showOverlay(updateRequired = false) {
+  function showOverlay(updateRequired = false, loginError = null) {
     GM_addStyle(overlayStyles);
     const markup = updateRequired ? updateMarkup() : activationMarkup();
     document.body.insertAdjacentHTML("beforeend", markup);
     const overlay = document.getElementById("nexus-overlay");
     if (!overlay) {
       return;
+    }
+    if(!updateRequired&&loginError){
+      const note=document.createElement('p');
+      note.className='ex-restore-error';
+      note.style.cssText='color:#f0b78a;font-size:12px;line-height:1.5';
+      note.textContent='Automatic sign-in could not finish. '+(loginError.payload?.message||loginError.message||'Enter your key to continue.');
+      const input=overlay.querySelector('#auth-key');
+      input?.closest('form')?.prepend(note);
+      if(!note.isConnected)input?.parentElement?.parentElement?.append(note);
     }
     const stopEvent = (arg1) => {
         return arg1.stopPropagation();
@@ -847,7 +856,7 @@ export function createNexusReview(host) {
       if (GM_info.script.isNative) {
         return activateNative(GM_info.script.key);
       }
-      return showOverlay(false);
+      return showOverlay(false,error2);
     }
     console.log("" + config.BRAND_NAME + ": Successfully logged in.");
   }

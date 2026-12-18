@@ -5,7 +5,7 @@ export const OWNED_SESSION_KEY = 'ownedBackendSessionsV1';
 const PUBLIC_TRANSPORT_KEY = 'NkZCcW5HMHoyOWNVcDE0S2xzZWt0U3drcWg0OG9xYUQ=';
 
 /** Adapt the existing client envelope to our authenticated JSON backend. */
-export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',assets={},version='1.5.19',accounts=createAccountLookups(host),activityInbox}={}) {
+export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',assets={},version='1.5.20',accounts=createAccountLookups(host),activityInbox}={}) {
   const origin=new URL(baseUrl).origin;
   if(!['127.0.0.1','localhost'].includes(new URL(origin).hostname)&&origin!=='https://api.edgyx.net')throw Error('Unsupported Edgyx backend address.');
   const nativeRequest=host.GM_xmlhttpRequest;
@@ -70,27 +70,54 @@ export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',
   async function restore(owner){
     if(owner.platform!=='edgenuity')throw Error('Enter your key to activate this platform.');
     const document=host.document??host.window?.document;
-    const cookies=Object.fromEntries((document?.cookie??'').split(';').map(part=>{
+    const cookies=Object.fromEntries((document?.cookie??'').split(';').filter(part=>part.includes('=')).map(part=>{
       const index=part.indexOf('=');return [part.slice(0,index).trim(),part.slice(index+1)];
     }));
-    let raw=cookies.access_token??cookies.EdgeToken??Object.entries(cookies).find(([name])=>name.startsWith('access_token'))?.[1];
-    if(!raw&&typeof host.GM_cookie?.list==='function'){
-      const values=await new Promise((resolve,reject)=>{
-        const result=host.GM_cookie.list({url:host.window.location.href},(items,error)=>error?reject(Error('Could not read platform login cookie')):resolve(items));
-        result?.then?.(resolve,reject);
-      });
-      raw=values?.find(cookie=>cookie.name==='EdgeToken'||cookie.name.startsWith('access_token'))?.value;
-    }
-    if(!raw)throw Error('No platform login available for license recovery.');
-    let accessToken;
-    try{accessToken=decodeURIComponent(raw);}catch{accessToken=raw;}
+    const loginCookies=Object.entries(cookies).map(([name,value])=>({name,value}));
     let realm;
-    try{realm=JSON.parse(cookies.TokenData??'{}').Realm;}catch{}
-    if(realm==null)try{realm=JSON.parse(new TextDecoder().decode(decodeBase64(accessToken.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))).Realm;}catch{}
+    try{realm=JSON.parse(decodeURIComponent(cookies.TokenData??'{}')).Realm;}catch{}
+    if(typeof host.GM_cookie?.list==='function'){
+      const urls=[host.window.location.href,'https://student.ex.edgenuity.com/'];
+      if(/^\d{1,3}$/.test(String(realm)))urls.push('https://r'+String(realm).padStart(2,'0')+'.core.learn.edgenuity.com/Student/');
+      for(const url of new Set(urls))try{
+        const values=await new Promise((resolve,reject)=>{
+          const timeout=setTimeout(()=>resolve([]),3000);
+          const finish=value=>{clearTimeout(timeout);resolve(value);};
+          const fail=()=>{clearTimeout(timeout);reject(Error('Could not read platform login cookie'));};
+          const result=host.GM_cookie.list({url},(items,error)=>error?fail():finish(items));
+          result?.then?.(finish,fail);
+        });
+        loginCookies.push(...(values??[]));
+      }catch{}
+    }
+    const candidates=[];
+    for(const cookie of loginCookies){
+      if(cookie.name!=='EdgeToken'&&!cookie.name.startsWith('access_token'))continue;
+      let value=cookie.value;
+      try{value=decodeURIComponent(value);}catch{}
+      value=value.replace(/^Bearer\s+/i,'').replace(/^"|"$/g,'');
+      try{
+        const part=value.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+        const claims=JSON.parse(new TextDecoder().decode(decodeBase64(part+'='.repeat((4-part.length%4)%4))));
+        const userId=String(claims.userid??claims.userId??claims.UserId??'');
+        if(userId!==owner.userId||(claims.exp!=null&&Number(claims.exp)*1000<=Date.now()))continue;
+        if(!candidates.some(candidate=>candidate.value===value))candidates.push({value,claims});
+      }catch{}
+    }
+    if(!candidates.length)throw Error('Your active platform login could not be read. Sign in again or enter your key.');
     const mode=host.window.location.href.includes('student.ex')||host.window.location.href.includes('nova-player')?'edgeex':'classic';
-    const result=await json('/api/auth/restore',{...owner,accessToken,mode,realm});
-    remember(owner,result);
-    return view(result);
+    let lastError;
+    for(const candidate of candidates){
+      try{
+        const result=await json('/api/auth/restore',{...owner,accessToken:candidate.value,mode,realm:realm??candidate.claims.Realm??candidate.claims.realm});
+        remember(owner,result);
+        return view(result);
+      }catch(error){
+        lastError=error;
+        if(error.payload?.code==='no_linked_license')throw error;
+      }
+    }
+    throw lastError;
   }
   const client={
     baseUrl:origin,logoUrl:assets.logoUrl,
