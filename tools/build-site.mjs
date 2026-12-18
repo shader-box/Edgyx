@@ -22,7 +22,7 @@ const brand = '<a class="brand" href="/"><img width="43" height="43" src="/asset
 const browserIcon = name => `<img width="22" height="22" src="/assets/${name.toLowerCase()}.png" alt="">${name}`;
 const browserList = `<div class="browsers">${browsers.map(name=>`<span>${browserIcon(name)}</span>`).join('')}</div>`;
 const link = (href, label) => `<a class="text-link" href="${href}">${label}${icon('arrow-right')}</a>`;
-const nav = [['/', 'Home'], ['/features/', 'Features'], ['/pricing/', 'Pricing'], ['/compatibility/', 'Compatibility'], ['/faq/', 'FAQ']];
+const nav = [['/', 'Home'], ['/features/', 'Features'], ['/pricing/', 'Pricing'], ['/compatibility/', 'Compatibility'], ['/faq/', 'FAQ'], ['/dashboard/', 'Dashboard']];
 const intro = (tag, title, body) => `<div class="intro"><div class="eyebrow">${tag}</div><h1>${title}</h1><p>${body}</p></div>`;
 const footer = `<footer><div class="wrap">
   <div class="footer-grid">
@@ -57,7 +57,7 @@ function page(path, title, desc, content) {
 <meta name="twitter:description" content="${desc}">
 <meta name="twitter:image" content="https://edgyx.net/logo.png">
 <link rel="preload" href="/assets/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=studio9">
+<link rel="stylesheet" href="/site.css?v=studio10">
 <noscript><style>.demo,.plan-choices,.summary-box,.filters,#menu{display:none}.terms button{display:flex;flex-wrap:wrap}.terms noscript{font-size:12px;color:#bbc9d9}.plan-layout,.hero-inner{display:block}nav{flex-wrap:wrap;height:auto;padding-block:12px}#links{position:static;display:flex;flex-wrap:wrap;order:3;width:100%;gap:12px}</style></noscript>
 <script src="/pages.js?v=studio7" defer></script>
 </head>

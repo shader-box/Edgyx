@@ -230,7 +230,7 @@ main:has(.sub){background:linear-gradient(#161a21,transparent 480px)}
 
 
 @media(max-width:1060px){
-  nav{gap:14px}.nav-actions{gap:18px}.discord span{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  nav{gap:14px}#links{gap:17px}.nav-actions{gap:18px}.discord span{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
   .demo{justify-self:end;margin-right:5%}.pitch p{max-width:96%}.supported{gap:12px}.browsers{gap:12px}
   .filters{flex-direction:column;align-items:stretch}.filters>div{order:1;justify-content:center}.filters{gap:14px}
   .showcase article{padding:21px}.figure{margin:-9px -9px 22px;font-size:13px}
