@@ -3,6 +3,7 @@ import {AsyncLocalStorage} from 'node:async_hooks';
 import {createHash, randomBytes, randomUUID} from 'node:crypto';
 
 import {BackendError} from './store-errors.mjs';
+import {validateCourseProgress,mergeCourseProgress} from './course-progress.mjs';
 
 export const hashToken = token => createHash('sha256').update(token).digest('hex');
 const token = prefix => prefix + '_' + randomBytes(32).toString('base64url');
@@ -47,6 +48,11 @@ export class PostgresLicenseStore {
   }
   async initialize(){
     await this.pool.query(`
+      CREATE TABLE IF NOT EXISTS course_progress (
+        platform TEXT NOT NULL, user_id TEXT NOT NULL, enrollment_id TEXT NOT NULL,
+        snapshot JSONB NOT NULL, updated_at BIGINT NOT NULL,
+        PRIMARY KEY(platform,user_id,enrollment_id)
+      );
       CREATE TABLE IF NOT EXISTS licenses (
         id TEXT PRIMARY KEY, key_hash TEXT UNIQUE NOT NULL, hint TEXT NOT NULL,
         kind TEXT NOT NULL CHECK(kind IN ('normal','service')), label TEXT NOT NULL,
@@ -83,6 +89,19 @@ export class PostgresLicenseStore {
     return this;
   }
   async close(){await this.pool.end();}
+  async listCourseProgress(owner){
+    return (await this.db.prepare('SELECT snapshot FROM course_progress WHERE platform=? AND user_id=? ORDER BY updated_at DESC LIMIT 100').all(owner.platform,owner.user_id)).map(r=>r.snapshot);
+  }
+  async saveCourseProgress(owner,body){
+    const now=this.now(),input=validateCourseProgress(body,now);
+    return this.transaction(async()=>{
+      const old=await this.db.prepare('SELECT snapshot FROM course_progress WHERE platform=? AND user_id=? AND enrollment_id=? FOR UPDATE').get(owner.platform,owner.user_id,input.enrollmentId);
+      if(!old){const count=await this.db.prepare('SELECT COUNT(*) AS n FROM course_progress WHERE platform=? AND user_id=?').get(owner.platform,owner.user_id);if(Number(count.n)>=100)fail(400,'course_limit','Course tracking limit reached.');}
+      const snapshot=mergeCourseProgress(old?.snapshot,input,now);
+      await this.db.prepare('INSERT INTO course_progress(platform,user_id,enrollment_id,snapshot,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(platform,user_id,enrollment_id) DO UPDATE SET snapshot=EXCLUDED.snapshot,updated_at=EXCLUDED.updated_at').run(owner.platform,owner.user_id,input.enrollmentId,JSON.stringify(snapshot),now);
+      return snapshot;
+    });
+  }
   async transaction(operation){
     if(this.context.getStore())return operation();
     const client=await this.pool.connect();

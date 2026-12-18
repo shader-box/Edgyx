@@ -1,6 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PostgresLicenseStore} from './postgres-store.mjs';
+import {createBackendServer} from './server.mjs';
+import {randomBytes} from 'node:crypto';
+import {once} from 'node:events';
+test('progress persists across sessions and isolates accounts on a shared service key',{skip:!process.env.TEST_DATABASE_URL},async()=>{
+ const store=await new PostgresLicenseStore(process.env.TEST_DATABASE_URL).initialize();
+ const server=createBackendServer({store,adminKey:randomBytes(32).toString('hex')});
+ let identity,other;
+ try{
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  const root='http://127.0.0.1:'+server.address().port;
+  const {key,license}=await store.createLicense({keyType:'service'});
+  identity={platform:'edgenuity',userId:'progress-test-'+license.id};other={...identity,userId:identity.userId+'-other'};
+  const a=await store.redeem({key,...identity}),b=await store.redeem({key,...other});
+  const request=(token,body)=>fetch(root+'/api/progress',{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
+  assert.equal((await request('invalid')).status,401);
+  const body={enrollmentId:'progress-course-test',source:'edgeex',observedAt:Date.now(),title:'Test course',percent:60,completed:6,remaining:4,total:10,activities:[{id:'a',title:'Instruction',status:'bypassed'}],userId:other.userId};
+  assert.equal((await request(a.sessionToken,body)).status,200);
+  assert.deepEqual((await (await request(b.sessionToken)).json()).courses,[]);
+  const restored=await store.restore(identity);
+  const saved=(await (await request(restored.sessionToken)).json()).courses[0];
+  assert.equal(saved.percent,60);assert.equal(saved.activities.a.status,'bypassed');
+  assert.equal((await request(a.sessionToken,{...body,observedAt:Date.now(),percent:undefined,completed:undefined,remaining:undefined,total:undefined,activities:[{id:'b',title:'Quiz',status:'pending'}]})).status,200);
+  const merged=(await (await request(restored.sessionToken)).json()).courses[0];
+  assert.equal(merged.total,10);assert.equal(Object.keys(merged.activities).length,2);
+  await store.revokeLicense(license.id);
+  assert.equal((await request(a.sessionToken)).status,401);
+ }finally{
+  if(identity)await store.pool.query('DELETE FROM course_progress WHERE user_id=$1 OR user_id=$2',[identity.userId,other.userId]);
+  await new Promise(resolve=>server.close(resolve));await store.close();
+ }
+});
 test('PostgreSQL binding, login, lookup, revocation and rollback',{skip:!process.env.TEST_DATABASE_URL},async()=>{
  const store=await new PostgresLicenseStore(process.env.TEST_DATABASE_URL).initialize();
  try{

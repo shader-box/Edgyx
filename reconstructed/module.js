@@ -1,4 +1,5 @@
 import {mountEdgyx,renderEdgyxToast} from "./edgyx-panel.js";
+import {mountCourseProgress} from "./course-progress.js";
 import {applyLearnosityAnswer} from "./learnosity-apply.js";
 import {findLearnosityContainer, waitForAnswerControls} from "./answer-controls.js";
 import { createRequestError, formatRequestError } from "./request-errors.js";
@@ -2795,6 +2796,7 @@ class MenuPosition {
   attachEventListeners() {
     let value2 = this.self;
     mountEdgyx(this.menu,(left,top)=>{this.ctx.GM_setValue("menuLeft",left);this.ctx.GM_setValue("menuTop",top);});
+    mountCourseProgress(this.menu,this.ctx);
     this.collapseButton.addEventListener("click", function (...event2) {
       var options2 = {
         get ENwTVi() {

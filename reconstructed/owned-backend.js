@@ -5,7 +5,7 @@ export const OWNED_SESSION_KEY = 'ownedBackendSessionsV1';
 const PUBLIC_TRANSPORT_KEY = 'NkZCcW5HMHoyOWNVcDE0S2xzZWt0U3drcWg0OG9xYUQ=';
 
 /** Adapt the existing client envelope to our authenticated JSON backend. */
-export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',assets={},version='1.5.20',accounts=createAccountLookups(host),activityInbox}={}) {
+export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',assets={},version='1.5.21',accounts=createAccountLookups(host),activityInbox}={}) {
   const origin=new URL(baseUrl).origin;
   if(!['127.0.0.1','localhost'].includes(new URL(origin).hostname)&&origin!=='https://api.edgyx.net')throw Error('Unsupported Edgyx backend address.');
   const nativeRequest=host.GM_xmlhttpRequest;

@@ -188,3 +188,37 @@ html.ex-demo #nexusmenu.menu{height:100vh;width:100vw;transition:none}
 @media(prefers-reduced-motion:reduce){#nexusmenu.menu,#nexusmenu.menu *,#nexusmenu.menu *:after{transition:none!important}}
 
 #nexusmenu .ex-starting-presets{margin:0 0 16px;padding:12px;border:1px solid #ffffff18;border-radius:12px;background:var(--bg-secondary,#242424)}
+
+/* Account-synced course progress, kept inside the About tab. */
+#nexusmenu .ex-progress{margin:14px 0;padding:14px;border:1px solid #ffffff20;border-radius:14px;background:var(--bg-secondary,#292929);text-align:left}
+#nexusmenu .ex-progress-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#nexusmenu .ex-progress h3{font-size:14px;margin:0;font-weight:700}
+#nexusmenu .ex-progress button,#nexusmenu .ex-progress select{font:inherit;font-size:11px;color:inherit;background:var(--bg-primary,#1e1e1e);border:1px solid #ffffff25;border-radius:8px;padding:8px;cursor:pointer}
+#nexusmenu .ex-progress button:disabled{opacity:.5;cursor:wait}
+#nexusmenu .ex-progress label{display:flex;flex-direction:column;gap:6px;font-size:10px;color:var(--text-secondary,#aaa);margin:12px 0}
+#nexusmenu .ex-progress select{width:100%;max-width:100%;color:var(--text-primary,#eee)}
+#nexusmenu .ex-progress-message,#nexusmenu .ex-progress-note{font-size:10px;line-height:1.6;color:var(--text-secondary,#aaa);margin:9px 0}
+#nexusmenu .ex-progress-percent{display:flex;align-items:baseline;gap:8px;margin-top:15px}
+#nexusmenu .ex-progress-percent strong{font-size:28px;letter-spacing:-1px}
+#nexusmenu .ex-progress-percent span{font-size:10px;color:var(--text-secondary,#aaa)}
+#nexusmenu .ex-progress progress{display:block;width:100%;height:6px;margin:10px 0 16px;appearance:none;border:0;border-radius:8px;overflow:hidden;background:#ffffff16}
+#nexusmenu .ex-progress progress::-webkit-progress-bar{background:#ffffff16}
+#nexusmenu .ex-progress progress::-webkit-progress-value{background:var(--ex,#187bee);border-radius:8px}
+#nexusmenu .ex-progress progress::-moz-progress-bar{background:var(--ex,#187bee)}
+#nexusmenu .ex-progress-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#nexusmenu .ex-progress-counts div{padding:10px 4px;background:#ffffff06;border:1px solid #ffffff12;border-radius:9px;text-align:center}
+#nexusmenu .ex-progress-counts strong{display:block;font-size:20px}
+#nexusmenu .ex-progress-counts span{display:block;font-size:9px;color:var(--text-secondary,#aaa);line-height:1.4;margin-top:4px}
+#nexusmenu .ex-progress-current{padding:12px 0;margin:8px 0;border-bottom:1px solid #ffffff16}
+#nexusmenu .ex-progress-current span{display:block;font-size:10px;color:var(--text-secondary,#aaa);margin-bottom:5px}
+#nexusmenu .ex-progress-current b{font-size:12px;line-height:1.6}
+#nexusmenu .ex-progress-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#nexusmenu .ex-progress-actions a{font-size:10px;color:var(--ex,#187bee);text-decoration:none}
+#nexusmenu .ex-activity-details summary{font-size:12px;cursor:pointer;padding:9px 0}
+#nexusmenu .ex-progress-activities{max-height:320px;overflow:auto;overscroll-behavior:contain}
+#nexusmenu .ex-progress-activity{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid #ffffff12}
+#nexusmenu .ex-progress-activity b{display:block;font-size:11px}
+#nexusmenu .ex-progress-activity small{display:block;font-size:9px;line-height:1.5;color:var(--text-secondary,#aaa);margin-top:4px}
+#nexusmenu .ex-progress-activity em{font-size:9px;white-space:nowrap;font-style:normal;padding:4px 6px;border-radius:5px;background:#ffffff0d;color:var(--text-secondary,#aaa)}
+#nexusmenu .ex-progress-activity em[data-status=bypassed]{color:#d6b776;background:#b9943218}
+#nexusmenu .ex-progress-activity em[data-status=current]{color:#81b8f7;background:#187bee18}

@@ -61,7 +61,7 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
         return send(200,await readFile(new URL('public/'+file,import.meta.url),'utf8'),type);
       }
       if(request.method==='GET'&&route==='/health')return send(200,{status:'ok',product:'custom-backend',version:'0.1.0'});
-      if(request.method==='GET'&&route==='/api/version')return send(200,{version:'1.5.20',apiVersion:'0.2.0',product:'custom-backend'});
+      if(request.method==='GET'&&route==='/api/version')return send(200,{version:'1.5.21',apiVersion:'0.2.0',product:'custom-backend'});
       const now=clock(),group=route.startsWith('/api/auth/')?'auth':'api',bucketKey=request.socket.remoteAddress+':'+group;
       for(const [key,bucket]of buckets)if(bucket.until<=now)buckets.delete(key);
       const bucket=buckets.get(bucketKey)??{count:0,until:now+60000};
@@ -94,6 +94,12 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
       if(request.method==='POST'&&route==='/api/auth/redeem')return send(200,await store.redeem(await jsonBody(request)));
       if(request.method==='POST'&&route==='/api/auth/login')return send(200,await store.login(token,await jsonBody(request)));
       if(request.method==='GET'&&route==='/api/auth/session')return send(200,{error:false,...(await store.session(token)).view});
+      if(route==='/api/progress'&&['GET','POST'].includes(request.method)){
+        const {row}=await store.session(token);
+        if(row.platform!=='edgenuity')throw new BackendError(400,'unsupported_platform','Course tracking currently supports EdgeEX.');
+        if(request.method==='GET')return send(200,{courses:await store.listCourseProgress(row)});
+        return send(200,{course:await store.saveCourseProgress(row,await jsonBody(request,512*1024))});
+      }
       if(request.method==='POST'&&route==='/api/auth/logout'){await jsonBody(request);return send(200,await store.logout(token));}
       if(request.method==='POST'&&route==='/api/auth/remove-service')return send(200,await store.removeService(token,await jsonBody(request)));
       if(request.method==='POST'&&route==='/api/answers/learnosity') {
