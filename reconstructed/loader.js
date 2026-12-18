@@ -362,57 +362,90 @@ export function createNexusReview(host) {
     return response2;
   }
   const overlayStyles = `
-#nexus-overlay.ex-access{all:initial;position:fixed;inset:0;z-index:2147483647;background:#141516;color:#f6f7f9;font:15px/1.55 "Segoe UI",system-ui,sans-serif;overflow:auto;color-scheme:dark;display:grid;grid-template-rows:auto 1fr auto}
+#nexus-overlay.ex-access{all:initial;position:fixed;inset:0;z-index:2147483647;isolation:isolate;color:#f3f4f6;font:15px/1.55 "Segoe UI",system-ui,sans-serif;overflow:auto;color-scheme:dark;display:grid;grid-template-rows:auto 1fr auto;background:#101113;background-image:radial-gradient(ellipse at 18% 15%,#33383f55,transparent 52%),radial-gradient(ellipse at 88% 90%,#26334350,transparent 55%),linear-gradient(145deg,#1b1d20,#101113 52%,#181b20)}
 #nexus-overlay.ex-access *{box-sizing:border-box;font:inherit;color:inherit;text-align:left;letter-spacing:normal;text-shadow:none;box-shadow:none;margin:0;padding:0;border:0;background:none;float:none}
-#nexus-overlay.ex-access :is(button,a,summary){cursor:pointer;text-decoration:none}
-#nexus-overlay.ex-access :is(button,a,summary):focus-visible{outline:2px solid #63adff;outline-offset:3px}
+#nexus-overlay.ex-access:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff03 1px,transparent 1px),linear-gradient(90deg,#ffffff03 1px,transparent 1px);background-size:72px 72px;mask-image:linear-gradient(transparent,#0008,transparent)}
+#nexus-overlay.ex-access:after{content:"";position:absolute;z-index:-1;pointer-events:none;left:12%;top:16%;width:65%;height:65%;background:radial-gradient(ellipse,#6187b114,transparent 67%);animation:ex-atmosphere 16s ease-in-out infinite alternate}
+#nexus-overlay.ex-access :is(button,a,summary){cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+#nexus-overlay.ex-access :is(button,a,summary):focus-visible{outline:2px solid #8abbef;outline-offset:4px}
 #nexus-overlay.ex-access [hidden]{display:none!important}
 #nexus-overlay.ex-access .ex-line{display:flex;align-items:center;gap:14px}
-#nexus-overlay.ex-access .ex-bar{padding:18px clamp(16px,4vw,64px);border-bottom:1px solid #ffffff12;font-size:14px;color:#b7bac0}
-#nexus-overlay.ex-access .ex-brand{margin-right:auto;font-size:21px;font-weight:750;letter-spacing:-.7px;color:#fff;gap:9px}
-#nexus-overlay.ex-access .ex-brand img{width:36px;height:36px;border-radius:10px}
-#nexus-overlay.ex-access #nexus-header-close{width:32px;height:32px;text-align:center;border-radius:9px;background:#292b2e;font-size:22px;line-height:1}
-#nexus-overlay.ex-access .ex-card{display:block;align-self:center;justify-self:center;width:min(432px,92vw);margin:20px auto;overflow:hidden;border-radius:24px;border:1px solid #3b3d41;background:#202123}
-#nexus-overlay.ex-access .ex-form{padding:clamp(22px,4vw,32px);min-width:0}
-#nexus-overlay.ex-access h1{font-size:27px;font-weight:700;letter-spacing:-1.3px;line-height:1.15;margin:0 0 12px}
-#nexus-overlay.ex-access p{font-size:14px;color:#b7bbc3;line-height:1.55}
-#nexus-overlay.ex-access label{display:block;margin:28px 0 8px;font-size:14px;font-weight:600}
-#nexus-overlay.ex-access .ex-key{background:#151618;border:1px solid #45484e;border-radius:11px;padding:0 14px;gap:10px}
-#nexus-overlay.ex-access .ex-key:focus-within{border-color:#5b9fff}
-#nexus-overlay.ex-access .ex-key:has(.error){border-color:#eb8383}
-#nexus-overlay.ex-access #auth-key{height:49px;min-width:0;width:100%;flex:1;outline:none;color:#fff;font-size:15px}
-#nexus-overlay.ex-access #ex-reveal{font-size:13px;color:#8dbfff;font-weight:600}
-#nexus-overlay.ex-access .ex-action{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;width:100%;padding:14px 10px;background:#126de3;border-radius:11px;font-weight:650;color:white;margin-top:18px}
-#nexus-overlay.ex-access .ex-action:hover{background:#237aed}
-#nexus-overlay.ex-access .ex-action[aria-busy=true]{background:#244c7b;cursor:progress}
-#nexus-overlay.ex-access .ex-action[aria-busy=true]:after{content:"";position:absolute;bottom:0;left:0;height:3px;width:45%;background:#9fceff;animation:ex-progress 1.15s ease-in-out infinite alternate}
-@keyframes ex-progress{to{transform:translateX(123%)}}
-@media(prefers-reduced-motion:reduce){#nexus-overlay.ex-access .ex-action[aria-busy=true]:after{animation:none;width:100%}}
-#nexus-overlay.ex-access #nexus-status:not(:empty){margin-top:13px;font-size:14px;color:#ffaaa4;overflow-wrap:anywhere}
-#nexus-overlay.ex-access #nexus-status.success{color:#86e2bb}
-#nexus-overlay.ex-access .ex-action[data-done]{background:#19624a}
-#nexus-overlay.ex-access details{border-top:1px solid #ffffff16;margin-top:26px;padding-top:17px;font-size:13px;color:#c2c6cf}
-#nexus-overlay.ex-access details p{margin-top:10px}
+#nexus-overlay.ex-access .ex-bar{padding:19px clamp(20px,5vw,76px);border-bottom:1px solid #ffffff0b;font-size:12px;color:#a5abb4;animation:ex-arrive .5s both}
+#nexus-overlay.ex-access .ex-brand{margin-right:auto;font-size:21px;font-weight:750;letter-spacing:-.8px;color:#f8fafc;gap:10px}
+#nexus-overlay.ex-access .ex-brand img{width:34px;height:34px;border-radius:9px}
+#nexus-overlay.ex-access .ex-bar a{padding:6px 0;transition:color .2s}
+#nexus-overlay.ex-access #nexus-header-close{width:30px;height:30px;text-align:center;border-radius:50%;border:1px solid #ffffff12;color:#a5abb4;font-size:20px;line-height:1;transition:background .2s,transform .2s}
+#nexus-overlay.ex-access #nexus-header-close:hover{background:#ffffff0b;transform:rotate(90deg)}
+#nexus-overlay.ex-access .ex-card{display:block;position:relative;align-self:center;justify-self:center;width:min(490px,calc(100vw - 36px));margin:40px auto;overflow:hidden;border-radius:26px;border:1px solid #ffffff20;background:linear-gradient(155deg,#ffffff09,transparent 45%),linear-gradient(145deg,#24272c,#1a1d21 75%);box-shadow:0 28px 80px -32px #000b,0 1px 0 #ffffff0a inset;animation:ex-card-in .65s cubic-bezier(.18,.75,.2,1) both}
+#nexus-overlay.ex-access .ex-card:before{content:"";position:absolute;top:0;left:22%;right:22%;height:1px;background:linear-gradient(90deg,transparent,#c5d7ed88,transparent)}
+#nexus-overlay.ex-access .ex-form{padding:clamp(25px,5vw,40px);min-width:0}
+#nexus-overlay.ex-access .ex-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:31px}
+#nexus-overlay.ex-access .ex-emblem{position:relative;display:grid;place-items:center;width:66px;height:66px}
+#nexus-overlay.ex-access .ex-emblem:before{content:"";position:absolute;inset:0;border:1px solid #ffffff14;border-radius:20px;transform:rotate(-10deg);animation:ex-emblem-drift 7s ease-in-out infinite alternate}
+#nexus-overlay.ex-access .ex-emblem:after{content:"";position:absolute;inset:4px;border:1px solid #ffffff14;background:linear-gradient(135deg,#ffffff0b,#ffffff02);border-radius:16px;transform:rotate(6deg)}
+#nexus-overlay.ex-access .ex-emblem img{position:relative;z-index:1;width:42px;height:42px;border-radius:11px}
+#nexus-overlay.ex-access .ex-badge{display:flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #ffffff12;border-radius:30px;background:#ffffff03;font:10px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.8px;color:#b2bbc7}
+#nexus-overlay.ex-access .ex-badge:before{content:"";width:5px;height:5px;border-radius:50%;background:#83b6ed;animation:ex-dot 3s ease-in-out infinite}
+#nexus-overlay.ex-access .ex-eyebrow{display:block;font:10px/1.5 ui-monospace,Consolas,monospace;letter-spacing:2.4px;color:#98a5b6;margin-bottom:12px}
+#nexus-overlay.ex-access h1{font-size:clamp(31px,5vw,38px);font-weight:700;letter-spacing:-1.8px;line-height:1.12;margin:0 0 15px;animation:ex-arrive .6s .08s both}
+#nexus-overlay.ex-access h1 em{font:inherit;background:linear-gradient(110deg,#f8fafc,#9eabbc);background-clip:text;-webkit-background-clip:text;color:transparent}
+#nexus-overlay.ex-access p{font-size:13px;color:#a9b1bd;line-height:1.75}
+#nexus-overlay.ex-access .ex-intro{max-width:350px;animation:ex-arrive .6s .14s both}
+#nexus-overlay.ex-access label{display:flex;align-items:center;justify-content:space-between;margin:27px 0 9px;font-size:12px;font-weight:600;color:#d4d9e1}
+#nexus-overlay.ex-access .ex-key{background:#121518;border:1px solid #ffffff20;border-radius:12px;padding:0 15px;gap:10px;transition:border-color .2s,background .2s}
+#nexus-overlay.ex-access .ex-key:focus-within{border-color:#7ea4d0;background:#14181d}
+#nexus-overlay.ex-access .ex-key:has(.error){border-color:#d88787;animation:ex-shake .24s ease-in-out}
+#nexus-overlay.ex-access #auth-key{height:53px;min-width:0;width:100%;flex:1;outline:none;color:#f7f9fc;font:13px ui-monospace,Consolas,monospace;letter-spacing:.5px}
+#nexus-overlay.ex-access #auth-key::placeholder{color:#626d7a}
+#nexus-overlay.ex-access #ex-reveal{font-size:11px;color:#9fb6d0;font-weight:600;padding:8px 0}
+#nexus-overlay.ex-access .ex-action{display:flex;align-items:center;justify-content:center;gap:14px;position:relative;overflow:hidden;width:100%;min-height:52px;padding:14px 20px;background:linear-gradient(110deg,#2774d6,#1966ca);border:1px solid #86b9f333;border-radius:12px;font-size:13px;font-weight:650;color:#fff;margin-top:23px;box-shadow:0 1px 0 #ffffff16 inset;transition:transform .22s,background .22s,border-color .22s}
+#nexus-overlay.ex-access .ex-action:after{content:"→";font-size:18px;font-weight:400;transition:transform .22s}
+#nexus-overlay.ex-access .ex-action:hover{transform:translateY(-2px);background:linear-gradient(110deg,#3281e4,#2675d9);border-color:#b6d4f56b}
+#nexus-overlay.ex-access .ex-action:hover:after{transform:translateX(4px)}
+#nexus-overlay.ex-access .ex-action:active{transform:translateY(0) scale(.99)}
+#nexus-overlay.ex-access .ex-action[aria-busy=true]{background:#294563;cursor:progress;transform:none}
+#nexus-overlay.ex-access .ex-action[aria-busy=true]:before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid #ffffff30;border-top-color:#e6f1ff;animation:ex-spin .8s linear infinite}
+#nexus-overlay.ex-access .ex-action[aria-busy=true]:after{content:"";position:absolute;bottom:0;left:0;height:2px;width:45%;background:#bddbff;animation:ex-progress 1.15s ease-in-out infinite alternate}
+#nexus-overlay.ex-access #nexus-status:not(:empty){margin-top:13px;padding:10px 12px;border:1px solid #ffffff12;border-radius:9px;background:#ffffff03;font-size:12px;color:#f2aaa4;overflow-wrap:anywhere;animation:ex-arrive .2s both}
+#nexus-overlay.ex-access #nexus-status.success{color:#9dd4bc}
+#nexus-overlay.ex-access .ex-action[data-done]{background:#315747;border-color:#9dd4bc44}
+#nexus-overlay.ex-access .ex-action[data-done]:after{content:"✓"}
+#nexus-overlay.ex-access .ex-safe{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:13px;font-size:10px;color:#858f9d}
+#nexus-overlay.ex-access .ex-safe svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.5}
+#nexus-overlay.ex-access .ex-update-steps{display:flex;gap:22px;padding-top:23px;margin-top:25px;border-top:1px solid #ffffff10}
+#nexus-overlay.ex-access .ex-update-steps span{display:flex;gap:8px;align-items:center;font-size:11px;color:#a3adba}
+#nexus-overlay.ex-access .ex-update-steps b{font:10px ui-monospace,Consolas,monospace;color:#728298}
 #nexus-overlay.ex-access a:hover,#nexus-overlay.ex-access summary:hover{color:#fff}
-#nexus-overlay.ex-access .ex-foot{padding:18px 4vw;font-size:13px;color:#9b9fa8;justify-content:center}
-#nexus-overlay.ex-access #ex-help{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 0 0;margin-top:20px;border-top:1px solid #ffffff1c;font-size:14px;color:#ccd0d7}
-#nexus-overlay.ex-access #ex-help:after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:4px}
+#nexus-overlay.ex-access .ex-foot{padding:20px clamp(20px,5vw,76px);font-size:10px;color:#727c89;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#nexus-overlay.ex-access #ex-help{display:flex;justify-content:space-between;align-items:center;width:100%;padding:18px 0 0;margin-top:23px;border-top:1px solid #ffffff12;font-size:11px;color:#aab4c2}
+#nexus-overlay.ex-access #ex-help:after{content:"";width:6px;height:6px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);transition:transform .22s;margin-right:3px}
 #nexus-overlay.ex-access #ex-help[aria-expanded=true]:after{transform:rotate(225deg)}
-#nexus-overlay.ex-access #ex-answer{padding-top:12px}
+#nexus-overlay.ex-access #ex-answer{padding-top:12px;font-size:12px;animation:ex-arrive .24s both}
+@keyframes ex-card-in{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes ex-arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ex-atmosphere{to{transform:translate(18%,8%) scale(1.15)}}
+@keyframes ex-emblem-drift{to{transform:rotate(4deg)}}
+@keyframes ex-dot{50%{opacity:.45}}
+@keyframes ex-spin{to{transform:rotate(360deg)}}
+@keyframes ex-progress{to{transform:translateX(123%)}}
+@keyframes ex-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media(max-width:480px){#nexus-overlay.ex-access .ex-bar{padding:15px 20px}#nexus-overlay.ex-access .ex-bar a{font-size:11px}#nexus-overlay.ex-access .ex-card{margin:24px auto;border-radius:22px}#nexus-overlay.ex-access .ex-card-top{margin-bottom:24px}#nexus-overlay.ex-access .ex-foot{justify-content:center;text-align:center}}
+@media(prefers-reduced-motion:reduce){#nexus-overlay.ex-access,#nexus-overlay.ex-access *,#nexus-overlay.ex-access:after,#nexus-overlay.ex-access *:before,#nexus-overlay.ex-access *:after{animation:none!important;transition:none!important}#nexus-overlay.ex-access .ex-action[aria-busy=true]:after{width:100%}}
 `;
   function accessPage(update) {
     const help='https://edgyx.net/download/';
     const logo=GM_xmlhttpRequest?.customBackend?.logoUrl || 'https://edgyx.net/logo.png';
     return `<div id="nexus-overlay" class="ex-access" role="dialog" aria-modal="true" aria-labelledby="ex-title">
       <div class="ex-line ex-bar"><div class="ex-line ex-brand"><img src="${logo}" alt="">Edgyx</div>
-      <a href="${help}" target="_blank" rel="noopener">Setup guide</a>
+      <a href="${help}" target="_blank" rel="noopener">Setup guide ↗</a>
       <button type="button" id="nexus-header-close" aria-label="Close">×</button></div>
-      <div class="ex-card">
-        <div class="ex-form">
-        ${update ? '<h1 id="ex-title">Update Edgyx</h1><p>Install the current version, then refresh your course page.</p><a class="ex-action" target="_blank" rel="noopener" href="'+endpoints.SCRIPT_UPDATE+'">Download Update</a>' :
-        '<h1 id="ex-title">Activate Edgyx</h1><p>Your key links to this account on first use.</p><label for="auth-key">License key</label><div class="ex-line ex-key"><input id="auth-key" type="password" autocomplete="off" spellcheck="false" placeholder="Edgyx-…" aria-describedby="nexus-status"><button type="button" id="ex-reveal" aria-pressed="false">Show</button></div><button type="button" class="ex-action" id="nexus-redeem">Activate license</button><div id="nexus-status" role="status" aria-live="polite"></div><button type="button" id="ex-help" aria-controls="ex-answer" aria-expanded="false">Where can I find my key?</button><p id="ex-answer" hidden>Use the key you received when your license was issued. If you lost it, ask the person who issued it for a replacement.</p>'}
+      <div class="ex-card"><div class="ex-form">
+        <div class="ex-card-top"><div class="ex-emblem" aria-hidden="true"><img src="${logo}" alt=""></div><span class="ex-badge">${update?'UPDATE READY':'ACCOUNT ACCESS'}</span></div>
+        <span class="ex-eyebrow">${update?'THE NEXT VERSION':'MAKE IT YOURS'}</span>
+        ${update ? '<h1 id="ex-title">A fresh version<br>of <em>Edgyx.</em></h1><p class="ex-intro">Your next update is ready. Install it, refresh your course page, and pick up where you left off.</p><a class="ex-action" target="_blank" rel="noopener" href="'+endpoints.SCRIPT_UPDATE+'">Download Update</a><div class="ex-update-steps"><span><b>01</b> Install the update</span><span><b>02</b> Refresh your course</span></div>' :
+        '<h1 id="ex-title">Your key to<br><em>Edgyx.</em></h1><p class="ex-intro">Enter your license key to connect this account.<br>Your settings are ready when you are.</p><label for="auth-key">License key</label><div class="ex-line ex-key"><input id="auth-key" type="password" autocomplete="off" spellcheck="false" placeholder="Edgyx-…" aria-describedby="nexus-status"><button type="button" id="ex-reveal" aria-pressed="false">Show</button></div><button type="button" class="ex-action" id="nexus-redeem">Activate license</button><div id="nexus-status" role="status" aria-live="polite"></div><p class="ex-safe"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>Linked to your Edgenuity account</p><button type="button" id="ex-help" aria-controls="ex-answer" aria-expanded="false">Where can I find my key?</button><p id="ex-answer" hidden>Use the key you received when your license was issued. If you lost it, ask the person who issued it for a replacement.</p>'}
         </div></div>
-        <div class="ex-line ex-foot">To disable Edgyx, turn it off in Tampermonkey.</div>
+        <div class="ex-line ex-foot"><span>Made by Skyme</span><span>To disable Edgyx, turn it off in Tampermonkey.</span></div>
     </div>`;
   }
   function activationMarkup(){return accessPage(false)}

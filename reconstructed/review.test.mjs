@@ -74,8 +74,10 @@ test("version comparison", async () => {
     GM_xmlhttpRequest: ({ onload }) => onload({ responseText: '{"version":"1.2.0"}' }),
   });
   assert.equal(await review.needsUpdate(), false);
-  script.version = "older";
+  script.version = "1.1.0";
   assert.equal(await review.needsUpdate(), true);
+  script.version = "older";
+  assert.equal(await review.needsUpdate(), false);
 });
 
 test("cache storage and user match", () => {
