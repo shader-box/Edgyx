@@ -145,6 +145,60 @@ for (const button of browsers) button.onclick = () => {
 };
 browsers[0]?.click();
 
+const deviceTabs = q('.device-tabs');
+if (deviceTabs) {
+  const devices = all('[data-device]');
+  const guides = all('[data-install-guide]');
+  function selectDevice(id) {
+    const selected = Array.from(devices).find(button => button.dataset.device === id);
+    if (!selected) return;
+    activate(devices, selected);
+    for (const guide of guides) guide.hidden = guide.id !== id;
+  }
+
+  const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const requestedGuide = window.location.hash.slice(1);
+  selectDevice(['desktop-install', 'ios-install'].includes(requestedGuide) ?
+    requestedGuide : appleMobile ? 'ios-install' : 'desktop-install');
+  deviceTabs.hidden = false;
+
+  for (const button of devices) {
+    button.onclick = () => {
+      selectDevice(button.dataset.device);
+      history.replaceState(null, '', '#' + button.dataset.device);
+    };
+  }
+  window.addEventListener('hashchange', () => selectDevice(window.location.hash.slice(1)));
+
+  const scriptUrl = q('#iosScriptUrl');
+  const copyUrl = q('#copyIosScript');
+  const copyLabel = copyUrl.querySelector('span');
+  const status = q('#iosCopyStatus');
+  let copyTimeout;
+  copyUrl.onclick = async () => {
+    clearTimeout(copyTimeout);
+    copyLabel.textContent = 'Copy URL';
+    copyUrl.classList.remove('copied');
+    try {
+      await navigator.clipboard.writeText(scriptUrl.value);
+      copyLabel.textContent = 'Copied';
+      copyUrl.classList.add('copied');
+      status.textContent = 'Edgyx script URL copied.';
+      copyTimeout = setTimeout(() => {
+        copyLabel.textContent = 'Copy URL';
+        copyUrl.classList.remove('copied');
+        status.textContent = 'You can also select the address to copy it manually.';
+      }, 3500);
+    } catch {
+      scriptUrl.focus();
+      scriptUrl.select();
+      scriptUrl.setSelectionRange(0, scriptUrl.value.length);
+      status.textContent = 'Select and copy the address above.';
+    }
+  };
+}
+
 // Reveal short connections between fixed points near the pointer. The points
 // are anchored to the page, so moving the mouse never drags the pattern along.
 function addPointerEffects() {

@@ -6,6 +6,8 @@ const root = fileURLToPath(new URL('../website/', import.meta.url));
 const version = readFileSync(root + 'edgyx.user.js', 'utf8').match(/@version\s+([\d.]+)/)[1];
 const invite = 'https://discord.gg/WGvuBQnsE9';
 const script = '/edgyx.user.js?v=' + version;
+const scriptUrl = 'https://edgyx.net/edgyx.user.js';
+const focusStore = 'https://apps.apple.com/us/app/focus-userscripts-player/id1631941898';
 const prices = [
   ['24 hours', '2.49', '7.49'], ['7 days', '8.99', '27.99'],
   ['30 days', '18.99', '59.99'], ['90 days', '34.99', '109.99'],
@@ -23,7 +25,7 @@ const nav = [['/', 'Home'], ['/features/', 'Features'], ['/pricing/', 'Pricing']
 const intro = (tag, title, body) => `<div class="intro"><div class="eyebrow">${tag}</div><h1>${title}</h1><p>${body}</p></div>`;
 const footer = `<footer><div class="wrap">
   <div class="footer-grid">
-    <div>${brand}<p>Edgenuity Bot for desktop browsers.</p>${browserList}</div>
+    <div>${brand}<p>Edgenuity Bot with desktop and iOS setup guides.</p>${browserList}</div>
     <div><h3>Product</h3><a href="/features/">Features</a><a href="/pricing/">Key pricing</a><a href="/compatibility/">Compatibility</a></div>
     <div><h3>Support</h3><a href="/download/">Installation guide</a><a href="/download/#installation-help">Troubleshooting</a><a href="/faq/">Help &amp; FAQ</a></div>
     <div><h3>Community</h3>${discord('Join Discord ↗','community')}<a href="/download/">Version ${version}</a></div>
@@ -54,9 +56,9 @@ function page(path, title, desc, content) {
 <meta name="twitter:description" content="${desc}">
 <meta name="twitter:image" content="https://edgyx.net/logo.png">
 <link rel="preload" href="/assets/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=studio6">
+<link rel="stylesheet" href="/site.css?v=studio7">
 <noscript><style>.demo,.plan-choices,.summary-box,.filters,#menu{display:none}.terms button{display:flex;flex-wrap:wrap}.terms noscript{font-size:12px;color:#bbc9d9}.plan-layout,.hero-inner{display:block}nav{flex-wrap:wrap;height:auto;padding-block:12px}#links{position:static;display:flex;flex-wrap:wrap;order:3;width:100%;gap:12px}</style></noscript>
-<script src="/pages.js?v=studio6" defer></script>
+<script src="/pages.js?v=studio7" defer></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to content</a>
@@ -75,7 +77,7 @@ ${footer}
 }
 
 const questions = [
-  ['What do I need to get started?', 'A desktop browser with Tampermonkey, an Edgenuity account and an active Edgyx key. You can try the homepage preview without a key.'],
+  ['What do I need to get started?', 'A supported browser, an Edgenuity account and an active Edgyx key. Use Tampermonkey on desktop, or see our <a href="/download/#ios-install">iPhone and iPad guide</a> for Focus Browser setup where eligible. You can try the homepage preview without a key.'],
   ['How do I get a key?', 'Choose a type and duration under <a href="/pricing/">Pricing</a>. Copy your selection and contact the Edgyx team on Discord about availability. Online checkout isn’t open yet.'],
   ['What’s the difference between Normal and Service?', 'A Normal key links to one account. A Service key can link to five different accounts. Using the same linked account on a second device doesn’t take another slot.'],
   ['When does the timer start?', 'Timed keys start when the team issues them. Each linked account shares the same expiry date. A lifetime key has no scheduled expiry.'],
@@ -83,7 +85,7 @@ const questions = [
   ['What information leaves my browser?', 'The Edgyx service stores your license binding and synced course progress. Activity tools can send question content to the service and AI requests may go to OpenRouter. If enabled, Discord logging sends activity details to the webhook you choose.'],
   ['Why is my key rejected?', 'Check for extra spaces, an expired or revoked key, or an account limit. Contact support with the error and the final four characters of your key. Keep the full key private.'],
   ['Why hasn’t my progress changed?', 'Visit your EdgeEX course overview for fresh totals. Open a lesson to record its visible activities. Sync this page reads the active tab. Bypassed activities are tracked separately.'],
-  ['How do I update or disable Edgyx?', 'Open the <a href="/download/">installer</a>, confirm Update in Tampermonkey and refresh your course page. To disable Edgyx, turn it off in the Tampermonkey dashboard and refresh.'],
+  ['How do I update or disable Edgyx?', 'On desktop, open the <a href="/download/">installer</a> and confirm Update in Tampermonkey. On iPhone or iPad, see the <a href="/download/#ios-install">Focus Browser guide</a>. To disable Edgyx, turn it off in your script manager and refresh your course tab.'],
   ['Will every activity work?', 'Some graphs, writing prompts and custom activities need manual input. Check <a href="/compatibility/">platform compatibility</a> for details.']
 ];
 const faqList = items => `<div class="questions">${items.map(([q,a])=>`<details><summary>${q}${icon('chevron-down')}</summary><p>${a}</p></details>`).join('\n')}</div>`;
@@ -121,8 +123,8 @@ const pricing = `<div class="plans" data-plans>
 const setup = `<section class="wrap section setup" data-reveal>
   <div class="eyebrow">Setup</div><h2>From download to dashboard</h2>
   <ol class="how">
-    <li>${icon('monitor')}<h3>Prepare your browser</h3><p>Install Tampermonkey on desktop Chrome, Edge or Firefox and allow userscripts.</p>${link('/compatibility/','Check compatibility')}</li>
-    <li>${icon('arrow-down-to-line')}<h3>Install Edgyx</h3><p>Open the userscript and confirm Install in Tampermonkey. Already installed? Choose Update.</p>${link('/download/','See installation steps')}</li>
+    <li>${icon('monitor')}<h3>Prepare your browser</h3><p>Choose your device and browser on the download page. Desktop uses Tampermonkey. The <a href="/download/#ios-install">iPhone and iPad guide</a> covers Focus Browser.</p>${link('/compatibility/','Check compatibility')}</li>
+    <li>${icon('arrow-down-to-line')}<h3>Install Edgyx</h3><p>Follow the setup guide for your device and check that you have the latest version.</p>${link('/download/','See installation steps')}</li>
     <li>${icon('key-round')}<h3>Activate your key</h3><p>Sign in to your course, check the account and enter your key. Review the panel settings before you begin.</p>${link('/pricing/','Compare keys')}</li>
   </ol>
 </section>`;
@@ -203,25 +205,33 @@ page('/features/','Edgyx Features | Edgenuity Bot Controls','Explore all 14 Edgy
  <div class="library">${features.map(([group,symbol,name,info])=>`<article data-group="${group}"><div>${icon(symbol)}${group}</div><h3>${name}</h3><p>${info}</p></article>`).join('\n')}</div>
  <p id="empty" hidden>No matching controls. <button class="text-link">Clear search and filters</button></p>
 </section>${faq([questions[4],questions[7],questions[9]])}`);
-page('/compatibility/','Edgyx Compatibility | EdgeEX &amp; Classic Edgenuity','Check which desktop browsers, course formats and EdgeEX activities work with Edgyx before choosing a license.', `
+page('/compatibility/','Edgyx Compatibility | EdgeEX &amp; Classic Edgenuity','Check desktop browser requirements and find iPhone and iPad setup instructions for Edgyx.', `
 <section class="wrap sub">
- ${intro('Compatibility','Check your <span>setup.</span>','Use a desktop browser that can install Tampermonkey and run userscripts on your course site.')}
+ ${intro('Compatibility','Check your <span>setup.</span>','Choose a browser with userscript support. Desktop browsers use Tampermonkey, and the iOS guide covers Focus Browser.')}
  <div class="platforms">
    <article>${icon('chart-no-axes-column')}<h2>EdgeEX</h2><p>Track course completion, adjust video playback and set lesson delays. Open the course overview for fresh totals and visit lessons for activity details.</p><p>Some custom activities and graphs need manual input.</p></article>
    <article>${icon('book-open')}<h2>Classic Edgenuity</h2><p>Use navigation, notes and writing tools where the course supports them. Some features need the Edgyx AI service.</p><p>Stored answer lookup and the EdgeEX progress tracker aren’t available here.</p></article>
  </div>
  <div class="browser-strip"><h3>Desktop browsers</h3>${browserList}${link('/download/','Installation guide')}</div>
+ <div class="browser-strip"><h3>iPhone &amp; iPad</h3><p>Focus Browser · iOS / iPadOS 13 or later · App Store 16+</p>${link('/download/#ios-install','iOS installation guide')}</div>
  <p>Managed device? Check whether your school allows extensions and userscripts before choosing a key.</p>
 </section>${faq([questions[0],questions[3],questions[9]])}`);
 const troubleshooting = [
  ['The installer downloaded a file instead', 'Open the Tampermonkey dashboard, select Utilities and import the downloaded edgyx.user.js file. Confirm the name and version before installing.'],
- ['The panel doesn’t appear', 'Check that Tampermonkey can run on your course site. Confirm Edgyx is enabled, disable any older copies and reload your course tab.'],
- ['I keep seeing an update prompt', 'Check the version in the Tampermonkey dashboard. Update the active copy and refresh the original course tab. Close any duplicate course tabs.'],
+ ['The panel doesn’t appear', 'Check that Edgyx is enabled in your browser’s script manager. Confirm that the browser and course site are supported and refresh the course tab. See the <a href="/download/#ios-install">iPhone and iPad guide</a> for Focus Browser.'],
+ ['I keep seeing an update prompt', 'Check the version in your script manager. Update the active copy and refresh the original course tab. Close any duplicate course tabs.'],
+ ['Does Focus Browser support every feature?', 'Focus supports userscripts, but availability can vary by iOS version and browser implementation. Check the panel after setup and report mobile-specific issues to support.'],
  ['Activation can’t reach Edgyx', 'Check your connection and try again later. If the problem continues, contact support with your browser and the error message. Never send your full key.']
 ];
-page('/download/','Download Edgyx | Installation and Updates','Get the current Edgyx userscript, find browser-specific setup steps and troubleshoot installation or activation.', `
+page('/download/','Download Edgyx | Desktop, iPhone &amp; iPad','Find Edgyx setup instructions for desktop Chrome, Edge and Firefox, or the Focus Browser guide for iPhone and iPad.', `
 <section class="wrap sub install">
- ${intro('Desktop · v'+version,'Install <span>Edgyx.</span>','Already have Tampermonkey? Open the installer and confirm Install or Update.')}
+ ${intro('Version '+version,'Install <span>Edgyx.</span>','Choose your device to view the setup instructions.')}
+ <div class="device-tabs" role="group" aria-label="Choose your device" hidden>
+   <button type="button" data-device="desktop-install" aria-controls="desktop-install" aria-pressed="true">${icon('monitor')} Computer</button>
+   <button type="button" data-device="ios-install" aria-controls="ios-install" aria-pressed="false">${icon('panels-top-left')} iPhone &amp; iPad</button>
+ </div>
+ <div class="install-guide" id="desktop-install" data-install-guide>
+ <div class="guide-heading"><h2>Computer setup</h2><p>Already have Tampermonkey? Open the installer and confirm Install or Update.</p></div>
  <div class="actions"><a class="button primary" href="${script}">${icon('download')} Install Edgyx ${version}</a><a class="button secondary" href="${script}" download="edgyx.user.js">Save file</a></div>
  <div class="browser-tabs" role="group" aria-label="Your browser">${browsers.map(name=>`<button data-browser="${name}" aria-pressed="${name==='Chrome'}">${browserIcon(name)}</button>`).join('')}</div>
  <ol class="steps">
@@ -230,6 +240,26 @@ page('/download/','Download Edgyx | Installation and Updates','Get the current E
    <li><h3>Add Edgyx</h3><p>Open the <a href="${script}">userscript installer</a>, check for version ${version} and confirm Install or Update.</p></li>
    <li><h3>Activate your key</h3><p>Refresh the course tab and check the signed-in account before entering a key. Select Activate and review the enabled controls. ${link('/pricing/','See key options')}</p></li>
  </ol>
+ </div>
+ <div class="install-guide" id="ios-install" data-install-guide>
+   <div class="guide-heading"><h2>iPhone &amp; iPad setup</h2><p>Focus Browser supports userscripts on iOS and iPadOS.</p></div>
+   <div class="mobile-requirements">
+     <div class="requirement-icon">${icon('info')}</div>
+     <div><h3>Before you begin</h3><p>Focus requires iOS or iPadOS 13 or later and has a 16+ App Store age rating. Use it only when you meet the age rating and your device allows it. Mobile feature availability can vary.</p></div>
+   </div>
+   <ol class="steps">
+     <li><h3>Get Focus Browser</h3><p>Eligible users can install <b>Focus – Userscripts &amp; Player</b> from the official App Store.</p><a class="button secondary store-link" href="${focusStore}" target="_blank" rel="noopener noreferrer">View on App Store ${icon('arrow-up-right')}</a></li>
+     <li><h3>Open the browser menu</h3><p>In Focus, tap the menu icon with three horizontal lines at the bottom right.</p></li>
+     <li><h3>Find the script manager</h3><p>Select <b>Script</b> (the code icon) from the menu.</p></li>
+     <li><h3>Import Edgyx</h3><p>Tap the options menu in the top right of the script manager, then choose <b>Import from URL</b>. Use the official Edgyx script address below.</p>
+       <div class="script-copy"><textarea id="iosScriptUrl" aria-label="Edgyx script URL" rows="1" readonly spellcheck="false">${scriptUrl}</textarea><button type="button" id="copyIosScript" class="button secondary">${icon('copy')} <span>Copy URL</span></button></div>
+       <div class="copy-url-status" id="iosCopyStatus" role="status">You can also select the address to copy it manually.</div>
+       <p>Paste the address into the import field and save when Focus displays the script. Confirm that its name is Edgyx and the version is ${version}.</p>
+     </li>
+     <li><h3>Open your dashboard</h3><p>Use Focus to open your Edgenuity dashboard and sign in. If the Edgyx activation screen appears, enter your existing license key. Review the controls before using the panel.</p></li>
+   </ol>
+   <div class="mobile-requirements"><div class="requirement-icon">${icon('refresh-cw')}</div><div><h3>Updating or disabling Edgyx</h3><p>Return to the script manager to update the existing Edgyx entry or turn it off. Refresh your course tab after any change.</p></div></div>
+ </div>
 </section>
 <section class="wrap section faq" id="installation-help" data-reveal><div><div class="eyebrow">Troubleshooting</div><h2>Installation help</h2>${discord('Ask on Discord','text-link')}</div>${faqList(troubleshooting)}</section>`);
 page('/faq/','Edgyx FAQ | Keys, Setup, Progress and Privacy','Find answers about Edgyx activation, account limits, data sharing, course tracking and installing updates.', `
