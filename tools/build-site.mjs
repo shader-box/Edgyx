@@ -16,6 +16,7 @@ const prices = [
 ];
 const browsers = ['Chrome', 'Edge', 'Firefox'];
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#${name}"/></svg>`;
+const copyIcons = '<svg class="copy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M5 2.5h9A2.5 2.5 0 0 1 16.5 5v.5H10A4 4 0 0 0 6 9.5v9H5A2.5 2.5 0 0 1 2.5 16V5A2.5 2.5 0 0 1 5 2.5Z"/><rect x="8.5" y="8" width="13" height="13" rx="2.5"/></svg><svg class="copied-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>';
 const discord = (label, cls='') => `<a class="${cls}" href="${invite}" target="_blank" rel="noopener noreferrer">${icon('discord')}${label}</a>`;
 const brand = '<a class="brand" href="/"><img width="43" height="43" src="/assets/brand.webp" alt="">Edgyx</a>';
 const browserIcon = name => `<img width="22" height="22" src="/assets/${name.toLowerCase()}.png" alt="">${name}`;
@@ -56,7 +57,7 @@ function page(path, title, desc, content) {
 <meta name="twitter:description" content="${desc}">
 <meta name="twitter:image" content="https://edgyx.net/logo.png">
 <link rel="preload" href="/assets/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=studio7">
+<link rel="stylesheet" href="/site.css?v=studio8">
 <noscript><style>.demo,.plan-choices,.summary-box,.filters,#menu{display:none}.terms button{display:flex;flex-wrap:wrap}.terms noscript{font-size:12px;color:#bbc9d9}.plan-layout,.hero-inner{display:block}nav{flex-wrap:wrap;height:auto;padding-block:12px}#links{position:static;display:flex;flex-wrap:wrap;order:3;width:100%;gap:12px}</style></noscript>
 <script src="/pages.js?v=studio7" defer></script>
 </head>
@@ -113,7 +114,7 @@ const pricing = `<div class="plans" data-plans>
       <p id="timing">Your 30 days start when we issue the key.</p>
       <div class="order-actions">
         ${discord('Ask in Discord','button primary')}
-        <button id="copy" type="button" title="Copy your plan, duration and price" aria-label="Copy selection for Discord">${icon('copy')}${icon('check')}<span>Copy</span></button>
+        <button id="copy" type="button" class="copy-button" title="Copy your plan, duration and price" aria-label="Copy selection for Discord">${copyIcons}<span>Copy</span></button>
       </div>
       <div id="copyStatus" role="status">Copy your selection for Discord. Online checkout isn’t open yet.</div>
       <textarea id="copyText" aria-label="Selected plan details" rows="2" readonly hidden></textarea>
@@ -252,7 +253,7 @@ page('/download/','Download Edgyx | Desktop, iPhone &amp; iPad','Find Edgyx setu
      <li><h3>Open the browser menu</h3><p>In Focus, tap the menu icon with three horizontal lines at the bottom right.</p></li>
      <li><h3>Find the script manager</h3><p>Select <b>Script</b> (the code icon) from the menu.</p></li>
      <li><h3>Import Edgyx</h3><p>Tap the options menu in the top right of the script manager, then choose <b>Import from URL</b>. Use the official Edgyx script address below.</p>
-       <div class="script-copy"><textarea id="iosScriptUrl" aria-label="Edgyx script URL" rows="1" readonly spellcheck="false">${scriptUrl}</textarea><button type="button" id="copyIosScript" class="button secondary">${icon('copy')} <span>Copy URL</span></button></div>
+       <div class="script-copy"><textarea id="iosScriptUrl" aria-label="Edgyx script URL" rows="1" readonly spellcheck="false">${scriptUrl}</textarea><button type="button" id="copyIosScript" class="button secondary copy-button">${copyIcons}<span>Copy URL</span></button></div>
        <div class="copy-url-status" id="iosCopyStatus" role="status">You can also select the address to copy it manually.</div>
        <p>Paste the address into the import field and save when Focus displays the script. Confirm that its name is Edgyx and the version is ${version}.</p>
      </li>

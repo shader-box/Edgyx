@@ -125,10 +125,10 @@ article p,.how p{font-size:15px;line-height:1.75;margin-top:12px}
 #price{font-size:37px;font-weight:800;letter-spacing:-.05em;margin-right:4px}
 #timing{font-size:14px}.order-actions{display:flex;gap:10px;margin-top:6px}.order-actions a{flex:1;padding-inline:10px}
 #copy{width:111px;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#242830;border:1px solid #ffffff24;border-radius:12px;font-size:14px;font-weight:700}
-#copy .icon{width:18px;height:18px}
+.copy-button>svg{display:block;width:19px;height:19px;flex:0 0 19px;color:inherit}
+.copy-button:not(.copied)>.copied-icon,.copy-button.copied>.copy-icon{display:none}
 #copy:hover{background:#313641;transform:translateY(-2px)}
 #copy:active{transform:scale(.97)}
-#copy:not(.copied) .icon:nth-child(2),#copy.copied .icon:first-child{display:none}
 #copy.copied{color:#a7d4ff;border-color:#418dd8;background:#172b43}
 #copyStatus{font-size:12px;line-height:1.5;color:#b7bfcb;min-height:3em}
 #copyText{background:#11141b;color:white;resize:none;width:100%;font:500 13px/1.6 Jakarta,Arial,sans-serif;border-radius:8px;padding:8px}
@@ -189,7 +189,7 @@ main:has(.sub){background:linear-gradient(#161a21,transparent 480px)}
 .steps .store-link{display:inline-flex;min-height:42px;padding:0 14px;font-size:13px;margin-top:12px}
 .script-copy{display:flex;gap:10px;padding:6px;margin:14px 0 6px;border:1px solid #ffffff24;background:#0d1015;border-radius:12px;align-items:stretch}
 .script-copy textarea{flex:1;display:block;min-width:0;width:100%;padding:11px 10px;border:0;border-radius:7px;background:transparent;color:#99c9ff;font:500 14px/1.5 ui-monospace,Consolas,monospace;resize:none;overflow-wrap:anywhere}
-.script-copy .button{flex:none;padding:0 14px;min-height:44px;font-size:13px;white-space:nowrap}
+.script-copy .button{flex:none;padding:0 14px;min-height:44px;min-width:122px;font-size:13px;white-space:nowrap}
 .script-copy .copied{color:#a7d4ff;border-color:#418dd8;background:#172b43}
 .copy-url-status{min-height:26px;font-size:12px;color:var(--soft);margin-bottom:8px}
 @media(max-width:480px){
