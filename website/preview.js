@@ -1,4 +1,4 @@
-import { mountEdgyx, renderEdgyxToast } from './edgyx-panel.js?v=6';
+import { mountEdgyx, renderEdgyxToast } from './edgyx-panel.js?v=7';
 
 // Only the panel UI runs here. Demo settings live for this page view.
 const menu = document.getElementById('nexusmenu');
@@ -47,10 +47,11 @@ for (const row of menu.querySelectorAll('.feature')) {
   const options = row.querySelector('.feature-options');
   const enabled = sample.includes(row.id);
   row.classList.toggle('on', enabled);
-  makeButton(content, 'switch');
+  if (row.dataset.unavailable !== 'true') makeButton(content, 'switch');
   content.setAttribute('aria-label', name);
   content.setAttribute('aria-checked', String(enabled));
   content.onclick = () => {
+    if (row.dataset.unavailable === 'true') return;
     const on = row.classList.toggle('on');
     content.setAttribute('aria-checked', String(on));
     renderEdgyxToast(document.querySelector('.nexustoast'), name + (on ? ' enabled' : ' disabled'), 1500, on ? 'success' : 'default');

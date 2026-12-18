@@ -2725,13 +2725,13 @@ body.dark-mode .debug-console {
 }
 .nxsg-btn-close:hover { background:rgba(255,255,255,.08) !important; color:#fff !important; }
 .nxsg-two-col--mb { margin-bottom:12px !important; }
- .menu{width:100%;max-width:100%;height:100vh;max-height:100vh;inset:0}.menu.collapsed{height:60px}.menu-header,.tabs,.menu-footer{flex-shrink:0}.menu-content{min-height:0}.feature{cursor:pointer}.feature-options{cursor:auto}.theme-toggle{cursor:pointer}</style><link rel="stylesheet" href="edgyx.css?v=demo-5"><style>#nexusmenu{width:100%;max-height:100vh;height:100vh}#nexusmenu.collapsed{width:100%;height:70px}</style></head><body class="dark-mode blue-theme"><div class="menu nexus-enter" id="nexusmenu">
+ .menu{width:100%;max-width:100%;height:100vh;max-height:100vh;inset:0}.menu.collapsed{height:60px}.menu-header,.tabs,.menu-footer{flex-shrink:0}.menu-content{min-height:0}.feature{cursor:pointer}.feature-options{cursor:auto}.theme-toggle{cursor:pointer}</style><link rel="stylesheet" href="edgyx.css?v=demo-6"><style>#nexusmenu{width:100%;max-height:100vh;height:100vh}#nexusmenu.collapsed{width:100%;height:70px}</style></head><body class="dark-mode blue-theme"><div class="menu nexus-enter" id="nexusmenu">
       <div class="menu-header" id="menuHeader">
         <div style="display: flex; align-items: center">
           <img src="assets/brand.webp" draggable="false" alt="Logo" class="logo" />
           <div class="header-info">
             <div class="header-text">Edgyx</div>
-            <p class="expiration-text">Interactive preview · v1.5.23</p>
+            <p class="expiration-text">Interactive preview · v1.5.24</p>
           </div>
         </div>
         <button class="collapse-button" id="collapseButton" title="Collapse Menu">
@@ -3177,7 +3177,7 @@ body.dark-mode .debug-console {
       Video Controls
       <span
         class="settings nexus-tip"
-        data-nexus-tip="Increases video playback speed or skips videos entirely. The skipper is risky — some activities track watch time."
+        data-nexus-tip="Increases video playback speed or skips videos entirely. The skipper is risky because some activities track watch time."
 
         title="Settings"
       >
@@ -3216,44 +3216,47 @@ body.dark-mode .debug-console {
       Censor Private Info
     </div>
   </div>
-  <!-- Remote Control Feature -->
-  <div
-    class="feature"
-    id="dashboardRelayFeature"
-    title="Connect to the Edgyx remote control dashboard to monitor and control from anywhere"
-  >
+  <!-- Session Link Feature -->
+  <div class="feature ex-session-link" id="dashboardRelayFeature" data-unavailable="true" title="Session Link">
     <div class="feature-content">
-      Remote Control
-      <span
-        class="settings nexus-tip"
-        data-nexus-tip="Links your session to the Edgyx dashboard so you can monitor progress, pause automation, and issue commands from any device."
-
-        title="Settings"
-      >
+      Session Link
+      <span class="settings nexus-tip" data-nexus-tip="View the status of the Edgyx session dashboard." title="Settings"
+       >
         <i class="fas fa-cog"></i>
       </span>
     </div>
-    <div class="feature-options" id="dashboardRelayOptions">Remote connections are disabled in the preview.
+    <div class="feature-options ex-connection-settings" id="dashboardRelayOptions">
+      <div class="ex-connection-heading">
+        <span class="ex-connection-symbol"><i class="fas fa-desktop"></i></span>
+        <div><strong>Session dashboard</strong><small>Device connection</small></div>
+        <span class="ex-connection-status">Offline</span>
+      </div>
+      <p>The session relay is currently unavailable. Connected sessions will appear on your dashboard when the service is available.</p>
+      <a class="ex-dashboard-link" href="https://edgyx.net/dashboard/" target="_blank" rel="noopener noreferrer"><span>Open dashboard</span><span aria-hidden="true">↗</span></a>
     </div>
   </div>
-  <!-- Discord Logging Feature -->
-  <div
-    class="feature"
-    id="discordLoggingFeature"
-    title="Send live activity updates to a Discord channel via webhook"
-  >
+  <!-- Discord Alerts Feature -->
+  <div class="feature" id="discordLoggingFeature" title="Send activity alerts to your Discord channel">
     <div class="feature-content">
-      Discord Logging
-      <span
-        class="settings nexus-tip"
-        data-nexus-tip="Sends a message to a Discord webhook every time an activity completes or an error occurs. Set a User ID to receive pings for important events."
-
-        title="Settings"
-      >
+      Discord Alerts
+      <span class="settings nexus-tip" data-nexus-tip="Choose a Discord webhook for activity notifications." title="Settings"
+       >
         <i class="fas fa-cog"></i>
       </span>
     </div>
-    <div class="feature-options" id="discordLoggingOptions">Webhook settings are available in the installed script.
+    <div class="feature-options ex-connection-settings" id="discordLoggingOptions">
+      <div class="ex-connection-heading">
+        <span class="ex-connection-symbol"><i class="fas fa-comment-alt"></i></span>
+        <div><strong>Channel delivery</strong><small>Activity notifications</small></div>
+      </div>
+      <div class="ex-alert-field"><label for="discordWebhookUrl">Destination webhook</label>
+        <input disabled id="discordWebhookUrl" type="password" autocomplete="off" placeholder="Paste Discord webhook URL" />
+        <small>Webhook entry is disabled in this preview.</small>
+      </div>
+      <div class="ex-alert-field"><label for="discordPingUserId">Mention recipient <span>Optional</span></label>
+        <input disabled id="discordPingUserId" type="text" inputmode="numeric" placeholder="Discord user ID" />
+        <small>Mentions apply to errors and class completion.</small>
+      </div>
     </div>
   </div>
 </div>
@@ -3306,7 +3309,7 @@ body.dark-mode .debug-console {
         </div>
       </div>
     </div>
-  <div class="tab-content" id="about" hidden><div class="about-hero"><div class="about-logo-container"></div><div class="about-title">Edgyx</div><div class="about-tagline">Browser tools for Edgenuity</div><div class="about-version"><span class="version-badge">v1.5.23</span></div></div><div class="settings-section-header">Resources</div><div class="about-links"><a class="about-link" target="_parent" href="/download/">Setup help</a><a class="about-link" target="_parent" href="/features/">Feature library</a></div></div></div><div class="menu-footer" id="menuFooter">
+  <div class="tab-content" id="about" hidden><div class="about-hero"><div class="about-logo-container"></div><div class="about-title">Edgyx</div><div class="about-tagline">Browser tools for Edgenuity</div><div class="about-version"><span class="version-badge">v1.5.24</span></div></div><div class="settings-section-header">Resources</div><div class="about-links"><a class="about-link" target="_parent" href="/download/">Setup help</a><a class="about-link" target="_parent" href="/features/">Feature library</a></div></div></div><div class="menu-footer" id="menuFooter">
         <div class="theme-toggle">
           <i class="fas fa-moon"></i> Light/Dark Mode
         </div>
@@ -3315,4 +3318,4 @@ body.dark-mode .debug-console {
         </a>
       </div>
     </div>
-    <div class="nexustoast-container" style="z-index:2147483647"><div class="nexustoast"></div></div><script type="module" src="preview.js?v=6"></script></body></html>
+    <div class="nexustoast-container" style="z-index:2147483647"><div class="nexustoast"></div></div><script type="module" src="preview.js?v=7"></script></body></html>

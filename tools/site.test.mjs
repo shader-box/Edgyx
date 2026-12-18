@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const site = fileURLToPath(new URL('../website/', import.meta.url));
 const read = path => readFileSync(join(site, path), 'utf8');
-const paths = ['/', '/pricing/', '/features/', '/download/', '/compatibility/', '/faq/'];
+const paths = ['/', '/pricing/', '/features/', '/download/', '/compatibility/', '/faq/', '/dashboard/'];
 const version = read('edgyx.user.js').match(/@version\s+(\S+)/)[1];
 const home = read('index.html');
 
@@ -46,6 +46,6 @@ test('Preview uses a module entry and imports the real UI functions', async () =
   assert.equal(typeof api.mountEdgyx,'function');
   assert.equal(typeof api.renderEdgyxToast,'function');
   assert.ok(html.includes('Interactive preview · v'+version));
-  assert.equal(html.match(/class="feature"/g).length,14);
+  assert.equal(html.match(/class="feature(?: [^"]*)?"/g).length,14);
   assert.equal(read('features/index.html').match(/data-group=/g).length,14);
 });

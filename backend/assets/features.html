@@ -469,143 +469,47 @@
       Censor Private Info
     </div>
   </div>
-  <!-- Remote Control Feature -->
-  <div
-    class="feature"
-    id="dashboardRelayFeature"
-    title="Connect to the Nexus remote control dashboard to monitor and control from anywhere"
-  >
+  <!-- Session Link Feature -->
+  <div class="feature ex-session-link" id="dashboardRelayFeature" data-unavailable="true" title="Session Link">
     <div class="feature-content">
-      Remote Control
-      <span
-        class="settings nexus-tip"
-        data-nexus-tip="Links your session to the Nexus dashboard so you can monitor progress, pause automation, and issue commands from any device."
-        onclick="
-          var opts = document.getElementById('dashboardRelayOptions');
-          var opening = !opts.classList.contains('visible');
-          opts.classList.toggle('visible');
-          event.stopPropagation();
-          if (opening) {
-            document.dispatchEvent(new CustomEvent('nexus:showMnemonic'));
-          }
-        "
-        title="Settings"
-      >
+      Session Link
+      <span class="settings nexus-tip" data-nexus-tip="View the status of the Edgyx session dashboard." title="Settings"
+        onclick="document.getElementById('dashboardRelayOptions').classList.toggle('visible'); event.stopPropagation();">
         <i class="fas fa-cog"></i>
       </span>
     </div>
-    <div class="feature-options" id="dashboardRelayOptions" onclick="event.stopPropagation()">
-      <label>Dashboard URL</label>
-      <div
-        id="dashboardUrlDisplay"
-        style="
-          font-size: 11px;
-          word-break: break-all;
-          background: rgba(0,0,0,0.2);
-          padding: 6px 8px;
-          border-radius: 6px;
-          margin: 4px 0 8px;
-          line-height: 1.6;
-          font-family: monospace;
-          color: #60a5fa;
-        "
-      >—</div>
-      <label>Connection Key</label>
-      <div
-        id="dashboardMnemonicDisplay"
-        style="
-          font-size: 11px;
-          word-break: break-word;
-          background: rgba(0,0,0,0.2);
-          padding: 6px 8px;
-          border-radius: 6px;
-          margin: 4px 0 6px;
-          line-height: 1.6;
-          font-family: monospace;
-        "
-      >—</div>
-      <div style="display: flex; gap: 6px; margin-bottom: 10px">
-        <button
-          onclick="
-            navigator.clipboard.writeText(document.getElementById('dashboardMnemonicDisplay').textContent.trim());
-            this.textContent = '✓ Copied!';
-            setTimeout(() => this.textContent = 'Copy Key', 2000);
-            event.stopPropagation();
-          "
-          style="
-            flex: 1;
-            padding: 6px 10px;
-            background: #3b82f6;
-            border: none;
-            border-radius: 6px;
-            color: #fff;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            font-family: inherit;
-          "
-        >
-          Copy Key
-        </button>
-        <button
-          onclick="document.dispatchEvent(new CustomEvent('nexus:regenerateMnemonic')); event.stopPropagation();"
-          style="
-            flex: 1;
-            padding: 6px 10px;
-            background: #ef4444;
-            border: none;
-            border-radius: 6px;
-            color: #fff;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            font-family: inherit;
-          "
-        >
-          ↺ Regenerate
-        </button>
+    <div class="feature-options ex-connection-settings" id="dashboardRelayOptions" onclick="event.stopPropagation()">
+      <div class="ex-connection-heading">
+        <span class="ex-connection-symbol"><i class="fas fa-desktop"></i></span>
+        <div><strong>Session dashboard</strong><small>Device connection</small></div>
+        <span class="ex-connection-status">Offline</span>
       </div>
-      <label>Scan to Open Dashboard</label>
-      <div style="display: flex; justify-content: center; margin: 6px 0 4px">
-        <canvas id="dashboardQrCode" style="border-radius: 8px"></canvas>
-      </div>
-      <div style="font-size: 10px; opacity: 0.45; text-align: center; line-height: 1.5; margin-bottom: 10px">
-        Scan with your phone to open the dashboard directly.
-      </div>
+      <p>The session relay is currently unavailable. Connected sessions will appear on your dashboard when the service is available.</p>
+      <a class="ex-dashboard-link" href="https://edgyx.net/dashboard/" target="_blank" rel="noopener noreferrer"><span>Open dashboard</span><span aria-hidden="true">↗</span></a>
     </div>
   </div>
-  <!-- Discord Logging Feature -->
-  <div
-    class="feature"
-    id="discordLoggingFeature"
-    title="Send live activity updates to a Discord channel via webhook"
-  >
+  <!-- Discord Alerts Feature -->
+  <div class="feature" id="discordLoggingFeature" title="Send activity alerts to your Discord channel">
     <div class="feature-content">
-      Discord Logging
-      <span
-        class="settings nexus-tip"
-        data-nexus-tip="Sends a message to a Discord webhook every time an activity completes or an error occurs. Set a User ID to receive pings for important events."
-        onclick="document.getElementById('discordLoggingOptions').classList.toggle('visible'); event.stopPropagation();"
-        title="Settings"
-      >
+      Discord Alerts
+      <span class="settings nexus-tip" data-nexus-tip="Choose a Discord webhook for activity notifications." title="Settings"
+        onclick="document.getElementById('discordLoggingOptions').classList.toggle('visible'); event.stopPropagation();">
         <i class="fas fa-cog"></i>
       </span>
     </div>
-    <div class="feature-options" id="discordLoggingOptions" onclick="event.stopPropagation()">
-      <label>Webhook URL</label>
-      <input
-        id="discordWebhookUrl"
-        type="text"
-        placeholder="https://discord.com/api/webhooks/..."
-        style="max-width: 95%"
-      />
-      <label style="margin-top: 8px">Ping User ID <span style="opacity:0.5;font-size:10px">(on error &amp; class complete)</span></label>
-      <input
-        id="discordPingUserId"
-        type="text"
-        placeholder="e.g. 123456789012345678"
-        style="max-width: 95%"
-      />
+    <div class="feature-options ex-connection-settings" id="discordLoggingOptions" onclick="event.stopPropagation()">
+      <div class="ex-connection-heading">
+        <span class="ex-connection-symbol"><i class="fas fa-comment-alt"></i></span>
+        <div><strong>Channel delivery</strong><small>Activity notifications</small></div>
+      </div>
+      <div class="ex-alert-field"><label for="discordWebhookUrl">Destination webhook</label>
+        <input id="discordWebhookUrl" type="password" autocomplete="off" placeholder="Paste Discord webhook URL" />
+        <small>Keep your webhook URL private.</small>
+      </div>
+      <div class="ex-alert-field"><label for="discordPingUserId">Mention recipient <span>Optional</span></label>
+        <input id="discordPingUserId" type="text" inputmode="numeric" placeholder="Discord user ID" />
+        <small>Mentions apply to errors and class completion.</small>
+      </div>
     </div>
   </div>
 </div>

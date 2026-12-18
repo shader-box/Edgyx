@@ -1578,6 +1578,11 @@ function helper168() {
   "use strict";
 
   var [[eh6HOg], TccqBP] = arguments;
+  if (eh6HOg.dataset.unavailable === "true") {
+    eh6HOg.classList.remove("on");
+    TccqBP.Ki0Ouh.ctx.GM_setValue(eh6HOg.id, false);
+    return;
+  }
   const value2 = eh6HOg.id,
     value3 = TccqBP.Ki0Ouh.ctx.GM_getValue(value2, false);
   eh6HOg.classList.toggle("on", value3);

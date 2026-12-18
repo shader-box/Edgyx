@@ -1,6 +1,6 @@
 // Run node tools/build-site.mjs after building the production userscript.
 // Static HTML keeps links, plan prices and help available without JavaScript.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../website/', import.meta.url));
 const version = readFileSync(root + 'edgyx.user.js', 'utf8').match(/@version\s+([\d.]+)/)[1];
@@ -27,7 +27,7 @@ const intro = (tag, title, body) => `<div class="intro"><div class="eyebrow">${t
 const footer = `<footer><div class="wrap">
   <div class="footer-grid">
     <div>${brand}<p>Edgenuity Bot with desktop and iOS setup guides.</p>${browserList}</div>
-    <div><h3>Product</h3><a href="/features/">Features</a><a href="/pricing/">Key pricing</a><a href="/compatibility/">Compatibility</a></div>
+    <div><h3>Product</h3><a href="/features/">Features</a><a href="/pricing/">Key pricing</a><a href="/compatibility/">Compatibility</a><a href="/dashboard/">Session dashboard</a></div>
     <div><h3>Support</h3><a href="/download/">Installation guide</a><a href="/download/#installation-help">Troubleshooting</a><a href="/faq/">Help &amp; FAQ</a></div>
     <div><h3>Community</h3>${discord('Join Discord ↗','community')}<a href="/download/">Version ${version}</a></div>
   </div>
@@ -57,7 +57,7 @@ function page(path, title, desc, content) {
 <meta name="twitter:description" content="${desc}">
 <meta name="twitter:image" content="https://edgyx.net/logo.png">
 <link rel="preload" href="/assets/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=studio8">
+<link rel="stylesheet" href="/site.css?v=studio9">
 <noscript><style>.demo,.plan-choices,.summary-box,.filters,#menu{display:none}.terms button{display:flex;flex-wrap:wrap}.terms noscript{font-size:12px;color:#bbc9d9}.plan-layout,.hero-inner{display:block}nav{flex-wrap:wrap;height:auto;padding-block:12px}#links{position:static;display:flex;flex-wrap:wrap;order:3;width:100%;gap:12px}</style></noscript>
 <script src="/pages.js?v=studio7" defer></script>
 </head>
@@ -154,7 +154,7 @@ const hero = `<section class="hero" aria-label="Edgyx overview">
       <div class="supported"><span>Works with</span>${browserList}</div>
     </div>
     <div class="demo">
-      <div class="panel-slot"><iframe title="Interactive Edgyx panel" src="/panel.html?v=6" width="346" height="540"></iframe></div>
+      <div class="panel-slot"><iframe title="Interactive Edgyx panel" src="/panel.html?v=7" width="346" height="540"></iframe></div>
       <div class="demo-tools"><span>Live preview</span><i></i>${icon('move')}<label><span class="sr">Panel position</span><select id="panelPosition"><option value="original">Drag to move</option><option value="left">Move left</option><option value="right">Move right</option></select>${icon('chevron-down')}</label>
       <i></i><button id="resetDemo">${icon('rotate-ccw')} Reset</button></div>
     </div>
@@ -195,15 +195,15 @@ const features = [
   ['Navigation','video','Video Controls','Change playback speed on supported EdgeEX videos.'],
   ['Privacy','clock-3','Prevent Logout','Manage idle time during study sessions. Your school can still require a new sign-in.'],
   ['Privacy','eye-off','Censor Private Info','Hide personal details on supported course pages before sharing your screen.'],
-  ['Connections','monitor','Remote Control','The panel includes remote controls. A separate connection is required for a remote session.'],
-  ['Connections','message-square-text','Discord Logging','Send activity notifications to your own Discord webhook. Leave this off to keep updates out of Discord.']
+  ['Connections','monitor','Session Link','View your session dashboard. Remote connections are currently unavailable.'],
+  ['Connections','message-square-text','Discord Alerts','Send activity notifications to your own Discord webhook. Choose whether to mention a recipient for important events.']
 ];
 page('/features/','Edgyx Features | Edgenuity Bot Controls','Explore all 14 Edgyx controls for lesson navigation, notes, privacy and notifications. Search for a feature or filter by category.', `
 <section class="wrap sub">
  ${intro('Feature library','Inside the <span>panel.</span>','Search the 14 controls by name or category. Select the gear next to a control in Edgyx to adjust its options.')}
  <div class="filters"><div role="group" aria-label="Filter features">${['All',...new Set(features.map(f=>f[0]))].map(g=>`<button data-filter="${g}" aria-pressed="${g==='All'}">${g}</button>`).join('')}</div>
  <label>${icon('search')}<input type="search" placeholder="Find a feature" aria-label="Search features"></label></div>
- <div class="library">${features.map(([group,symbol,name,info])=>`<article data-group="${group}"><div>${icon(symbol)}${group}</div><h3>${name}</h3><p>${info}</p></article>`).join('\n')}</div>
+ <div class="library">${features.map(([group,symbol,name,info])=>`<article data-group="${group}"><div>${icon(symbol)}${group}</div><h3>${name}</h3><p>${info}</p>${name==='Session Link'?link('/dashboard/','Open dashboard'):''}</article>`).join('\n')}</div>
  <p id="empty" hidden>No matching controls. <button class="text-link">Clear search and filters</button></p>
 </section>${faq([questions[4],questions[7],questions[9]])}`);
 page('/compatibility/','Edgyx Compatibility | EdgeEX &amp; Classic Edgenuity','Check desktop browser requirements and find iPhone and iPad setup instructions for Edgyx.', `
@@ -249,7 +249,7 @@ page('/download/','Download Edgyx | Desktop, iPhone &amp; iPad','Find Edgyx setu
      <div><h3>Before you begin</h3><p>Focus requires iOS or iPadOS 13 or later and has a 16+ App Store age rating. Use it only when you meet the age rating and your device allows it. Mobile feature availability can vary.</p></div>
    </div>
    <ol class="steps">
-     <li><h3>Get Focus Browser</h3><p>Eligible users can install <b>Focus – Userscripts &amp; Player</b> from the official App Store.</p><a class="button secondary store-link" href="${focusStore}" target="_blank" rel="noopener noreferrer">View on App Store ${icon('arrow-up-right')}</a></li>
+     <li><h3>Get Focus Browser</h3><p>Eligible users can install <b>Focus - Userscripts &amp; Player</b> from the official App Store.</p><a class="button secondary store-link" href="${focusStore}" target="_blank" rel="noopener noreferrer">View on App Store ${icon('arrow-up-right')}</a></li>
      <li><h3>Open the browser menu</h3><p>In Focus, tap the menu icon with three horizontal lines at the bottom right.</p></li>
      <li><h3>Find the script manager</h3><p>Select <b>Script</b> (the code icon) from the menu.</p></li>
      <li><h3>Import Edgyx</h3><p>Tap the options menu in the top right of the script manager, then choose <b>Import from URL</b>. Use the official Edgyx script address below.</p>
@@ -268,6 +268,14 @@ page('/faq/','Edgyx FAQ | Keys, Setup, Progress and Privacy','Find answers about
  ${intro('Help center','How can we <span>help?</span>','Start with these answers or talk to the Edgyx team in Discord.')}
  <div class="help"><aside>${link('/download/#installation-help','Installation help')}${link('/pricing/','Compare keys')}${discord('Ask on Discord','text-link')}</aside>${faqList(questions)}</div>
 </section>`);
+mkdirSync(root+'dashboard/',{recursive:true});
+page('/dashboard/','Edgyx Session Link | Session Dashboard','View the availability of Edgyx Session Link and manage your session access.', `
+<section class="wrap sub session-dashboard">
+  <div class="section-head"><div><div class="eyebrow">Session Link</div><h1>Session dashboard</h1><p>Manage your connected devices in one place.</p></div>${link('/download/','Installation guide')}</div>
+  <div class="session-status"><div class="session-status-icon">${icon('monitor')}</div><div><h2>Connection service unavailable</h2><p>Session Link has no active relay service. Your Edgyx panel runs on your current device.</p></div><span class="session-offline">Offline</span></div>
+  <div class="session-empty"><h2>Connected devices</h2><div class="session-empty-body">${icon('monitor')}<h3>No connected sessions</h3><p>When the connection service is available, linked devices will appear here.</p>${link('/features/','Explore panel features')}</div></div>
+  <div class="session-help"><h3>Need help with your session?</h3>${discord('Contact support','button secondary')}</div>
+</section>`);
 const panel = root + 'panel.html';
 writeFileSync(panel, readFileSync(panel, 'utf8').replace(/(Interactive preview · v|class="version-badge">v)[\d.]+/g, (_,prefix)=>prefix+version));
-console.log('Built six Edgyx pages for v'+version);
+console.log('Built seven Edgyx pages for v'+version);
