@@ -209,3 +209,23 @@ html.ex-demo #nexusmenu.menu.collapsed .menu-footer,
 html.ex-demo #nexusmenu.menu.collapsed .tabs {display:none!important}
 html.ex-demo #nexusmenu.menu .menu-header {animation:preview-header-fade .16s ease-out}
 @keyframes preview-header-fade{from{opacity:.6}to{opacity:1}}
+
+/* Local demo only. Keep the iframe's hit area equal to the visible panel. */
+html.ex-demo #nexusmenu.menu { max-inline-size:100%; border-radius:20px; }
+html.ex-demo #nexusmenu.menu .menu-header { touch-action:none; }
+html.ex-demo #nexusmenu.menu .header-info { flex:0 1 auto; }
+html.ex-demo #nexusmenu .ex-mark img { pointer-events:none; }
+html.ex-demo #nexusmenu .ex-grip { top:4px; left:120px; height:44px; width:36px; }
+html.ex-demo #nexusmenu .ex-grip:before { content:""; display:block; background:radial-gradient(circle, currentColor 1.1px,transparent 1.3px) 0 0/6px 6px; width:12px; height:18px; margin:13px auto; opacity:.44; }
+html.ex-demo #nexusmenu.collapsed .ex-grip { left:110px; }
+html.ex-demo #nexusmenu .menu-header .collapse-button { width:24px; height:24px; top:14px; }
+html.ex-demo #nexusmenu .menu-content { scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
+html.ex-demo #nexusmenu .feature-content .settings { cursor:pointer; }
+html.ex-demo #nexusmenu .feature-options { font-size:12px; line-height:1.6; }
+html.ex-demo #nexusmenu .feature-content:focus-visible,html.ex-demo #nexusmenu .ex-grip:focus-visible { outline:2px solid var(--primary-color); outline-offset:-2px; }
+html.ex-demo #nexusmenu .feature-content:after { transition:background-color .18s,background-position .18s; background:radial-gradient(circle at center,white 6px,transparent 6.6px) left center / 19px 19px no-repeat,#657083; }
+html.ex-demo #nexusmenu .feature.on .feature-content:after { background-position:right center; background-color:var(--primary-color); }
+html.ex-demo #nexusmenu .tab-content { animation:demo-tab .2s ease-out; }
+@keyframes demo-tab { from {opacity:.45;transform:translateY(4px)} }
+@media(max-width:310px){html.ex-demo #nexusmenu:not(.collapsed) .ex-grip{left:45px}}
+@media(prefers-reduced-motion:reduce){ html.ex-demo #nexusmenu.menu *,html.ex-demo #nexusmenu.menu .menu-header{animation:none!important} }

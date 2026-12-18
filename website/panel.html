@@ -1,6 +1,4 @@
-<!doctype html><meta charset=utf-8><link rel=stylesheet href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"><style>/* Import Lexend font from Google Fonts */
-@import url("https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap");
-
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Edgyx interactive preview</title><link rel="stylesheet" href="assets/panel-fonts.css"><style>
 /* Global Styles */
 * {
   margin: 0;
@@ -2727,10 +2725,10 @@ body.dark-mode .debug-console {
 }
 .nxsg-btn-close:hover { background:rgba(255,255,255,.08) !important; color:#fff !important; }
 .nxsg-two-col--mb { margin-bottom:12px !important; }
- .menu{width:100%;max-width:100%;height:100vh;max-height:100vh;inset:0}.menu.collapsed{height:60px}.menu-header,.tabs,.menu-footer{flex-shrink:0}.menu-content{min-height:0}.feature{cursor:pointer}.feature-options{cursor:auto}.theme-toggle{cursor:pointer}</style><link rel="stylesheet" href="edgyx.css?v=preview-fold-4"><style>#nexusmenu{width:100%;max-height:100vh;height:100vh}#nexusmenu.collapsed{width:100%;height:70px}</style><body class="dark-mode blue-theme"><div class="menu nexus-enter" id="nexusmenu">
+ .menu{width:100%;max-width:100%;height:100vh;max-height:100vh;inset:0}.menu.collapsed{height:60px}.menu-header,.tabs,.menu-footer{flex-shrink:0}.menu-content{min-height:0}.feature{cursor:pointer}.feature-options{cursor:auto}.theme-toggle{cursor:pointer}</style><link rel="stylesheet" href="edgyx.css?v=demo-5"><style>#nexusmenu{width:100%;max-height:100vh;height:100vh}#nexusmenu.collapsed{width:100%;height:70px}</style></head><body class="dark-mode blue-theme"><div class="menu nexus-enter" id="nexusmenu">
       <div class="menu-header" id="menuHeader">
         <div style="display: flex; align-items: center">
-          <img src="logo.png" alt="Logo" class="logo" />
+          <img src="assets/brand.webp" draggable="false" alt="Logo" class="logo" />
           <div class="header-info">
             <div class="header-text">Edgyx</div>
             <p class="expiration-text">Interactive preview · v1.5.23</p>
@@ -2759,13 +2757,13 @@ body.dark-mode .debug-console {
       <span
         class="settings nexus-tip"
         data-nexus-tip="Moves to the next activity after completion. Configure delays, mute videos, or restrict navigation to assessments only."
-        onclick="document.getElementById('autoAdvanceOptions').classList.toggle('visible'); event.stopPropagation();"
+
         title="Settings"
       >
         <i class="fas fa-cog"></i>
       </span>
     </div>
-    <div class="feature-options" id="autoAdvanceOptions" onclick="event.stopPropagation()">
+    <div class="feature-options" id="autoAdvanceOptions">
       <div id="autoAdvanceDelays">
         <div class="delay-accordion open">
           <button class="delay-accordion-header" type="button"><span>Default</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
@@ -2868,13 +2866,13 @@ body.dark-mode .debug-console {
       <span
         class="settings nexus-tip"
         data-nexus-tip="Submits the current activity after a random delay within your range. Configure separately per activity type."
-        onclick="document.getElementById('autoSubmitOptions').classList.toggle('visible'); event.stopPropagation();"
+
         title="Settings"
       >
         <i class="fas fa-cog"></i>
       </span>
     </div>
-    <div class="feature-options" id="autoSubmitOptions" onclick="event.stopPropagation()">
+    <div class="feature-options" id="autoSubmitOptions">
       <div id="autoSubmitDelays">
         <div class="delay-accordion open">
           <button class="delay-accordion-header" type="button"><span>Quiz</span><i class="fas fa-chevron-down delay-accordion-chevron"></i></button>
@@ -3043,13 +3041,13 @@ body.dark-mode .debug-console {
       <span
         class="settings nexus-tip"
         data-nexus-tip="Answers graded assignment questions from the Edgyx database. Enable AI Guess for questions not in the database."
-        onclick="document.getElementById('autoAssignmentOptions').classList.toggle('visible'); event.stopPropagation();"
+
         title="Settings"
       >
         <i class="fas fa-cog"></i>
       </span>
     </div>
-    <div class="feature-options" id="autoAssignmentOptions" onclick="event.stopPropagation()">
+    <div class="feature-options" id="autoAssignmentOptions">
       <label style="margin-right: 5px">Guess Unknown Answers</label>
       <select id="autoAssignmentGuessUnknown" style="max-width: 70%" placeholder="disabled">
         <option value="disabled" selected>Disabled</option>
@@ -3068,13 +3066,13 @@ body.dark-mode .debug-console {
       <span
         class="settings nexus-tip"
         data-nexus-tip="Completes quizzes, tests, and exams within your target grade range. Set a range below 100% to leave some answers wrong naturally."
-        onclick="document.getElementById('autoAssessmentOptions').classList.toggle('visible'); event.stopPropagation();"
+
         title="Settings"
       >
         <i class="fas fa-cog"></i>
       </span>
     </div>
-    <div class="feature-options" id="autoAssessmentOptions" onclick="event.stopPropagation()">
+    <div class="feature-options" id="autoAssessmentOptions">
       <div id="autoAssessmentGradeRange">
         <label>Grade Range</label>
         <input id="autoAssessmentMinGradeRange" style="max-width: 30%" type="text" placeholder="70%" />
@@ -3099,13 +3097,13 @@ body.dark-mode .debug-console {
       <span
         class="settings nexus-tip"
         data-nexus-tip="Generates responses for writing prompts and short answers. Choose natural wording to adjust the writing style."
-        onclick="document.getElementById('autoWriteOptions').classList.toggle('visible'); event.stopPropagation();"
+
         title="Settings"
       >
         <i class="fas fa-cog"></i>
       </span>
     </div>
-    <div class="feature-options" id="autoWriteOptions" onclick="event.stopPropagation()">
+    <div class="feature-options" id="autoWriteOptions">
       <label style="margin-right: 5px">Method</label>
       <select id="autoWriteAiMethod" style="max-width: 95%">
         <option value="aionly" selected>AI (Faster)</option>
@@ -3130,13 +3128,13 @@ body.dark-mode .debug-console {
       <span
         class="settings nexus-tip"
         data-nexus-tip="Submits project assignments by attaching a generated file. The corrupted PDF method satisfies the submission requirement automatically."
-        onclick="document.getElementById('autoProjectOptions').classList.toggle('visible'); event.stopPropagation();"
+
         title="Settings"
       >
         <i class="fas fa-cog"></i>
       </span>
     </div>
-    <div class="feature-options" id="autoProjectOptions" onclick="event.stopPropagation()">
+    <div class="feature-options" id="autoProjectOptions">
       <label style="margin-right: 5px">Method</label>
       <select id="autoProjectMethod" style="max-width: 95%">
         <option value="corruptedFile" selected>Corrupted PDF File</option>
@@ -3155,13 +3153,13 @@ body.dark-mode .debug-console {
       <span
         class="settings nexus-tip"
         data-nexus-tip="Bypasses foreign language activities automatically. Optionally skips speaking and pronunciation exercises too."
-        onclick="document.getElementById('skipLanguageFeatureOptions').classList.toggle('visible'); event.stopPropagation();"
+
         title="Settings"
       >
         <i class="fas fa-cog"></i>
       </span>
     </div>
-    <div class="feature-options" id="skipLanguageFeatureOptions" onclick="event.stopPropagation()">
+    <div class="feature-options" id="skipLanguageFeatureOptions">
       <label style="margin-right: 5px">Skip Speaking Assignments</label>
       <select id="skipLanguageSpeaking" style="max-width: 95%">
         <option value="disabled" selected>Disabled</option>
@@ -3180,13 +3178,13 @@ body.dark-mode .debug-console {
       <span
         class="settings nexus-tip"
         data-nexus-tip="Increases video playback speed or skips videos entirely. The skipper is risky — some activities track watch time."
-        onclick="document.getElementById('videoControlsOptions').classList.toggle('visible'); event.stopPropagation();"
+
         title="Settings"
       >
         <i class="fas fa-cog"></i>
       </span>
     </div>
-    <div class="feature-options" id="videoControlsOptions" onclick="event.stopPropagation()">
+    <div class="feature-options" id="videoControlsOptions">
       <label>Video Skipper (Risky)</label>
       <select id="videoControlsSkipper" style="max-width: 90%">
         <option value="disabled" selected>Disabled</option>
@@ -3229,98 +3227,13 @@ body.dark-mode .debug-console {
       <span
         class="settings nexus-tip"
         data-nexus-tip="Links your session to the Edgyx dashboard so you can monitor progress, pause automation, and issue commands from any device."
-        onclick="
-          var opts = document.getElementById('dashboardRelayOptions');
-          var opening = !opts.classList.contains('visible');
-          opts.classList.toggle('visible');
-          event.stopPropagation();
-          if (opening) {
-            document.dispatchEvent(new CustomEvent('nexus:showMnemonic'));
-          }
-        "
+
         title="Settings"
       >
         <i class="fas fa-cog"></i>
       </span>
     </div>
-    <div class="feature-options" id="dashboardRelayOptions" onclick="event.stopPropagation()">
-      <label>Dashboard URL</label>
-      <div
-        id="dashboardUrlDisplay"
-        style="
-          font-size: 11px;
-          word-break: break-all;
-          background: rgba(0,0,0,0.2);
-          padding: 6px 8px;
-          border-radius: 6px;
-          margin: 4px 0 8px;
-          line-height: 1.6;
-          font-family: monospace;
-          color: #60a5fa;
-        "
-      >—</div>
-      <label>Connection Key</label>
-      <div
-        id="dashboardMnemonicDisplay"
-        style="
-          font-size: 11px;
-          word-break: break-word;
-          background: rgba(0,0,0,0.2);
-          padding: 6px 8px;
-          border-radius: 6px;
-          margin: 4px 0 6px;
-          line-height: 1.6;
-          font-family: monospace;
-        "
-      >—</div>
-      <div style="display: flex; gap: 6px; margin-bottom: 10px">
-        <button
-          onclick="
-            navigator.clipboard.writeText(document.getElementById('dashboardMnemonicDisplay').textContent.trim());
-            this.textContent = '✓ Copied!';
-            setTimeout(() => this.textContent = 'Copy Key', 2000);
-            event.stopPropagation();
-          "
-          style="
-            flex: 1;
-            padding: 6px 10px;
-            background: #3b82f6;
-            border: none;
-            border-radius: 6px;
-            color: #fff;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            font-family: inherit;
-          "
-        >
-          Copy Key
-        </button>
-        <button
-          onclick="document.dispatchEvent(new CustomEvent('nexus:regenerateMnemonic')); event.stopPropagation();"
-          style="
-            flex: 1;
-            padding: 6px 10px;
-            background: #ef4444;
-            border: none;
-            border-radius: 6px;
-            color: #fff;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            font-family: inherit;
-          "
-        >
-          ↺ Regenerate
-        </button>
-      </div>
-      <label>Scan to Open Dashboard</label>
-      <div style="display: flex; justify-content: center; margin: 6px 0 4px">
-        <canvas id="dashboardQrCode" style="border-radius: 8px"></canvas>
-      </div>
-      <div style="font-size: 10px; opacity: 0.45; text-align: center; line-height: 1.5; margin-bottom: 10px">
-        Scan with your phone to open the dashboard directly.
-      </div>
+    <div class="feature-options" id="dashboardRelayOptions">Remote connections are disabled in the preview.
     </div>
   </div>
   <!-- Discord Logging Feature -->
@@ -3334,27 +3247,13 @@ body.dark-mode .debug-console {
       <span
         class="settings nexus-tip"
         data-nexus-tip="Sends a message to a Discord webhook every time an activity completes or an error occurs. Set a User ID to receive pings for important events."
-        onclick="document.getElementById('discordLoggingOptions').classList.toggle('visible'); event.stopPropagation();"
+
         title="Settings"
       >
         <i class="fas fa-cog"></i>
       </span>
     </div>
-    <div class="feature-options" id="discordLoggingOptions" onclick="event.stopPropagation()">
-      <label>Webhook URL</label>
-      <input
-        id="discordWebhookUrl"
-        type="text"
-        placeholder="https://discord.com/api/webhooks/..."
-        style="max-width: 95%"
-      />
-      <label style="margin-top: 8px">Ping User ID <span style="opacity:0.5;font-size:10px">(on error &amp; class complete)</span></label>
-      <input
-        id="discordPingUserId"
-        type="text"
-        placeholder="e.g. 123456789012345678"
-        style="max-width: 95%"
-      />
+    <div class="feature-options" id="discordLoggingOptions">Webhook settings are available in the installed script.
     </div>
   </div>
 </div>
@@ -3416,4 +3315,4 @@ body.dark-mode .debug-console {
         </a>
       </div>
     </div>
-    <div class="nexustoast-container" style="z-index:2147483647"><div class="nexustoast"></div></div><script src="edgyx-panel.js"></script><script src="preview.js"></script>
+    <div class="nexustoast-container" style="z-index:2147483647"><div class="nexustoast"></div></div><script type="module" src="preview.js?v=6"></script></body></html>

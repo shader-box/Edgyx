@@ -83,8 +83,9 @@ export function mountEdgyx(menu,save,frame=null){
   const reduced=win.matchMedia?.('(prefers-reduced-motion: reduce)');
   let drag=null,raf=0,tilt=0,x=0,y=0,tx=0,ty=0;
   function target(a,b){
-    tx=Math.round(Math.max(0,Math.min(a,win.innerWidth-box.offsetWidth)));
-    ty=Math.round(Math.max(0,Math.min(b,win.innerHeight-box.offsetHeight)));
+    const viewport=win.document.documentElement;
+    tx=Math.round(Math.max(0,Math.min(a,viewport.clientWidth-box.offsetWidth)));
+    ty=Math.round(Math.max(0,Math.min(b,viewport.clientHeight-box.offsetHeight)));
   }
   function paint(){
     raf=0;
@@ -106,19 +107,29 @@ export function mountEdgyx(menu,save,frame=null){
   }
   header.onpointerdown=e=>{
     if(drag||e.button!==0||e.target.closest('button,a,input,select'))return;
-    e.preventDefault();header.setPointerCapture(e.pointerId);begin();
-    drag={id:e.pointerId,x:e.screenX,y:e.screenY,left:x,top:y};menu.classList.add('ex-held');
+    e.preventDefault();header.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.screenX,y:e.screenY,started:false};
   };
   header.onpointermove=e=>{
     if(!drag||drag.id!==e.pointerId)return;
-    target(drag.left+e.screenX-drag.x,drag.top+e.screenY-drag.y);schedule()
+    const dx=e.screenX-drag.x,dy=e.screenY-drag.y;
+    if(!drag.started){
+      if(Math.hypot(dx,dy)<=5)return;
+      begin();
+      Object.assign(drag,{left:x,top:y,started:true});
+      menu.classList.add('ex-held');
+    }
+    target(drag.left+dx,drag.top+dy);schedule()
   };
   function release(e){
     if(!drag||e.pointerId!==drag.id)return;
-    drag=null;menu.classList.remove('ex-held');schedule()
+    const moved=drag.started;
+    drag=null;menu.classList.remove('ex-held');
+    if(moved)schedule()
   }
   header.onpointerup=header.onpointercancel=header.onlostpointercapture=release;
   function reset(){
+    drag=null;tap=null;menu.classList.remove('ex-held');
     win.cancelAnimationFrame(raf);raf=0;tilt=0;box.style.rotate='';box.classList.remove('ex-moving');
     if(frame){box.classList.remove('ex-floating');box.style.left=box.style.top=''}
     else{begin();target(18,18);schedule()}
@@ -129,10 +140,7 @@ export function mountEdgyx(menu,save,frame=null){
     const offset={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];
     if(offset){e.preventDefault();begin();target(x+offset[0],y+offset[1]);schedule()}
   };
-  if(frame){
-    doc.documentElement.classList.add('ex-demo');
-    win.addEventListener('resize',reset);
-  }
+  if(frame)doc.documentElement.classList.add('ex-demo');
   let tap;
   header.addEventListener('pointerdown',e=>{
     tap=menu.classList.contains('collapsed')&&e.button===0&&!e.target.closest('button,a,.ex-grip')?[e.screenX,e.screenY]:null;
@@ -156,9 +164,8 @@ export function mountEdgyx(menu,save,frame=null){
     collapse.setAttribute('aria-expanded',String(!small));
     frame?.classList.toggle('ex-small',small);
     if(!small&&(!frame||frame.classList.contains('ex-floating'))){
-      const left=Math.max(0,Math.min(parseFloat(box.style.left)||0,win.innerWidth-346));
-      const top=Math.max(0,Math.min(parseFloat(box.style.top)||0,win.innerHeight-(frame?Math.min(530,win.innerHeight*.86):Math.min(610,win.innerHeight*.92))));
-      box.style.left=left+'px';box.style.top=top+'px';
+      target(parseFloat(box.style.left)||0,parseFloat(box.style.top)||0);
+      box.style.left=tx+'px';box.style.top=ty+'px';
     }
   }
   syncSize();
