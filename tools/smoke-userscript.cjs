@@ -37,7 +37,16 @@ const {JSDOM}=require(path.join(deps,'jsdom'));
       if(!url.pathname.startsWith('/static/releases/'))calls.push(url.pathname);
       // Test against an isolated backend, without touching the user's keys/database.
       fetch(origin+url.pathname,{method:options.method,headers:{...options.headers,Origin:window.location.origin,'Sec-Fetch-Site':'cross-site'},body:options.data})
-        .then(async response=>options.onload({status:response.status,responseText:await response.text()}))
+        .then(async response=>{
+          const responseText=await response.text();
+          if(url.pathname.endsWith('/assets.json')){
+            const assets=JSON.parse(responseText);
+            assert.equal(typeof assets,'object','Asset response must be a JSON object');
+            assert.equal(typeof assets['style.css'],'string','Theme stylesheet must be available');
+            assert.ok(assets['style.css'].length>100);
+          }
+          options.onload({status:response.status,responseText});
+        })
         .catch(error=>{errors.push(error);options.onerror({status:0});});
     };
     window.eval(source);

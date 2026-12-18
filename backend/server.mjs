@@ -50,7 +50,11 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
       }
       const url=new URL(request.url,'http://'+request.headers.host),route=url.pathname,token=bearer(request);
       const release=/^\/static\/releases\/(readable-[a-zA-Z0-9-]+)\/(module\.js|module-edmentum\.js|novamodule\.js|assets\.json)$/.exec(route);
-      if(request.method==='GET'&&release)return send(200,await readFile(new URL('../dist/releases/'+release[1]+'/'+release[2],import.meta.url),'utf8'),release[2].endsWith('.json')?'application/json':'application/javascript');
+      if(request.method==='GET'&&release){
+        const source=await readFile(new URL('../dist/releases/'+release[1]+'/'+release[2],import.meta.url),'utf8');
+        if(release[2].endsWith('.json'))return send(200,JSON.parse(source));
+        return send(200,source,'application/javascript');
+      }
       if(request.method==='GET'&&['/edgyx.user.js','/nexus.user.js','/nexus-readable.user.js'].includes(route))return send(200,await readFile(new URL('../dist/nexus-readable.user.js',import.meta.url),'utf8'),'application/javascript');
       if(request.method==='GET'&&staticFiles.has(route)) {
         const [file,type]=staticFiles.get(route);
