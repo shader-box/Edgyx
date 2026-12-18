@@ -45,7 +45,7 @@ if(process.env.EDGYX_OBFUSCATE==='1') {
 }
 const sourceHash = createHash('sha256').update(accounts + fields + errors + controls + graphs + learnosityApply + capture + backendClient + loader + JSON.stringify(modules) + JSON.stringify(assets)).digest('hex');
 const buildId = 'readable-' + builtAt.replace(/[-:.]/g, '') + '-' + sourceHash.slice(0, 10);
-metadata = metadata.replace(/^\/\/ @description.*$/m, '// @description  Edgyx build. Build ' + buildId)
+metadata = metadata.replace(/^\/\/ @description.*$/m, '// @description  Ace your Edgenuity With Edgyx!')
   .replace(/^\/\/ @icon.*$/m, '// @icon         https://edgyx.net/logo.png')
   .replace('// ==/UserScript==', '// @connect      127.0.0.1\n// @connect      localhost\n// @match        https://items.learnosity.com/*\n// @run-at       document-start\n// ==/UserScript==');
 const grants = ['GM_xmlhttpRequest', 'GM_getValue', 'GM_setValue', 'GM_addStyle', 'GM_listValues',

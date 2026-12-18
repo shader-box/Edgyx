@@ -2,7 +2,7 @@
 // @name         Edgyx
 // @namespace    https://edgyx.net
 // @version      1.5.24
-// @description  Edgyx build. Build readable-20261218T225517589Z-5d77e240bb
+// @description  Ace your Edgenuity With Edgyx!
 // @author       Skyme
 // @icon         https://edgyx.net/logo.png
 // @connect      core.learn.edgenuity.com
