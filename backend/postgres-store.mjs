@@ -71,6 +71,14 @@ export class PostgresLicenseStore {
         created_at BIGINT NOT NULL, expires_at BIGINT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS sessions_license ON sessions(license_id);
+      CREATE TABLE IF NOT EXISTS session_links (
+        license_id TEXT NOT NULL REFERENCES licenses(id) ON DELETE CASCADE,
+        platform TEXT NOT NULL, user_id TEXT NOT NULL, binding_at BIGINT NOT NULL,
+        generation TEXT NOT NULL, code_hash TEXT UNIQUE NOT NULL, owner_session TEXT NOT NULL,
+        active INTEGER NOT NULL, started_at BIGINT NOT NULL, last_seen BIGINT NOT NULL,
+        device TEXT NOT NULL, browser TEXT NOT NULL, version TEXT NOT NULL, heartbeats BIGINT NOT NULL,
+        PRIMARY KEY(license_id,platform,user_id)
+      );
       CREATE TABLE IF NOT EXISTS api_keys (
         id TEXT PRIMARY KEY, key_hash TEXT UNIQUE NOT NULL, hint TEXT NOT NULL,
         label TEXT NOT NULL, scopes TEXT NOT NULL, created_at BIGINT NOT NULL,

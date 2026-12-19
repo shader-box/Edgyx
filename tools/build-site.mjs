@@ -57,9 +57,9 @@ function page(path, title, desc, content) {
 <meta name="twitter:description" content="${desc}">
 <meta name="twitter:image" content="https://edgyx.net/logo.png">
 <link rel="preload" href="/assets/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=studio11">
+<link rel="stylesheet" href="/site.css?v=studio12">
 <noscript><style>.demo,.plan-choices,.summary-box,.filters,#menu{display:none}.terms button{display:flex;flex-wrap:wrap}.terms noscript{font-size:12px;color:#bbc9d9}.plan-layout,.hero-inner{display:block}nav{flex-wrap:wrap;height:auto;padding-block:12px}#links{position:static;display:flex;flex-wrap:wrap;order:3;width:100%;gap:12px}</style></noscript>
-<script src="/pages.js?v=studio11" defer></script>
+<script src="/pages.js?v=studio12" defer></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to content</a>
@@ -272,8 +272,18 @@ mkdirSync(root+'dashboard/',{recursive:true});
 page('/dashboard/','Edgyx Session Link | Session Dashboard','View the availability of Edgyx Session Link and manage your session access.', `
 <section class="wrap sub session-dashboard">
   <div class="section-head"><div><div class="eyebrow">Session Link</div><h1>Session dashboard</h1><p>Manage your connected devices in one place.</p></div>${link('/download/','Installation guide')}</div>
-  <div class="session-status"><div class="session-status-icon">${icon('monitor')}</div><div><h2>Link a panel</h2><p>Open Session Link in your installed panel, select Start link, and copy its private pairing code.</p></div></div>
-  <div class="session-empty"><h2>Connected device</h2><form id="sessionLinkForm" class="session-pair"><label for="pairCode">Pairing code</label><input id="pairCode" type="password" required autocomplete="off" placeholder="Paste your private pairing code"><button class="button primary" type="submit">Connect</button></form><div class="session-empty-body">${icon('monitor')}<h3 id="linkedTitle">No connected session</h3><p id="linkedStatus" role="status">Enter your pairing code to view live device status.</p><button id="unlinkDashboard" class="button secondary" type="button" hidden>Disconnect dashboard</button></div></div>
+  <div class="session-status"><div class="session-status-icon">${icon('monitor')}</div><div><h2>Connect your device</h2><p>Start Session Link in Edgyx and copy your reusable seed phrase. The same phrase works after refreshing your panel.</p></div></div>
+  <div class="session-empty"><h2>Session access</h2><form id="sessionLinkForm" class="session-pair"><label for="pairCode">Private seed phrase</label><input id="pairCode" type="password" required autocomplete="off" placeholder="Paste your seed phrase"><button class="button primary" type="submit">Connect</button></form>
+  <div class="session-live-heading"><div><h3 id="linkedTitle">No connected session</h3><p id="linkedStatus" role="status">Enter your phrase to view live device status.</p></div><button id="unlinkDashboard" class="button secondary" type="button" hidden>Disconnect</button></div>
+  <div id="sessionMetrics" hidden>
+    <div class="session-metrics">
+      <article><span>${icon('monitor')} Device</span><strong id="sessionDevice">Unknown</strong><p id="sessionBrowser">Browser</p></article>
+      <article><span>${icon('clock-3')} Session duration</span><strong id="sessionUptime">0m</strong><p id="sessionStarted"></p></article>
+      <article><span>${icon('refresh-cw')} Connection updates</span><strong id="sessionHeartbeats">0</strong><p>Expected every 15 seconds</p></article>
+      <article><span>${icon('panels-top-left')} Edgyx version</span><strong id="sessionVersion">Unknown</strong><p id="sessionPlatform"></p></article>
+    </div>
+    <div class="session-detail"><div><h3>Connection details</h3><p>Keep this dashboard open for automatic updates. Stop Session Link in your panel to go offline.</p></div><dl><dt>Last contact</dt><dd id="sessionLastSeen">Unknown</dd><dt>Current state</dt><dd id="sessionState">Offline</dd></dl></div>
+  </div></div>
   <div class="session-help"><h3>Need help with your session?</h3>${discord('Contact support','button secondary')}</div>
 </section>`);
 const panel = root + 'panel.html';

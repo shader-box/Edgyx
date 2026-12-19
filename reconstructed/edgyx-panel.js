@@ -8,6 +8,12 @@ export function mountSessionLink(menu,context){
   const input=menu.querySelector('#sessionLinkCode');
   const row=toggle.closest('.feature');
   let code=null,timer=null,busy=false;
+  const ua=navigator.userAgent;
+  const metadata={
+    device:/iPad|Tablet/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?'Tablet':/Mobile|iPhone|Android/.test(ua)?'Phone':'Desktop',
+    browser:/FocusBrowser/i.test(ua)?'Focus':/Edg\//.test(ua)?'Edge':/Firefox|FxiOS/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Other',
+    version:context.GM_info?.script?.version||'1.5.26'
+  };
   function reset(){
     clearInterval(timer);timer=null;code=null;
     input.value='';details.hidden=true;state.textContent='Offline';
@@ -19,19 +25,30 @@ export function mountSessionLink(menu,context){
     try{await client.request('/api/session-link/pulse',{code:current});}
     catch{if(code===current){reset();message.textContent='Connection ended. Start a new link.';}}
   }
+  async function start(action='create'){
+    const result=await client.request('/api/session-link/'+action,metadata);
+    code=result.code;input.value=code;details.hidden=false;
+    state.textContent='Online';row.classList.add('ex-linked');toggle.textContent='Stop link';
+    message.textContent='Keep your seed phrase private. It remains valid until regenerated or the license ends.';
+    clearInterval(timer);timer=setInterval(pulse,15000);
+  }
   toggle.addEventListener('click',async()=>{
     if(busy)return;
     busy=true;toggle.disabled=true;
     try{
-      if(code){const current=code;reset();await client.request('/api/session-link/close',{code:current});message.textContent='Link ended.';}
+      if(code){const current=code;await client.sessionLinkPreference(false);reset();await client.request('/api/session-link/close',{code:current});message.textContent='Link ended. Your phrase is still usable.';}
       else{
-        const result=await client.request('/api/session-link/create',{});
-        code=result.code;input.value=code;details.hidden=false;
-        state.textContent='Online';row.classList.add('ex-linked');toggle.textContent='Stop link';
-        message.textContent='Copy the code into your dashboard. Keep it private.';
-        timer=setInterval(pulse,15000);
+        await start();
+        await client.sessionLinkPreference(true);
       }
     }catch{reset();message.textContent='Could not connect. Check your license and connection.';}
+    finally{busy=false;toggle.disabled=false;}
+  });
+  menu.querySelector('#sessionLinkRotate').addEventListener('click',async()=>{
+    if(busy||!code||!window.confirm('Regenerate your seed phrase? The old phrase will stop working.'))return;
+    busy=true;toggle.disabled=true;
+    try{await start('rotate');message.textContent='New phrase generated. Previous dashboard access has ended.';}
+    catch{message.textContent='Could not regenerate your phrase.';}
     finally{busy=false;toggle.disabled=false;}
   });
   menu.querySelector('#sessionLinkCopy').addEventListener('click',async()=>{
@@ -39,6 +56,13 @@ export function mountSessionLink(menu,context){
     catch{input.focus();input.select();message.textContent='Copy the selected code.';}
   });
   window.addEventListener('pagehide',()=>{clearInterval(timer);},{once:true});
+  client.sessionLinkPreference().then(async enabled=>{
+    if(!enabled||busy||code)return;
+    busy=true;toggle.disabled=true;
+    try{await start();}
+    catch{reset();message.textContent='Could not reconnect. Start the link again.';}
+    finally{busy=false;toggle.disabled=false;}
+  }).catch(()=>{});
 }
 
 export function mountEdgyx(menu,save,frame=null){

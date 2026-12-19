@@ -5,7 +5,7 @@ export const OWNED_SESSION_KEY = 'ownedBackendSessionsV1';
 const PUBLIC_TRANSPORT_KEY = 'NkZCcW5HMHoyOWNVcDE0S2xzZWt0U3drcWg0OG9xYUQ=';
 
 /** Adapt the existing client envelope to our authenticated JSON backend. */
-export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',assets={},version='1.5.25',accounts=createAccountLookups(host),activityInbox}={}) {
+export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',assets={},version='1.5.26',accounts=createAccountLookups(host),activityInbox}={}) {
   const origin=new URL(baseUrl).origin;
   if(!['127.0.0.1','localhost'].includes(new URL(origin).hostname)&&origin!=='https://api.edgyx.net')throw Error('Unsupported Edgyx backend address.');
   const nativeRequest=host.GM_xmlhttpRequest;
@@ -121,6 +121,12 @@ export function createOwnedBackendClient(host, {baseUrl='http://127.0.0.1:4181',
   }
   const client={
     baseUrl:origin,logoUrl:assets.logoUrl,
+    async sessionLinkPreference(enabled){
+      const owner=await identity();
+      const key='sessionLinkEnabled:'+sessionId(owner);
+      if(typeof enabled==='boolean')host.GM_setValue(key,enabled);
+      return host.GM_getValue(key,false)===true;
+    },
     listenActivities:listener=>activityInbox?.subscribe(listener)??(()=>{}),
     asset(name){if(typeof assets[name]!=='string')throw Error('Missing bundled client asset: '+name);return assets[name];},
     async redeem(licenseKey){const owner=await identity();const result=await json('/api/auth/redeem',{key:licenseKey,...owner});remember(owner,result);return view(result);},

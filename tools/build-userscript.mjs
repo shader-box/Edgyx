@@ -11,7 +11,7 @@ let metadata = original.slice(0, original.indexOf('// ==/UserScript==') + '// ==
   .replace(/^\/\/ @author.*$/m, '// @author       Skyme')
   .replace(/^\/\/ @namespace.*$/m, '// @namespace    https://edgyx.net')
   .replace(/^\/\/ @copyright.*$/m, '// @copyright    Edgyx. Made by Skyme.')
-  .replace(/^\/\/ @version.*$/m, '// @version      1.5.25')
+  .replace(/^\/\/ @version.*$/m, '// @version      1.5.26')
   .replace(/^\/\/ @connect\s+(api-rs|improv)\.nexusbot\.net.*\r?\n/gm, '')
   .replace(/^\/\/ @(updateURL|downloadURL).*\r?\n/gm, '');
 const accounts = (await read('reconstructed/account-lookups.js'))
@@ -94,7 +94,7 @@ for (const name of ['GM_xmlhttpRequest', 'GM_getValue', 'GM_setValue']) {
 }
 if (!host.GM_info?.script) throw Error('Missing userscript metadata (GM_info).');
 host.baseUrl = ${JSON.stringify(backendUrl)};
-host.GM_xmlhttpRequest = createOwnedBackendClient(host, {baseUrl:host.baseUrl,assets,version:'1.5.25',activityInbox}).transport;
+host.GM_xmlhttpRequest = createOwnedBackendClient(host, {baseUrl:host.baseUrl,assets,version:'1.5.26',activityInbox}).transport;
 await createNexusReview(host).startNexus();
 })().catch(error => console.error('[Nexus readable] Startup failed:', error));
 `;
@@ -105,5 +105,5 @@ for(const [name,source] of Object.entries(modules))await writeFile(new URL(name,
 await writeFile(new URL('assets.json',releaseDirectory),JSON.stringify(assets));
 const target = new URL('dist/nexus-readable.user.js', root);
 await writeFile(target, output);
-await writeFile(new URL('dist/build-info.json', root), JSON.stringify({buildId,builtAt,sourceHash,version:'1.5.25',backend:backendUrl,activation:'existing activation screen'}, null, 2) + '\n');
+await writeFile(new URL('dist/build-info.json', root), JSON.stringify({buildId,builtAt,sourceHash,version:'1.5.26',backend:backendUrl,activation:'existing activation screen'}, null, 2) + '\n');
 console.log(fileURLToPath(target));

@@ -148,10 +148,12 @@ browsers[0]?.click();
 const sessionForm=q('#sessionLinkForm');
 if(sessionForm){
   const input=q('#pairCode'),title=q('#linkedTitle'),status=q('#linkedStatus'),unlink=q('#unlinkDashboard');
+  const metrics=q('#sessionMetrics');
   let code=null,timer=null;
   function disconnect(){
     clearInterval(timer);timer=null;code=null;input.value='';
-    title.textContent='No connected session';status.textContent='Enter your pairing code to view live device status.';
+    title.textContent='No connected session';status.textContent='Enter your seed phrase to view live device status.';
+    metrics.hidden=true;
     unlink.hidden=true;
   }
   async function refresh(){
@@ -167,7 +169,18 @@ if(sessionForm){
       const data=await response.json();
       if(code!==current)return;
       title.textContent=data.connected?'Panel online':'Panel offline';
-      status.textContent='Last seen '+new Date(data.lastSeen).toLocaleTimeString();
+      status.textContent=data.connected?'Receiving live updates':'No recent updates. Your phrase remains valid.';
+      metrics.hidden=false;
+      q('#sessionDevice').textContent=data.device;
+      q('#sessionBrowser').textContent=data.browser;
+      q('#sessionVersion').textContent=data.version;
+      q('#sessionPlatform').textContent=data.platform==='edgenuity'?'Edgenuity':'Edmentum';
+      q('#sessionHeartbeats').textContent=String(data.heartbeats);
+      const duration=Math.max(0,Math.floor((Date.parse(data.lastSeen)-Date.parse(data.startedAt))/60000));
+      q('#sessionUptime').textContent=Math.floor(duration/60)+'h '+duration%60+'m';
+      q('#sessionStarted').textContent='Started '+new Date(data.startedAt).toLocaleString();
+      q('#sessionLastSeen').textContent=new Date(data.lastSeen).toLocaleString();
+      q('#sessionState').textContent=data.connected?'Online':'Offline';
       unlink.hidden=false;
     }catch{
       if(code===current)status.textContent='Could not reach Session Link. Retrying.';
@@ -175,10 +188,10 @@ if(sessionForm){
   }
   sessionForm.addEventListener('submit',event=>{
     event.preventDefault();
-    const next=input.value.trim();
-    if(!/^edx_[a-f0-9]{64}$/.test(next)){status.textContent='Enter a valid pairing code from your panel.';return;}
+    const next=input.value.trim().toLowerCase().replace(/\s+/g,'.');
+    if(!/^[a-z]+-[a-z]+(?:\.[a-z]+-[a-z]+){11}$/.test(next)){status.textContent='Enter the complete 12-word seed phrase from your panel.';return;}
     clearInterval(timer);code=next;input.value='';unlink.hidden=false;
-    title.textContent='Connecting';status.textContent='Checking the panel…';
+    metrics.hidden=true;title.textContent='Connecting';status.textContent='Checking the panel…';
     refresh();timer=setInterval(refresh,15000);
   });
   unlink.addEventListener('click',disconnect);
