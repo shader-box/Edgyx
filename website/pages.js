@@ -145,6 +145,45 @@ for (const button of browsers) button.onclick = () => {
 };
 browsers[0]?.click();
 
+const sessionForm=q('#sessionLinkForm');
+if(sessionForm){
+  const input=q('#pairCode'),title=q('#linkedTitle'),status=q('#linkedStatus'),unlink=q('#unlinkDashboard');
+  let code=null,timer=null;
+  function disconnect(){
+    clearInterval(timer);timer=null;code=null;input.value='';
+    title.textContent='No connected session';status.textContent='Enter your pairing code to view live device status.';
+    unlink.hidden=true;
+  }
+  async function refresh(){
+    const current=code;
+    if(!current)return;
+    try{
+      const response=await fetch('https://api.edgyx.net/api/session-link/status',{headers:{Authorization:'Bearer '+current},cache:'no-store',credentials:'omit'});
+      if(code!==current)return;
+      if(!response.ok){
+        if(response.status===404){disconnect();status.textContent='The link expired or ended. Start a new link in Edgyx.';return;}
+        throw Error('Connection failed');
+      }
+      const data=await response.json();
+      if(code!==current)return;
+      title.textContent=data.connected?'Panel online':'Panel offline';
+      status.textContent='Last seen '+new Date(data.lastSeen).toLocaleTimeString();
+      unlink.hidden=false;
+    }catch{
+      if(code===current)status.textContent='Could not reach Session Link. Retrying.';
+    }
+  }
+  sessionForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    const next=input.value.trim();
+    if(!/^edx_[a-f0-9]{64}$/.test(next)){status.textContent='Enter a valid pairing code from your panel.';return;}
+    clearInterval(timer);code=next;input.value='';unlink.hidden=false;
+    title.textContent='Connecting';status.textContent='Checking the panel…';
+    refresh();timer=setInterval(refresh,15000);
+  });
+  unlink.addEventListener('click',disconnect);
+}
+
 const deviceTabs = q('.device-tabs');
 if (deviceTabs) {
   const devices = all('[data-device]');

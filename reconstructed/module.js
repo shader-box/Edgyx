@@ -1578,7 +1578,7 @@ function helper168() {
   "use strict";
 
   var [[eh6HOg], TccqBP] = arguments;
-  if (eh6HOg.dataset.unavailable === "true") {
+  if (eh6HOg.dataset.unavailable === "true" || eh6HOg.dataset.managed === "true") {
     eh6HOg.classList.remove("on");
     TccqBP.Ki0Ouh.ctx.GM_setValue(eh6HOg.id, false);
     return;
@@ -2802,6 +2802,7 @@ class MenuPosition {
     let value2 = this.self;
     mountEdgyx(this.menu,(left,top)=>{this.ctx.GM_setValue("menuLeft",left);this.ctx.GM_setValue("menuTop",top);});
     mountCourseProgress(this.menu,this.ctx);
+    mountSessionLink(this.menu,this.ctx);
     this.collapseButton.addEventListener("click", function (...event2) {
       var options2 = {
         get ENwTVi() {

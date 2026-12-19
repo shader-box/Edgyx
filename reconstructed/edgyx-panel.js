@@ -1,3 +1,46 @@
+export function mountSessionLink(menu,context){
+  const toggle=menu.querySelector('#sessionLinkToggle');
+  const client=context.customBackend;
+  if(!toggle||!client)return;
+  const state=menu.querySelector('#sessionLinkState');
+  const message=menu.querySelector('#sessionLinkMessage');
+  const details=menu.querySelector('#sessionLinkDetails');
+  const input=menu.querySelector('#sessionLinkCode');
+  const row=toggle.closest('.feature');
+  let code=null,timer=null,busy=false;
+  function reset(){
+    clearInterval(timer);timer=null;code=null;
+    input.value='';details.hidden=true;state.textContent='Offline';
+    row.classList.remove('ex-linked');toggle.textContent='Start link';
+  }
+  async function pulse(){
+    const current=code;
+    if(!current||busy)return;
+    try{await client.request('/api/session-link/pulse',{code:current});}
+    catch{if(code===current){reset();message.textContent='Connection ended. Start a new link.';}}
+  }
+  toggle.addEventListener('click',async()=>{
+    if(busy)return;
+    busy=true;toggle.disabled=true;
+    try{
+      if(code){const current=code;reset();await client.request('/api/session-link/close',{code:current});message.textContent='Link ended.';}
+      else{
+        const result=await client.request('/api/session-link/create',{});
+        code=result.code;input.value=code;details.hidden=false;
+        state.textContent='Online';row.classList.add('ex-linked');toggle.textContent='Stop link';
+        message.textContent='Copy the code into your dashboard. Keep it private.';
+        timer=setInterval(pulse,15000);
+      }
+    }catch{reset();message.textContent='Could not connect. Check your license and connection.';}
+    finally{busy=false;toggle.disabled=false;}
+  });
+  menu.querySelector('#sessionLinkCopy').addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(input.value);message.textContent='Code copied.';}
+    catch{input.focus();input.select();message.textContent='Copy the selected code.';}
+  });
+  window.addEventListener('pagehide',()=>{clearInterval(timer);},{once:true});
+}
+
 export function mountEdgyx(menu,save,frame=null){
   const doc=menu.ownerDocument,header=menu.querySelector('.menu-header'),box=frame||menu,win=box.ownerDocument.defaultView;
 

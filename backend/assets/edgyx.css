@@ -238,3 +238,7 @@ html.ex-demo #nexusmenu.menu{height:100vh;width:100vw;transition:none}
 #nexusmenu .ex-alert-field label span{color:var(--muted,#aaa);font-size:10px;font-weight:400}
 #nexusmenu .ex-alert-field input{display:block;box-sizing:border-box;max-width:none!important;width:100%;min-width:0;margin:0!important}
 #nexusmenu .feature.ex-session-link .feature-content:after{content:"Offline";width:auto;height:auto;background:none;border:0;color:var(--muted,#aaa);font-size:10px;box-shadow:none}
+#nexusmenu .feature.ex-session-link.ex-linked .feature-content:after{content:"Online";color:#45c997}
+#nexusmenu #sessionLinkDetails[hidden]{display:none!important}
+#nexusmenu #sessionLinkToggle,#nexusmenu #sessionLinkCopy{width:100%;margin-top:8px;cursor:pointer}
+#nexusmenu #sessionLinkCode{width:100%;box-sizing:border-box;resize:none;overflow-wrap:anywhere;margin:5px 0;font-size:10px}

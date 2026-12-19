@@ -21,6 +21,27 @@ async function api(path,{token,body,method=body===undefined?'GET':'POST',headers
 }
 const issue=async keyType=>(await api('/api/admin/licenses',{token:admin,body:{keyType}})).data;
 
+test('Session Link pairs an authenticated panel and exposes only presence',async()=>{
+  const issued=await issue('normal');
+  const activated=await api('/api/auth/redeem',{body:{key:issued.key,...owner}});
+  assert.equal(activated.status,200);
+  const token=activated.data.sessionToken;
+  assert.equal((await api('/api/session-link/create',{body:{}})).status,401);
+  const created=await api('/api/session-link/create',{token,body:{}});
+  assert.equal(created.status,200);
+  const code=created.data.code;
+  const headers={Origin:'https://edgyx.net','Access-Control-Request-Method':'GET','Access-Control-Request-Headers':'Authorization'};
+  const preflight=await fetch(origin+'/api/session-link/status',{method:'OPTIONS',headers});
+  assert.equal(preflight.status,204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'),'https://edgyx.net');
+  const status=await api('/api/session-link/status',{token:code,headers:{Origin:'https://edgyx.net'}});
+  assert.equal(status.status,200);
+  assert.deepEqual(Object.keys(status.data).sort(),['connected','lastSeen']);
+  assert.equal(status.data.connected,true);
+  assert.equal((await api('/api/session-link/close',{token,body:{code}})).status,200);
+  assert.equal((await api('/api/session-link/status',{token:code})).status,404);
+});
+
 test('admin endpoints require administrator credentials, not license or API keys',async()=>{
   assert.equal((await api('/api/admin/licenses')).status,401);
   const issued=await issue('normal');

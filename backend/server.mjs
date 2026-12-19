@@ -4,6 +4,7 @@ import {timingSafeEqual} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
 import {BackendError,hashToken} from './store-errors.mjs';
+import {createSessionLinks} from './session-link.mjs';
 import {PostgresLicenseStore} from './postgres-store.mjs';
 import {verifyEdgenuityLogin} from './platform-identity.mjs';
 import {loadBackendCredentials} from './bootstrap.mjs';
@@ -35,6 +36,7 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
   const isAdmin=token=>typeof token==='string'&&timingSafeEqual(Buffer.from(hashToken(token),'hex'),adminDigest);
   const generator=createAnswerGenerator(aiProvider,{clock});
   const writing=createWritingGenerator(aiProvider,{clock});
+  const sessionLinks=createSessionLinks(store,clock);
   const server=http.createServer(async(request,response)=>{
     const send=(status,body,type='application/json')=>{
       response.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY',
@@ -49,6 +51,14 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
         throw new BackendError(403,'local_only','Local requests only.');
       }
       const url=new URL(request.url,'http://'+request.headers.host),route=url.pathname,token=bearer(request);
+      if(route==='/api/session-link/status'&&origin==='https://edgyx.net'){
+        response.setHeader('Access-Control-Allow-Origin',origin);
+        response.setHeader('Vary','Origin');
+        if(request.method==='OPTIONS'){
+          response.writeHead(204,{'Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Authorization'});
+          return response.end();
+        }
+      }
       const release=/^\/static\/releases\/(readable-[a-zA-Z0-9-]+)\/(module\.js|module-edmentum\.js|novamodule\.js|assets\.json)$/.exec(route);
       if(request.method==='GET'&&release){
         const source=await readFile(new URL('../dist/releases/'+release[1]+'/'+release[2],import.meta.url),'utf8');
@@ -61,7 +71,7 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
         return send(200,await readFile(new URL('public/'+file,import.meta.url),'utf8'),type);
       }
       if(request.method==='GET'&&route==='/health')return send(200,{status:'ok',product:'custom-backend',version:'0.1.0'});
-      if(request.method==='GET'&&route==='/api/version')return send(200,{version:'1.5.24',apiVersion:'0.2.0',product:'custom-backend'});
+      if(request.method==='GET'&&route==='/api/version')return send(200,{version:'1.5.25',apiVersion:'0.2.0',product:'custom-backend'});
       const now=clock(),group=route.startsWith('/api/auth/')?'auth':'api',bucketKey=request.socket.remoteAddress+':'+group;
       for(const [key,bucket]of buckets)if(bucket.until<=now)buckets.delete(key);
       const bucket=buckets.get(bucketKey)??{count:0,until:now+60000};
@@ -94,6 +104,9 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
       if(request.method==='POST'&&route==='/api/auth/redeem')return send(200,await store.redeem(await jsonBody(request)));
       if(request.method==='POST'&&route==='/api/auth/login')return send(200,await store.login(token,await jsonBody(request)));
       if(request.method==='GET'&&route==='/api/auth/session')return send(200,{error:false,...(await store.session(token)).view});
+      if(request.method==='GET'&&route==='/api/session-link/status')return send(200,await sessionLinks.handle('status',token));
+      const linkAction=/^\/api\/session-link\/(create|pulse|close)$/.exec(route);
+      if(request.method==='POST'&&linkAction)return send(200,await sessionLinks.handle(linkAction[1],token,await jsonBody(request)));
       if(route==='/api/progress'&&['GET','POST'].includes(request.method)){
         const {row}=await store.session(token);
         if(row.platform!=='edgenuity')throw new BackendError(400,'unsupported_platform','Course tracking currently supports EdgeEX.');

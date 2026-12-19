@@ -470,7 +470,7 @@
     </div>
   </div>
   <!-- Session Link Feature -->
-  <div class="feature ex-session-link" id="dashboardRelayFeature" data-unavailable="true" title="Session Link">
+  <div class="feature ex-session-link" id="dashboardRelayFeature" data-managed="true" title="Session Link">
     <div class="feature-content">
       Session Link
       <span class="settings nexus-tip" data-nexus-tip="View the status of the Edgyx session dashboard." title="Settings"
@@ -482,9 +482,16 @@
       <div class="ex-connection-heading">
         <span class="ex-connection-symbol"><i class="fas fa-desktop"></i></span>
         <div><strong>Session dashboard</strong><small>Device connection</small></div>
-        <span class="ex-connection-status">Offline</span>
+        <span class="ex-connection-status" id="sessionLinkState">Offline</span>
       </div>
-      <p>The session relay is currently unavailable. Connected sessions will appear on your dashboard when the service is available.</p>
+      <p>Link this panel to your dashboard to see its live connection status.</p>
+      <button type="button" class="ex-dashboard-link" id="sessionLinkToggle">Start link</button>
+      <div id="sessionLinkDetails" hidden>
+        <label for="sessionLinkCode">Private pairing code</label>
+        <textarea id="sessionLinkCode" readonly rows="2" spellcheck="false"></textarea>
+        <button type="button" class="ex-dashboard-link" id="sessionLinkCopy">Copy code</button>
+      </div>
+      <p id="sessionLinkMessage" role="status"></p>
       <a class="ex-dashboard-link" href="https://edgyx.net/dashboard/" target="_blank" rel="noopener noreferrer"><span>Open dashboard</span><span aria-hidden="true">↗</span></a>
     </div>
   </div>

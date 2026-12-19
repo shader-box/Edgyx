@@ -28,7 +28,7 @@ const {JSDOM}=require(path.join(deps,'jsdom'));
   try {
     const window=dom.window,calls=[],errors=[],logs=[],values=new Map();
     Object.defineProperty(window,'crypto',{value:webcrypto});
-    Object.assign(window,{TextEncoder,TextDecoder,GM_info:{script:{version:'1.5.24'}},GM_getValue:(key,fallback)=>values.has(key)?values.get(key):fallback,GM_setValue:(key,value)=>values.set(key,value),GM_registerMenuCommand:()=>{},GM_listValues:()=>[],GM_addStyle:()=>{},GM_addValueChangeListener:()=>{},alert:message=>errors.push(message),fetch:async()=>{throw Error('Platform network disabled');}});
+    Object.assign(window,{TextEncoder,TextDecoder,GM_info:{script:{version:'1.5.25'}},GM_getValue:(key,fallback)=>values.has(key)?values.get(key):fallback,GM_setValue:(key,value)=>values.set(key,value),GM_registerMenuCommand:()=>{},GM_listValues:()=>[],GM_addStyle:()=>{},GM_addValueChangeListener:()=>{},alert:message=>errors.push(message),fetch:async()=>{throw Error('Platform network disabled');}});
     window.console={info:(...args)=>logs.push(args),log:(...args)=>logs.push(args),error:(...args)=>errors.push(args)};
     window.document.cookie='TokenData={"UserId":"fixture-user"}';
     window.GM_xmlhttpRequest=options=>{

@@ -57,9 +57,9 @@ function page(path, title, desc, content) {
 <meta name="twitter:description" content="${desc}">
 <meta name="twitter:image" content="https://edgyx.net/logo.png">
 <link rel="preload" href="/assets/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=studio10">
+<link rel="stylesheet" href="/site.css?v=studio11">
 <noscript><style>.demo,.plan-choices,.summary-box,.filters,#menu{display:none}.terms button{display:flex;flex-wrap:wrap}.terms noscript{font-size:12px;color:#bbc9d9}.plan-layout,.hero-inner{display:block}nav{flex-wrap:wrap;height:auto;padding-block:12px}#links{position:static;display:flex;flex-wrap:wrap;order:3;width:100%;gap:12px}</style></noscript>
-<script src="/pages.js?v=studio7" defer></script>
+<script src="/pages.js?v=studio11" defer></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to content</a>
@@ -154,7 +154,7 @@ const hero = `<section class="hero" aria-label="Edgyx overview">
       <div class="supported"><span>Works with</span>${browserList}</div>
     </div>
     <div class="demo">
-      <div class="panel-slot"><iframe title="Interactive Edgyx panel" src="/panel.html?v=7" width="346" height="540"></iframe></div>
+      <div class="panel-slot"><iframe title="Interactive Edgyx panel" src="/panel.html?v=8" width="346" height="540"></iframe></div>
       <div class="demo-tools"><span>Live preview</span><i></i>${icon('move')}<label><span class="sr">Panel position</span><select id="panelPosition"><option value="original">Drag to move</option><option value="left">Move left</option><option value="right">Move right</option></select>${icon('chevron-down')}</label>
       <i></i><button id="resetDemo">${icon('rotate-ccw')} Reset</button></div>
     </div>
@@ -195,7 +195,7 @@ const features = [
   ['Navigation','video','Video Controls','Change playback speed on supported EdgeEX videos.'],
   ['Privacy','clock-3','Prevent Logout','Manage idle time during study sessions. Your school can still require a new sign-in.'],
   ['Privacy','eye-off','Censor Private Info','Hide personal details on supported course pages before sharing your screen.'],
-  ['Connections','monitor','Session Link','View your session dashboard. Remote connections are currently unavailable.'],
+  ['Connections','monitor','Session Link','Link your panel to the dashboard and check its live connection status from another device.'],
   ['Connections','message-square-text','Discord Alerts','Send activity notifications to your own Discord webhook. Choose whether to mention a recipient for important events.']
 ];
 page('/features/','Edgyx Features | Edgenuity Bot Controls','Explore all 14 Edgyx controls for lesson navigation, notes, privacy and notifications. Search for a feature or filter by category.', `
@@ -272,8 +272,8 @@ mkdirSync(root+'dashboard/',{recursive:true});
 page('/dashboard/','Edgyx Session Link | Session Dashboard','View the availability of Edgyx Session Link and manage your session access.', `
 <section class="wrap sub session-dashboard">
   <div class="section-head"><div><div class="eyebrow">Session Link</div><h1>Session dashboard</h1><p>Manage your connected devices in one place.</p></div>${link('/download/','Installation guide')}</div>
-  <div class="session-status"><div class="session-status-icon">${icon('monitor')}</div><div><h2>Connection service unavailable</h2><p>Session Link has no active relay service. Your Edgyx panel runs on your current device.</p></div><span class="session-offline">Offline</span></div>
-  <div class="session-empty"><h2>Connected devices</h2><div class="session-empty-body">${icon('monitor')}<h3>No connected sessions</h3><p>When the connection service is available, linked devices will appear here.</p>${link('/features/','Explore panel features')}</div></div>
+  <div class="session-status"><div class="session-status-icon">${icon('monitor')}</div><div><h2>Link a panel</h2><p>Open Session Link in your installed panel, select Start link, and copy its private pairing code.</p></div></div>
+  <div class="session-empty"><h2>Connected device</h2><form id="sessionLinkForm" class="session-pair"><label for="pairCode">Pairing code</label><input id="pairCode" type="password" required autocomplete="off" placeholder="Paste your private pairing code"><button class="button primary" type="submit">Connect</button></form><div class="session-empty-body">${icon('monitor')}<h3 id="linkedTitle">No connected session</h3><p id="linkedStatus" role="status">Enter your pairing code to view live device status.</p><button id="unlinkDashboard" class="button secondary" type="button" hidden>Disconnect dashboard</button></div></div>
   <div class="session-help"><h3>Need help with your session?</h3>${discord('Contact support','button secondary')}</div>
 </section>`);
 const panel = root + 'panel.html';
