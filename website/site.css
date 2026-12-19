@@ -239,6 +239,9 @@ main:has(.sub){background:linear-gradient(#161a21,transparent 480px)}
 .session-detail dt{color:var(--soft)}.session-detail dd{margin:0;text-align:right}
 .course-dashboard{padding:19px 0 24px;border-top:1px solid var(--line)}
 .course-dashboard h2{font-size:23px}.course-dashboard .section-head p{font-size:14px;margin-top:8px}
+.course-dashboard #requestCourseAccess{margin:14px 0}
+.course-approval{display:flex;align-items:center;gap:14px;margin:16px 0;padding:18px;border:1px solid #31547e;border-radius:14px;background:#142034;flex-wrap:wrap}
+.course-approval>div{flex:1;min-width:160px}.course-approval p{font-size:13px;margin-top:4px}.course-approval>b{font-size:26px;letter-spacing:.12em;color:#93c9ff}.course-approval .button{min-height:40px}
 .course-current{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 18px}
 .course-current>div{padding:18px;border:1px solid var(--line);border-radius:12px;background:#1a1d24;overflow-wrap:anywhere}
 .course-current span,.course-counts span,.course-progress-card span{color:var(--soft);font-size:13px}

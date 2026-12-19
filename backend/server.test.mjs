@@ -38,6 +38,16 @@ test('Session Link pairs an authenticated panel and exposes only presence',async
   assert.equal(status.status,200);
   assert.deepEqual(Object.keys(status.data).sort(),['browser','connected','device','heartbeats','lastSeen','platform','startedAt','version']);
   assert.equal(status.data.connected,true);
+  const request=await api('/api/session-link/request',{token:code,body:{}});
+  assert.equal(request.status,200);
+  const pending=await api('/api/session-link/pulse',{token,body:{code}});
+  assert.equal(pending.data.pending.match,request.data.match);
+  const approval=await api('/api/session-link/approve',{token,body:{code,requestId:pending.data.pending.id,current:{activity:'Approved fixture'}}});
+  assert.equal(approval.status,200);
+  const poll=await api('/api/session-link/poll',{token:request.data.requestToken});
+  assert.equal(poll.data.state,'approved');
+  const approvedDetails=await api('/api/session-link/details',{token:poll.data.access,headers:{Origin:'https://edgyx.net','X-Session-Link':code}});
+  assert.equal(approvedDetails.data.current.activity,'Approved fixture');
   assert.equal((await api('/api/session-link/details',{token:code,headers:{'X-Session-Link':code}})).status,404);
   const grant=await api('/api/session-link/grant',{token,body:{code,current:{course:'Fixture class',activity:'Fixture activity'}}});
   assert.equal(grant.status,200);

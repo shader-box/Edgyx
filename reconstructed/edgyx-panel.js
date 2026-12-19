@@ -8,35 +8,54 @@ export function mountSessionLink(menu,context,readCurrent=()=>null){
   const input=menu.querySelector('#sessionLinkCode');
   const row=toggle.closest('.feature');
   let code=null,timer=null,busy=false,sharingUntil=0;
-  const access=menu.querySelector('#sessionLinkAccess'),copyAccess=menu.querySelector('#sessionLinkCopyAccess'),revoke=menu.querySelector('#sessionLinkRevoke'),grantButton=menu.querySelector('#sessionLinkGrant');
-  function showSharing(until,secret=''){
+  const approval=menu.querySelector('#sessionLinkApproval'),match=menu.querySelector('#sessionLinkMatch'),revoke=menu.querySelector('#sessionLinkRevoke');
+  const approve=menu.querySelector('#sessionLinkApprove'),deny=menu.querySelector('#sessionLinkDeny');
+  let pending=null;
+  function showSharing(until){
     sharingUntil=Date.parse(until)||0;
-    access.value=secret;access.hidden=!secret;copyAccess.hidden=!secret;
     revoke.hidden=sharingUntil<=Date.now();
-    grantButton.textContent=sharingUntil>Date.now()?'Generate new access code':'Allow course access';
+  }
+  function showApproval(request){
+    const changed=request?.id!==pending?.id;
+    pending=request;
+    approval.hidden=!request;
+    if(!request)return;
+    match.textContent=request.match;
+    if(changed){
+      if(menu.classList.contains('collapsed'))menu.querySelector('#collapseButton')?.click();
+      const featuresTab=menu.querySelector('[data-tab="features"]');
+      if(featuresTab&&!featuresTab.classList.contains('active'))featuresTab.click();
+      menu.querySelector('#dashboardRelayOptions')?.classList.add('visible');
+      approval.scrollIntoView({block:'nearest',behavior:'smooth'});
+      message.textContent='Approve only a connection request you made.';
+    }
   }
   const ua=navigator.userAgent;
   const metadata={
     device:/iPad|Tablet/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?'Tablet':/Mobile|iPhone|Android/.test(ua)?'Phone':'Desktop',
     browser:/FocusBrowser/i.test(ua)?'Focus':/Edg\//.test(ua)?'Edge':/Firefox|FxiOS/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Other',
-    version:context.GM_info?.script?.version||'1.5.27'
+    version:context.GM_info?.script?.version||'1.5.28'
   };
   function reset(){
     clearInterval(timer);timer=null;code=null;
-    input.value='';details.hidden=true;state.textContent='Offline';showSharing(null);
+    input.value='';details.hidden=true;state.textContent='Offline';showSharing(null);showApproval(null);
     row.classList.remove('ex-linked');toggle.textContent='Start link';
   }
   async function pulse(){
     const current=code;
     if(!current||busy)return;
     if(sharingUntil&&sharingUntil<=Date.now())showSharing(null);
-    try{await client.request('/api/session-link/pulse',{code:current,...(sharingUntil>Date.now()?{current:readCurrent()}: {})});}
+    try{
+      const result=await client.request('/api/session-link/pulse',{code:current,...(sharingUntil>Date.now()?{current:readCurrent()}: {})});
+      if(code===current)showApproval(result.pending??null);
+    }
     catch{if(code===current){reset();message.textContent='Connection ended. Start a new link.';}}
   }
   async function start(action='create'){
     const result=await client.request('/api/session-link/'+action,metadata);
     code=result.code;input.value=code;details.hidden=false;
     showSharing(result.sharingUntil);
+    showApproval(null);
     state.textContent='Online';row.classList.add('ex-linked');toggle.textContent='Stop link';
     message.textContent='Keep your seed phrase private. It remains valid until regenerated or the license ends.';
     clearInterval(timer);timer=setInterval(pulse,15000);
@@ -64,20 +83,20 @@ export function mountSessionLink(menu,context,readCurrent=()=>null){
     try{await navigator.clipboard.writeText(input.value);message.textContent='Code copied.';}
     catch{input.focus();input.select();message.textContent='Copy the selected code.';}
   });
-  grantButton.addEventListener('click',async()=>{
-    if(!code||busy)return;
-    busy=true;grantButton.disabled=true;
+  async function decide(action){
+    if(!code||!pending||busy)return;
+    const requestId=pending.id;
+    busy=true;approve.disabled=true;deny.disabled=true;
     try{
-      const result=await client.request('/api/session-link/grant',{code,current:readCurrent()});
-      showSharing(result.expiresAt,result.access);
-      message.textContent='Copy the temporary access code to your dashboard. It expires in 30 minutes.';
-    }catch{message.textContent='Unable to approve course access.';}
-    finally{busy=false;grantButton.disabled=false;}
-  });
-  copyAccess.addEventListener('click',async()=>{
-    try{await navigator.clipboard.writeText(access.value);message.textContent='Access code copied.';}
-    catch{access.focus();access.select();message.textContent='Copy the selected access code.';}
-  });
+      const result=await client.request('/api/session-link/'+action,{code,requestId,...(action==='approve'?{current:readCurrent()}: {})});
+      if(action==='approve')showSharing(result.expiresAt);
+      showApproval(null);
+      message.textContent=action==='approve'?'Dashboard approved for 30 minutes.':'Dashboard request denied.';
+    }catch{message.textContent='Request expired or could not be processed.';showApproval(null);}
+    finally{busy=false;approve.disabled=false;deny.disabled=false;}
+  }
+  approve.addEventListener('click',()=>decide('approve'));
+  deny.addEventListener('click',()=>decide('deny'));
   revoke.addEventListener('click',async()=>{
     try{await client.request('/api/session-link/revoke-view',{code});showSharing(null);message.textContent='Course access revoked.';}
     catch{message.textContent='Could not revoke access. Stop the link to disconnect.';}

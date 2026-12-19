@@ -149,15 +149,26 @@ const sessionForm=q('#sessionLinkForm');
 if(sessionForm){
   const input=q('#pairCode'),title=q('#linkedTitle'),status=q('#linkedStatus'),unlink=q('#unlinkDashboard');
   const metrics=q('#sessionMetrics');
-  const courseForm=q('#courseAccessForm'),courseStatus=q('#courseAccessStatus'),courseData=q('#courseData');
+  const requestButton=q('#requestCourseAccess'),courseStatus=q('#courseAccessStatus'),courseData=q('#courseData');
+  const approvalBox=q('#courseApproval'),approvalMatch=q('#approvalMatch');
   const coursePicker=q('#dashboardCourse'),activityFilter=q('#dashboardActivityFilter');
   let code=null,timer=null,accessCode=null,courses=[],selectedCourse=0;
+  let requestToken=null,approvalTimer=null,requesting=false,autoRequest=false,requestEpoch=0;
+  function clearApproval(cancel=false){
+    requestEpoch++;
+    clearInterval(approvalTimer);approvalTimer=null;requesting=false;
+    const token=requestToken;requestToken=null;approvalBox.hidden=true;
+    if(cancel&&token)fetch('https://api.edgyx.net/api/session-link/cancel',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}',credentials:'omit'}).catch(()=>{});
+  }
   function lockCourse(message='Approve course access in the installed panel to view your progress here.'){
+    clearApproval(true);
+    const previousAccess=accessCode,phrase=code;
+    if(previousAccess&&phrase)fetch('https://api.edgyx.net/api/session-link/release',{method:'POST',headers:{Authorization:'Bearer '+previousAccess,'X-Session-Link':phrase,'Content-Type':'application/json'},body:'{}',credentials:'omit'}).catch(()=>{});
     accessCode=null;courses=[];selectedCourse=0;courseData.hidden=true;
     coursePicker.replaceChildren();q('#dashboardActivities').replaceChildren();
     for(const id of ['activeClass','activeActivity','dashboardPercent','dashboardCompleted','dashboardRemaining','dashboardBypassed','courseSyncStatus','courseAccessExpiry'])q('#'+id).textContent='';
     q('#dashboardProgress').value=0;courseStatus.textContent=message;
-    q('#courseAccessCode').value='';
+    requestButton.hidden=false;requestButton.disabled=false;
   }
   function renderCourse(){
     const current=courses[selectedCourse];
@@ -184,7 +195,7 @@ if(sessionForm){
     try{
       const response=await fetch('https://api.edgyx.net/api/session-link/details',{headers:{Authorization:'Bearer '+current,'X-Session-Link':phrase},cache:'no-store',credentials:'omit'});
       if(accessCode!==current||code!==phrase)return;
-      if(!response.ok){lockCourse('Course access expired, was revoked, or the panel is offline. Generate a new access code.');return;}
+      if(!response.ok){lockCourse('Course access expired, was revoked, or the panel is offline. Request approval again.');return;}
       const data=await response.json();
       if(accessCode!==current||code!==phrase)return;
       const previous=courses[selectedCourse]?.title;
@@ -199,19 +210,51 @@ if(sessionForm){
       q('#activeActivity').textContent=data.current.activity||active?.current||'Not currently observed';
       q('#courseAccessExpiry').textContent='Access expires '+new Date(data.expiresAt).toLocaleTimeString()+'. Course totals are reported by EdgeEX; bypassed activities are tracked separately.';
       courseStatus.textContent='Course access approved. Updates refresh automatically.';
+      requestButton.hidden=true;
       courseData.hidden=false;renderCourse();
-    }catch{if(accessCode===current){lockCourse('Could not refresh course details. Reconnect with a temporary access code.');}}
+    }catch{if(accessCode===current){lockCourse('Could not refresh course details. Request approval again.');}}
   }
-  courseForm.addEventListener('submit',event=>{
-    event.preventDefault();
-    const value=q('#courseAccessCode').value.trim();
-    if(!code||!/^view_[a-f0-9]{64}$/.test(value)){courseStatus.textContent='Enter the temporary access code from the connected panel.';return;}
-    lockCourse('Checking course access…');accessCode=value;refreshCourses();
-  });
+  async function pollApproval(){
+    const token=requestToken;
+    if(!token)return;
+    try{
+      const response=await fetch('https://api.edgyx.net/api/session-link/poll',{headers:{Authorization:'Bearer '+token},credentials:'omit',cache:'no-store'});
+      if(token!==requestToken)return;
+      if(!response.ok){lockCourse('Approval expired. Request access again.');return;}
+      const data=await response.json();
+      if(token!==requestToken)return;
+      if(data.state==='denied'){lockCourse('Connection request denied.');return;}
+      if(data.state==='approved'){
+        clearApproval(false);accessCode=data.access;requestButton.hidden=true;refreshCourses();
+      }
+    }catch{if(token===requestToken)courseStatus.textContent='Waiting for the panel. Retrying.';}
+  }
+  async function requestCourse(){
+    if(!code||requesting||requestToken||accessCode)return;
+    requesting=true;requestButton.disabled=true;
+    const phrase=code,epoch=++requestEpoch;
+    courseStatus.textContent='Sending approval request…';
+    try{
+      const response=await fetch('https://api.edgyx.net/api/session-link/request',{method:'POST',headers:{Authorization:'Bearer '+phrase,'Content-Type':'application/json'},body:'{}',credentials:'omit'});
+      const data=await response.json();
+      if(epoch!==requestEpoch||phrase!==code){
+        if(data.requestToken)fetch('https://api.edgyx.net/api/session-link/cancel',{method:'POST',headers:{Authorization:'Bearer '+data.requestToken,'Content-Type':'application/json'},body:'{}',credentials:'omit'}).catch(()=>{});
+        return;
+      }
+      if(!response.ok)throw Error(data.message||'Unable to request approval.');
+      requestToken=data.requestToken;approvalMatch.textContent=data.match;approvalBox.hidden=false;
+      requestButton.hidden=true;courseStatus.textContent='Approve the matching request in your installed panel.';
+      approvalTimer=setInterval(pollApproval,4000);
+    }catch(error){if(epoch===requestEpoch)courseStatus.textContent=error.message;}
+    finally{if(epoch===requestEpoch){requesting=false;requestButton.disabled=false;}}
+  }
+  requestButton.addEventListener('click',requestCourse);
+  q('#cancelCourseRequest').addEventListener('click',()=>lockCourse('Connection request canceled.'));
   coursePicker.addEventListener('change',()=>{selectedCourse=Number(coursePicker.value)||0;renderCourse();});
   activityFilter.addEventListener('change',renderCourse);
   q('#lockCourseData').addEventListener('click',()=>lockCourse());
   function disconnect(){
+    autoRequest=false;
     lockCourse();
     clearInterval(timer);timer=null;code=null;input.value='';
     title.textContent='No connected session';status.textContent='Enter your seed phrase to view live device status.';
@@ -245,6 +288,7 @@ if(sessionForm){
       q('#sessionState').textContent=data.connected?'Online':'Offline';
       unlink.hidden=false;
       if(accessCode)refreshCourses();
+      if(data.connected&&autoRequest){autoRequest=false;requestCourse();}
     }catch{
       if(code===current)status.textContent='Could not reach Session Link. Retrying.';
     }
@@ -252,9 +296,9 @@ if(sessionForm){
   sessionForm.addEventListener('submit',event=>{
     event.preventDefault();
     const next=input.value.trim().toLowerCase().replace(/\s+/g,'.');
-    if(!/^[a-z]+-[a-z]+(?:\.[a-z]+-[a-z]+){11}$/.test(next)){status.textContent='Enter the complete 12-word seed phrase from your panel.';return;}
+    if(!/^[a-z]+(?:\.[a-z]+){5}$/.test(next)){status.textContent='Enter the complete six-word seed phrase from your updated panel.';return;}
     lockCourse();clearInterval(timer);code=next;input.value='';unlink.hidden=false;
-    metrics.hidden=true;title.textContent='Connecting';status.textContent='Checking the panel…';
+    autoRequest=true;metrics.hidden=true;title.textContent='Connecting';status.textContent='Checking the panel…';
     refresh();timer=setInterval(refresh,15000);
   });
   unlink.addEventListener('click',disconnect);

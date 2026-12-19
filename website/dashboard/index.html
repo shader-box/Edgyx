@@ -20,9 +20,9 @@
 <meta name="twitter:description" content="View the availability of Edgyx Session Link and manage your session access.">
 <meta name="twitter:image" content="https://edgyx.net/logo.png">
 <link rel="preload" href="/assets/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=studio13">
+<link rel="stylesheet" href="/site.css?v=studio14">
 <noscript><style>.demo,.plan-choices,.summary-box,.filters,#menu{display:none}.terms button{display:flex;flex-wrap:wrap}.terms noscript{font-size:12px;color:#bbc9d9}.plan-layout,.hero-inner{display:block}nav{flex-wrap:wrap;height:auto;padding-block:12px}#links{position:static;display:flex;flex-wrap:wrap;order:3;width:100%;gap:12px}</style></noscript>
-<script src="/pages.js?v=studio13" defer></script>
+<script src="/pages.js?v=studio14" defer></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to content</a>
@@ -35,13 +35,14 @@
 <main id="main">
 <section class="wrap sub session-dashboard">
   <div class="section-head"><div><div class="eyebrow">Session Link</div><h1>Session dashboard</h1><p>Manage your connected devices in one place.</p></div><a class="text-link" href="/download/">Installation guide<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-right"/></svg></a></div>
-  <div class="session-status"><div class="session-status-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#monitor"/></svg></div><div><h2>Connect your device</h2><p>Start Session Link in Edgyx and copy your reusable seed phrase. The same phrase works after refreshing your panel.</p></div></div>
+  <div class="session-status"><div class="session-status-icon"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#monitor"/></svg></div><div><h2>Connect your device</h2><p>Enter your six-word phrase, then approve the matching request in your installed Edgyx panel.</p></div></div>
   <div class="session-empty"><h2>Session access</h2><form id="sessionLinkForm" class="session-pair"><label for="pairCode">Private seed phrase</label><input id="pairCode" type="password" required autocomplete="off" placeholder="Paste your seed phrase"><button class="button primary" type="submit">Connect</button></form>
   <div class="session-live-heading"><div><h3 id="linkedTitle">No connected session</h3><p id="linkedStatus" role="status">Enter your phrase to view live device status.</p></div><button id="unlinkDashboard" class="button secondary" type="button" hidden>Disconnect</button></div>
   <div id="sessionMetrics" hidden>
     <section class="course-dashboard">
       <div class="section-head"><div><h2>Course overview</h2><p id="courseAccessStatus" role="status">Approve course access in the installed panel to view your progress here.</p></div></div>
-      <form id="courseAccessForm" class="session-pair"><label for="courseAccessCode">Temporary course access code</label><input id="courseAccessCode" type="password" autocomplete="off" placeholder="Paste the code from Allow course access" required><button class="button primary" type="submit">Unlock progress</button></form>
+      <button id="requestCourseAccess" class="button primary" type="button">Request course access</button>
+      <div class="course-approval" id="courseApproval" hidden><div><strong>Waiting for approval</strong><p>Check the matching number in your Edgyx panel, then select Approve.</p></div><b id="approvalMatch"></b><button id="cancelCourseRequest" type="button" class="button secondary">Cancel</button></div>
       <div id="courseData" hidden>
         <div class="course-current"><div><span>Current class</span><h3 id="activeClass">Waiting for a class</h3></div><div><span>Current activity</span><h3 id="activeActivity">Waiting for an activity</h3></div></div>
         <div class="course-selector"><label for="dashboardCourse">Tracked class</label><select id="dashboardCourse"></select><button class="button secondary" id="lockCourseData" type="button">Lock course details</button></div>
@@ -68,7 +69,7 @@
     <div><a class="brand" href="/"><img width="43" height="43" src="/assets/brand.webp" alt="">Edgyx</a><p>Edgenuity Bot with desktop and iOS setup guides.</p><div class="browsers"><span><img width="22" height="22" src="/assets/chrome.png" alt="">Chrome</span><span><img width="22" height="22" src="/assets/edge.png" alt="">Edge</span><span><img width="22" height="22" src="/assets/firefox.png" alt="">Firefox</span></div></div>
     <div><h3>Product</h3><a href="/features/">Features</a><a href="/pricing/">Key pricing</a><a href="/compatibility/">Compatibility</a><a href="/dashboard/">Session dashboard</a></div>
     <div><h3>Support</h3><a href="/download/">Installation guide</a><a href="/download/#installation-help">Troubleshooting</a><a href="/faq/">Help &amp; FAQ</a></div>
-    <div><h3>Community</h3><a class="community" href="https://discord.gg/WGvuBQnsE9" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#discord"/></svg>Join Discord ↗</a><a href="/download/">Version 1.5.27</a></div>
+    <div><h3>Community</h3><a class="community" href="https://discord.gg/WGvuBQnsE9" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#discord"/></svg>Join Discord ↗</a><a href="/download/">Version 1.5.28</a></div>
   </div>
   <div class="credits"><span>© Edgyx · Made by Skyme</span><span>Independent software. Unaffiliated with Imagine Learning.</span></div>
 </div></footer>

@@ -57,9 +57,9 @@ function page(path, title, desc, content) {
 <meta name="twitter:description" content="${desc}">
 <meta name="twitter:image" content="https://edgyx.net/logo.png">
 <link rel="preload" href="/assets/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=studio13">
+<link rel="stylesheet" href="/site.css?v=studio14">
 <noscript><style>.demo,.plan-choices,.summary-box,.filters,#menu{display:none}.terms button{display:flex;flex-wrap:wrap}.terms noscript{font-size:12px;color:#bbc9d9}.plan-layout,.hero-inner{display:block}nav{flex-wrap:wrap;height:auto;padding-block:12px}#links{position:static;display:flex;flex-wrap:wrap;order:3;width:100%;gap:12px}</style></noscript>
-<script src="/pages.js?v=studio13" defer></script>
+<script src="/pages.js?v=studio14" defer></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to content</a>
@@ -272,13 +272,14 @@ mkdirSync(root+'dashboard/',{recursive:true});
 page('/dashboard/','Edgyx Session Link | Session Dashboard','View the availability of Edgyx Session Link and manage your session access.', `
 <section class="wrap sub session-dashboard">
   <div class="section-head"><div><div class="eyebrow">Session Link</div><h1>Session dashboard</h1><p>Manage your connected devices in one place.</p></div>${link('/download/','Installation guide')}</div>
-  <div class="session-status"><div class="session-status-icon">${icon('monitor')}</div><div><h2>Connect your device</h2><p>Start Session Link in Edgyx and copy your reusable seed phrase. The same phrase works after refreshing your panel.</p></div></div>
+  <div class="session-status"><div class="session-status-icon">${icon('monitor')}</div><div><h2>Connect your device</h2><p>Enter your six-word phrase, then approve the matching request in your installed Edgyx panel.</p></div></div>
   <div class="session-empty"><h2>Session access</h2><form id="sessionLinkForm" class="session-pair"><label for="pairCode">Private seed phrase</label><input id="pairCode" type="password" required autocomplete="off" placeholder="Paste your seed phrase"><button class="button primary" type="submit">Connect</button></form>
   <div class="session-live-heading"><div><h3 id="linkedTitle">No connected session</h3><p id="linkedStatus" role="status">Enter your phrase to view live device status.</p></div><button id="unlinkDashboard" class="button secondary" type="button" hidden>Disconnect</button></div>
   <div id="sessionMetrics" hidden>
     <section class="course-dashboard">
       <div class="section-head"><div><h2>Course overview</h2><p id="courseAccessStatus" role="status">Approve course access in the installed panel to view your progress here.</p></div></div>
-      <form id="courseAccessForm" class="session-pair"><label for="courseAccessCode">Temporary course access code</label><input id="courseAccessCode" type="password" autocomplete="off" placeholder="Paste the code from Allow course access" required><button class="button primary" type="submit">Unlock progress</button></form>
+      <button id="requestCourseAccess" class="button primary" type="button">Request course access</button>
+      <div class="course-approval" id="courseApproval" hidden><div><strong>Waiting for approval</strong><p>Check the matching number in your Edgyx panel, then select Approve.</p></div><b id="approvalMatch"></b><button id="cancelCourseRequest" type="button" class="button secondary">Cancel</button></div>
       <div id="courseData" hidden>
         <div class="course-current"><div><span>Current class</span><h3 id="activeClass">Waiting for a class</h3></div><div><span>Current activity</span><h3 id="activeActivity">Waiting for an activity</h3></div></div>
         <div class="course-selector"><label for="dashboardCourse">Tracked class</label><select id="dashboardCourse"></select><button class="button secondary" id="lockCourseData" type="button">Lock course details</button></div>

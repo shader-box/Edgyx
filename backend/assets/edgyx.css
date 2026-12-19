@@ -243,6 +243,11 @@ html.ex-demo #nexusmenu.menu{height:100vh;width:100vw;transition:none}
 #nexusmenu #sessionLinkToggle,#nexusmenu #sessionLinkCopy,#nexusmenu #sessionLinkRotate{width:100%;margin-top:8px;cursor:pointer}
 #nexusmenu #sessionLinkCode{min-height:82px;width:100%;box-sizing:border-box;resize:none;overflow-wrap:anywhere;margin:5px 0;font-size:10px}
 
-#nexusmenu #sessionLinkGrant,#nexusmenu #sessionLinkCopyAccess,#nexusmenu #sessionLinkRevoke{width:100%;margin-top:8px;cursor:pointer}
-#nexusmenu #sessionLinkAccess{width:100%;box-sizing:border-box;min-height:54px;resize:none;overflow-wrap:anywhere;margin-top:8px}
-#nexusmenu #sessionLinkAccess[hidden],#nexusmenu #sessionLinkCopyAccess[hidden],#nexusmenu #sessionLinkRevoke[hidden]{display:none!important}
+#nexusmenu #sessionLinkRevoke{width:100%;margin-top:8px;cursor:pointer}
+#nexusmenu #sessionLinkRevoke[hidden]{display:none!important}
+#nexusmenu #sessionLinkApproval{margin:12px 0;padding:12px;border:1px solid var(--primary-color,#2188f5);border-radius:10px;background:var(--surface,#292929)}
+#nexusmenu #sessionLinkApproval[hidden]{display:none!important}
+#nexusmenu #sessionLinkMatch{display:block;font-size:24px;letter-spacing:.15em;color:var(--primary-color,#2188f5);margin:9px 0}
+#nexusmenu .ex-approval-actions{display:flex;gap:7px}
+#nexusmenu .ex-approval-actions button{flex:1;justify-content:center;cursor:pointer}
+#nexusmenu #sessionLinkApprove{background:var(--primary-color,#2188f5);color:white}

@@ -12,7 +12,8 @@ test('The seed phrase survives relay restart and session refresh, while rotation
     const session=store.redeem({key:issue.key,...owner});
     const relay=createSessionLinks(store,()=>now,'test-secret');
     const {code}=await relay.handle('create',session.sessionToken,{device:'Desktop',browser:'Chrome',version:'1.5.26'});
-    assert.equal(code.split(' ').length,12);
+    assert.equal(code.split(' ').length,6);
+    assert.match(code,/^[a-z]+(?: [a-z]+){5}$/);
     assert.equal((await relay.handle('status',code)).connected,true);
     now+=36000;
     assert.equal((await relay.handle('status',code)).connected,false);
@@ -56,5 +57,36 @@ test('Private course details require separate active owner approval',async()=>{
     assert.equal((await relay.handle('details',access,{code})).courses[0].completed,6);
     await relay.handle('revoke-view',session.sessionToken,{code});
     await assert.rejects(relay.handle('details',access,{code}),error=>error.status===404);
+  }finally{store.close();}
+});
+
+test('Dashboard approval uses a private request token and a matching panel prompt',async()=>{
+  let now=1000;
+  const store=new LicenseStore(':memory:',{now:()=>now});
+  try{
+    const owner=store.redeem({key:store.createLicense({keyType:'normal'}).key,platform:'edgenuity',userId:'owner'});
+    const other=store.redeem({key:store.createLicense({keyType:'normal'}).key,platform:'edgenuity',userId:'other'});
+    const relay=createSessionLinks(store,()=>now,'test-secret');
+    const {code}=await relay.handle('create',owner.sessionToken,{});
+    const request=await relay.handle('request',code);
+    assert.match(request.match,/^\d{4}$/);
+    const waiting=await relay.handle('pulse',owner.sessionToken,{code});
+    assert.equal(waiting.pending.match,request.match);
+    assert.equal((await relay.handle('poll',request.requestToken)).state,'pending');
+    await assert.rejects(relay.handle('approve',other.sessionToken,{code,requestId:waiting.pending.id}),error=>error.status===404);
+    await assert.rejects(relay.handle('approve',owner.sessionToken,{code,requestId:'wrong'}),error=>error.status===404);
+    await relay.handle('approve',owner.sessionToken,{code,requestId:waiting.pending.id,current:{course:'Fixture class'}});
+    const approved=await relay.handle('poll',request.requestToken);
+    assert.equal(approved.state,'approved');
+    assert.equal((await relay.handle('details',approved.access,{code})).current.course,'Fixture class');
+    await relay.handle('release',approved.access,{code});
+    await assert.rejects(relay.handle('details',approved.access,{code}),error=>error.status===404);
+    const another=await relay.handle('request',code);
+    const prompt=await relay.handle('pulse',owner.sessionToken,{code});
+    await relay.handle('deny',owner.sessionToken,{code,requestId:prompt.pending.id});
+    assert.equal((await relay.handle('poll',another.requestToken)).state,'denied');
+    const expires=await relay.handle('request',code);
+    now+=121000;
+    await assert.rejects(relay.handle('poll',expires.requestToken),error=>error.status===404);
   }finally{store.close();}
 });

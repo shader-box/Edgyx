@@ -487,14 +487,20 @@
       <p>Link this panel to your dashboard to see its live connection status.</p>
       <button type="button" class="ex-dashboard-link" id="sessionLinkToggle">Start link</button>
       <div id="sessionLinkDetails" hidden>
-        <label for="sessionLinkCode">Your reusable seed phrase</label>
+        <label for="sessionLinkCode">Your six-word seed phrase</label>
         <textarea id="sessionLinkCode" readonly rows="2" spellcheck="false"></textarea>
         <button type="button" class="ex-dashboard-link" id="sessionLinkCopy">Copy phrase</button>
         <button type="button" class="ex-dashboard-link" id="sessionLinkRotate">Regenerate phrase</button>
-        <div class="ex-alert-field"><strong>Private course details</strong><small>Approve read-only dashboard access for 30 minutes.</small>
-          <button type="button" class="ex-dashboard-link" id="sessionLinkGrant">Allow course access</button>
-          <textarea id="sessionLinkAccess" readonly rows="2" spellcheck="false" aria-label="Temporary course access code" hidden></textarea>
-          <button type="button" class="ex-dashboard-link" id="sessionLinkCopyAccess" hidden>Copy access code</button>
+        <div class="ex-alert-field"><strong>Private course details</strong><small>Enter your phrase on the dashboard and approve its request here. Access lasts 30 minutes.</small>
+          <div id="sessionLinkApproval" class="ex-link-approval" hidden>
+            <strong>Dashboard connection request</strong>
+            <small>Check that this number matches your dashboard.</small>
+            <b id="sessionLinkMatch"></b>
+            <div class="ex-approval-actions">
+              <button type="button" class="ex-dashboard-link" id="sessionLinkApprove">Approve</button>
+              <button type="button" class="ex-dashboard-link" id="sessionLinkDeny">Deny</button>
+            </div>
+          </div>
           <button type="button" class="ex-dashboard-link" id="sessionLinkRevoke" hidden>Revoke course access</button>
         </div>
       </div>
