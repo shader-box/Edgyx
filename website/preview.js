@@ -96,6 +96,11 @@ if (frame) {
   });
   parent.querySelector('#resetDemo')?.addEventListener('click', returnHome);
   parent.defaultView.addEventListener('resize', returnHome);
+  // Restore the preview before a fixed iframe can overlap the next section.
+  // Scrolling within the panel does not scroll its parent window.
+  parent.defaultView.addEventListener('scroll', () => {
+    if (frame.classList.contains('ex-floating')) returnHome();
+  }, {passive:true});
   parent.addEventListener('keydown', e => { if (e.key === 'Escape') returnHome(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') returnHome(); });
   // A detached preview should never cover the pricing or installation links.

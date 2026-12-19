@@ -154,7 +154,7 @@ const hero = `<section class="hero" aria-label="Edgyx overview">
       <div class="supported"><span>Works with</span>${browserList}</div>
     </div>
     <div class="demo">
-      <div class="panel-slot"><iframe title="Interactive Edgyx panel" src="/panel.html?v=8" width="346" height="540"></iframe></div>
+      <div class="panel-slot"><iframe title="Interactive Edgyx panel" src="/panel.html?v=9" width="346" height="540"></iframe></div>
       <div class="demo-tools"><span>Live preview</span><i></i>${icon('move')}<label><span class="sr">Panel position</span><select id="panelPosition"><option value="original">Drag to move</option><option value="left">Move left</option><option value="right">Move right</option></select>${icon('chevron-down')}</label>
       <i></i><button id="resetDemo">${icon('rotate-ccw')} Reset</button></div>
     </div>
