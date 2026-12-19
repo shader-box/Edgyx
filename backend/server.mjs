@@ -51,11 +51,11 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
         throw new BackendError(403,'local_only','Local requests only.');
       }
       const url=new URL(request.url,'http://'+request.headers.host),route=url.pathname,token=bearer(request);
-      if(route==='/api/session-link/status'&&origin==='https://edgyx.net'){
+      if(['/api/session-link/status','/api/session-link/details'].includes(route)&&origin==='https://edgyx.net'){
         response.setHeader('Access-Control-Allow-Origin',origin);
         response.setHeader('Vary','Origin');
         if(request.method==='OPTIONS'){
-          response.writeHead(204,{'Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Authorization'});
+          response.writeHead(204,{'Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Authorization, X-Session-Link'});
           return response.end();
         }
       }
@@ -71,7 +71,7 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
         return send(200,await readFile(new URL('public/'+file,import.meta.url),'utf8'),type);
       }
       if(request.method==='GET'&&route==='/health')return send(200,{status:'ok',product:'custom-backend',version:'0.1.0'});
-      if(request.method==='GET'&&route==='/api/version')return send(200,{version:'1.5.26',apiVersion:'0.2.0',product:'custom-backend'});
+      if(request.method==='GET'&&route==='/api/version')return send(200,{version:'1.5.27',apiVersion:'0.2.0',product:'custom-backend'});
       const now=clock(),group=route.startsWith('/api/auth/')?'auth':'api',bucketKey=request.socket.remoteAddress+':'+group;
       for(const [key,bucket]of buckets)if(bucket.until<=now)buckets.delete(key);
       const bucket=buckets.get(bucketKey)??{count:0,until:now+60000};
@@ -105,7 +105,8 @@ export function createBackendServer({store,adminKey,rateLimit=240,clock=Date.now
       if(request.method==='POST'&&route==='/api/auth/login')return send(200,await store.login(token,await jsonBody(request)));
       if(request.method==='GET'&&route==='/api/auth/session')return send(200,{error:false,...(await store.session(token)).view});
       if(request.method==='GET'&&route==='/api/session-link/status')return send(200,await sessionLinks.handle('status',token));
-      const linkAction=/^\/api\/session-link\/(create|pulse|close|rotate)$/.exec(route);
+      if(request.method==='GET'&&route==='/api/session-link/details')return send(200,await sessionLinks.handle('details',token,{code:request.headers['x-session-link']}));
+      const linkAction=/^\/api\/session-link\/(create|pulse|close|rotate|grant|revoke-view)$/.exec(route);
       if(request.method==='POST'&&linkAction)return send(200,await sessionLinks.handle(linkAction[1],token,await jsonBody(request)));
       if(route==='/api/progress'&&['GET','POST'].includes(request.method)){
         const {row}=await store.session(token);

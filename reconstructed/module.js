@@ -1,5 +1,5 @@
 import {mountEdgyx,renderEdgyxToast} from "./edgyx-panel.js";
-import {mountCourseProgress} from "./course-progress.js";
+import {mountCourseProgress,readEdgeExProgress} from "./course-progress.js";
 import {applyLearnosityAnswer} from "./learnosity-apply.js";
 import {findLearnosityContainer, waitForAnswerControls} from "./answer-controls.js";
 import { createRequestError, formatRequestError } from "./request-errors.js";
@@ -2802,7 +2802,14 @@ class MenuPosition {
     let value2 = this.self;
     mountEdgyx(this.menu,(left,top)=>{this.ctx.GM_setValue("menuLeft",left);this.ctx.GM_setValue("menuTop",top);});
     mountCourseProgress(this.menu,this.ctx);
-    mountSessionLink(this.menu,this.ctx);
+    mountSessionLink(this.menu,this.ctx,()=>{
+      const snapshot=readEdgeExProgress(document,window.location.href);
+      const current=snapshot?.activities.find(activity=>activity.id===snapshot.current);
+      const activity=document.getElementById('activity-title')?.textContent?.trim()||
+        current?.title||
+        (window.location.hostname.includes('core.learn.edgenuity.com')?helper397():null);
+      return {enrollment:snapshot?.enrollmentId??null,course:snapshot?.title??helper395(),activity:activity??null};
+    });
     this.collapseButton.addEventListener("click", function (...event2) {
       var options2 = {
         get ENwTVi() {

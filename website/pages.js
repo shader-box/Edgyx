@@ -149,8 +149,70 @@ const sessionForm=q('#sessionLinkForm');
 if(sessionForm){
   const input=q('#pairCode'),title=q('#linkedTitle'),status=q('#linkedStatus'),unlink=q('#unlinkDashboard');
   const metrics=q('#sessionMetrics');
-  let code=null,timer=null;
+  const courseForm=q('#courseAccessForm'),courseStatus=q('#courseAccessStatus'),courseData=q('#courseData');
+  const coursePicker=q('#dashboardCourse'),activityFilter=q('#dashboardActivityFilter');
+  let code=null,timer=null,accessCode=null,courses=[],selectedCourse=0;
+  function lockCourse(message='Approve course access in the installed panel to view your progress here.'){
+    accessCode=null;courses=[];selectedCourse=0;courseData.hidden=true;
+    coursePicker.replaceChildren();q('#dashboardActivities').replaceChildren();
+    for(const id of ['activeClass','activeActivity','dashboardPercent','dashboardCompleted','dashboardRemaining','dashboardBypassed','courseSyncStatus','courseAccessExpiry'])q('#'+id).textContent='';
+    q('#dashboardProgress').value=0;courseStatus.textContent=message;
+    q('#courseAccessCode').value='';
+  }
+  function renderCourse(){
+    const current=courses[selectedCourse];
+    q('#dashboardPercent').textContent=current?.percent==null?'Unknown':current.percent+'%';
+    q('#dashboardProgress').value=current?.percent??0;
+    q('#dashboardCompleted').textContent=current?.completed??'Unknown';
+    q('#dashboardRemaining').textContent=current?.remaining??'Unknown';
+    q('#dashboardBypassed').textContent=current?.bypassed??'Unknown';
+    q('#courseSyncStatus').textContent=current?.updatedAt?'Last course sync '+new Date(current.updatedAt).toLocaleString():'Open your EdgeEX course overview to collect totals.';
+    const labels={completed:'Completed',teacher_completed:'Teacher marked',bypassed:'Bypassed',current:'Current'};
+    const items=(current?.activities??[]).filter(item=>activityFilter.value==='all'||item.status===activityFilter.value);
+    const list=q('#dashboardActivities');list.replaceChildren();
+    for(const item of items){
+      const row=document.createElement('div');row.className='course-history-row';
+      const details=document.createElement('div'),name=document.createElement('strong'),lesson=document.createElement('small'),label=document.createElement('b');
+      name.textContent=item.title;lesson.textContent=item.lesson||'';label.textContent=labels[item.status]||item.status;
+      details.append(name,lesson);row.append(details,label);list.append(row);
+    }
+    if(!items.length){const empty=document.createElement('p');empty.textContent='No matching activity history has been observed.';list.append(empty);}
+  }
+  async function refreshCourses(){
+    const current=accessCode,phrase=code;
+    if(!current||!phrase)return;
+    try{
+      const response=await fetch('https://api.edgyx.net/api/session-link/details',{headers:{Authorization:'Bearer '+current,'X-Session-Link':phrase},cache:'no-store',credentials:'omit'});
+      if(accessCode!==current||code!==phrase)return;
+      if(!response.ok){lockCourse('Course access expired, was revoked, or the panel is offline. Generate a new access code.');return;}
+      const data=await response.json();
+      if(accessCode!==current||code!==phrase)return;
+      const previous=courses[selectedCourse]?.title;
+      courses=data.courses;
+      const found=courses.findIndex(course=>course.title===previous);
+      selectedCourse=found>=0?found:Math.max(0,courses.findIndex(course=>course.active));
+      coursePicker.replaceChildren(...courses.map((course,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=course.title;return option;}));
+      if(!courses.length){const option=document.createElement('option');option.textContent='No saved classes';coursePicker.append(option);}
+      coursePicker.value=String(selectedCourse);
+      const active=courses.find(course=>course.active);
+      q('#activeClass').textContent=active?.title||data.current.course||'Not currently observed';
+      q('#activeActivity').textContent=data.current.activity||active?.current||'Not currently observed';
+      q('#courseAccessExpiry').textContent='Access expires '+new Date(data.expiresAt).toLocaleTimeString()+'. Course totals are reported by EdgeEX; bypassed activities are tracked separately.';
+      courseStatus.textContent='Course access approved. Updates refresh automatically.';
+      courseData.hidden=false;renderCourse();
+    }catch{if(accessCode===current){lockCourse('Could not refresh course details. Reconnect with a temporary access code.');}}
+  }
+  courseForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    const value=q('#courseAccessCode').value.trim();
+    if(!code||!/^view_[a-f0-9]{64}$/.test(value)){courseStatus.textContent='Enter the temporary access code from the connected panel.';return;}
+    lockCourse('Checking course access…');accessCode=value;refreshCourses();
+  });
+  coursePicker.addEventListener('change',()=>{selectedCourse=Number(coursePicker.value)||0;renderCourse();});
+  activityFilter.addEventListener('change',renderCourse);
+  q('#lockCourseData').addEventListener('click',()=>lockCourse());
   function disconnect(){
+    lockCourse();
     clearInterval(timer);timer=null;code=null;input.value='';
     title.textContent='No connected session';status.textContent='Enter your seed phrase to view live device status.';
     metrics.hidden=true;
@@ -182,6 +244,7 @@ if(sessionForm){
       q('#sessionLastSeen').textContent=new Date(data.lastSeen).toLocaleString();
       q('#sessionState').textContent=data.connected?'Online':'Offline';
       unlink.hidden=false;
+      if(accessCode)refreshCourses();
     }catch{
       if(code===current)status.textContent='Could not reach Session Link. Retrying.';
     }
@@ -190,7 +253,7 @@ if(sessionForm){
     event.preventDefault();
     const next=input.value.trim().toLowerCase().replace(/\s+/g,'.');
     if(!/^[a-z]+-[a-z]+(?:\.[a-z]+-[a-z]+){11}$/.test(next)){status.textContent='Enter the complete 12-word seed phrase from your panel.';return;}
-    clearInterval(timer);code=next;input.value='';unlink.hidden=false;
+    lockCourse();clearInterval(timer);code=next;input.value='';unlink.hidden=false;
     metrics.hidden=true;title.textContent='Connecting';status.textContent='Checking the panel…';
     refresh();timer=setInterval(refresh,15000);
   });

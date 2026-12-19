@@ -38,7 +38,16 @@ test('Session Link pairs an authenticated panel and exposes only presence',async
   assert.equal(status.status,200);
   assert.deepEqual(Object.keys(status.data).sort(),['browser','connected','device','heartbeats','lastSeen','platform','startedAt','version']);
   assert.equal(status.data.connected,true);
+  assert.equal((await api('/api/session-link/details',{token:code,headers:{'X-Session-Link':code}})).status,404);
+  const grant=await api('/api/session-link/grant',{token,body:{code,current:{course:'Fixture class',activity:'Fixture activity'}}});
+  assert.equal(grant.status,200);
+  const detailHeaders={Origin:'https://edgyx.net','X-Session-Link':code};
+  const details=await api('/api/session-link/details',{token:grant.data.access,headers:detailHeaders});
+  assert.equal(details.status,200);
+  assert.equal(details.data.current.activity,'Fixture activity');
+  assert.equal((await api('/api/session-link/details',{token:grant.data.access})).status,404);
   assert.equal((await api('/api/session-link/close',{token,body:{code}})).status,200);
+  assert.equal((await api('/api/session-link/details',{token:grant.data.access,headers:detailHeaders})).status,404);
   assert.equal((await api('/api/session-link/status',{token:code})).data.connected,false);
   const again=await api('/api/session-link/create',{token,body:{device:'Desktop',browser:'Chrome',version:'1.5.26'}});
   assert.equal(again.data.code.replaceAll(' ','.'),code);

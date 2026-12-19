@@ -57,9 +57,9 @@ function page(path, title, desc, content) {
 <meta name="twitter:description" content="${desc}">
 <meta name="twitter:image" content="https://edgyx.net/logo.png">
 <link rel="preload" href="/assets/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site.css?v=studio12">
+<link rel="stylesheet" href="/site.css?v=studio13">
 <noscript><style>.demo,.plan-choices,.summary-box,.filters,#menu{display:none}.terms button{display:flex;flex-wrap:wrap}.terms noscript{font-size:12px;color:#bbc9d9}.plan-layout,.hero-inner{display:block}nav{flex-wrap:wrap;height:auto;padding-block:12px}#links{position:static;display:flex;flex-wrap:wrap;order:3;width:100%;gap:12px}</style></noscript>
-<script src="/pages.js?v=studio12" defer></script>
+<script src="/pages.js?v=studio13" defer></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to content</a>
@@ -276,6 +276,19 @@ page('/dashboard/','Edgyx Session Link | Session Dashboard','View the availabili
   <div class="session-empty"><h2>Session access</h2><form id="sessionLinkForm" class="session-pair"><label for="pairCode">Private seed phrase</label><input id="pairCode" type="password" required autocomplete="off" placeholder="Paste your seed phrase"><button class="button primary" type="submit">Connect</button></form>
   <div class="session-live-heading"><div><h3 id="linkedTitle">No connected session</h3><p id="linkedStatus" role="status">Enter your phrase to view live device status.</p></div><button id="unlinkDashboard" class="button secondary" type="button" hidden>Disconnect</button></div>
   <div id="sessionMetrics" hidden>
+    <section class="course-dashboard">
+      <div class="section-head"><div><h2>Course overview</h2><p id="courseAccessStatus" role="status">Approve course access in the installed panel to view your progress here.</p></div></div>
+      <form id="courseAccessForm" class="session-pair"><label for="courseAccessCode">Temporary course access code</label><input id="courseAccessCode" type="password" autocomplete="off" placeholder="Paste the code from Allow course access" required><button class="button primary" type="submit">Unlock progress</button></form>
+      <div id="courseData" hidden>
+        <div class="course-current"><div><span>Current class</span><h3 id="activeClass">Waiting for a class</h3></div><div><span>Current activity</span><h3 id="activeActivity">Waiting for an activity</h3></div></div>
+        <div class="course-selector"><label for="dashboardCourse">Tracked class</label><select id="dashboardCourse"></select><button class="button secondary" id="lockCourseData" type="button">Lock course details</button></div>
+        <div class="course-progress-card"><div><strong id="dashboardPercent">Unknown</strong><span>Course completion</span></div><progress id="dashboardProgress" max="100" value="0" aria-label="Course completion"></progress><p id="courseSyncStatus"></p></div>
+        <div class="course-counts"><article><span>Finished</span><strong id="dashboardCompleted">Unknown</strong></article><article><span>Remaining</span><strong id="dashboardRemaining">Unknown</strong></article><article><span>Bypassed · tracked</span><strong id="dashboardBypassed">0</strong></article></div>
+        <div class="course-history"><div class="section-head"><h3>Activity history</h3><label>Filter <select id="dashboardActivityFilter"><option value="all">All observed</option><option value="completed">Completed</option><option value="teacher_completed">Teacher marked</option><option value="bypassed">Bypassed</option><option value="current">Current</option></select></label></div><div id="dashboardActivities"></div></div>
+        <p class="course-note" id="courseAccessExpiry"></p>
+      </div>
+    </section>
+    <details class="connection-secondary"><summary>Device and connection details</summary>
     <div class="session-metrics">
       <article><span>${icon('monitor')} Device</span><strong id="sessionDevice">Unknown</strong><p id="sessionBrowser">Browser</p></article>
       <article><span>${icon('clock-3')} Session duration</span><strong id="sessionUptime">0m</strong><p id="sessionStarted"></p></article>
@@ -283,6 +296,7 @@ page('/dashboard/','Edgyx Session Link | Session Dashboard','View the availabili
       <article><span>${icon('panels-top-left')} Edgyx version</span><strong id="sessionVersion">Unknown</strong><p id="sessionPlatform"></p></article>
     </div>
     <div class="session-detail"><div><h3>Connection details</h3><p>Keep this dashboard open for automatic updates. Stop Session Link in your panel to go offline.</p></div><dl><dt>Last contact</dt><dd id="sessionLastSeen">Unknown</dd><dt>Current state</dt><dd id="sessionState">Offline</dd></dl></div>
+    </details>
   </div></div>
   <div class="session-help"><h3>Need help with your session?</h3>${discord('Contact support','button secondary')}</div>
 </section>`);

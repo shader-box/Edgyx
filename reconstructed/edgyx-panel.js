@@ -1,4 +1,4 @@
-export function mountSessionLink(menu,context){
+export function mountSessionLink(menu,context,readCurrent=()=>null){
   const toggle=menu.querySelector('#sessionLinkToggle');
   const client=context.customBackend;
   if(!toggle||!client)return;
@@ -7,27 +7,36 @@ export function mountSessionLink(menu,context){
   const details=menu.querySelector('#sessionLinkDetails');
   const input=menu.querySelector('#sessionLinkCode');
   const row=toggle.closest('.feature');
-  let code=null,timer=null,busy=false;
+  let code=null,timer=null,busy=false,sharingUntil=0;
+  const access=menu.querySelector('#sessionLinkAccess'),copyAccess=menu.querySelector('#sessionLinkCopyAccess'),revoke=menu.querySelector('#sessionLinkRevoke'),grantButton=menu.querySelector('#sessionLinkGrant');
+  function showSharing(until,secret=''){
+    sharingUntil=Date.parse(until)||0;
+    access.value=secret;access.hidden=!secret;copyAccess.hidden=!secret;
+    revoke.hidden=sharingUntil<=Date.now();
+    grantButton.textContent=sharingUntil>Date.now()?'Generate new access code':'Allow course access';
+  }
   const ua=navigator.userAgent;
   const metadata={
     device:/iPad|Tablet/.test(ua)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?'Tablet':/Mobile|iPhone|Android/.test(ua)?'Phone':'Desktop',
     browser:/FocusBrowser/i.test(ua)?'Focus':/Edg\//.test(ua)?'Edge':/Firefox|FxiOS/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Other',
-    version:context.GM_info?.script?.version||'1.5.26'
+    version:context.GM_info?.script?.version||'1.5.27'
   };
   function reset(){
     clearInterval(timer);timer=null;code=null;
-    input.value='';details.hidden=true;state.textContent='Offline';
+    input.value='';details.hidden=true;state.textContent='Offline';showSharing(null);
     row.classList.remove('ex-linked');toggle.textContent='Start link';
   }
   async function pulse(){
     const current=code;
     if(!current||busy)return;
-    try{await client.request('/api/session-link/pulse',{code:current});}
+    if(sharingUntil&&sharingUntil<=Date.now())showSharing(null);
+    try{await client.request('/api/session-link/pulse',{code:current,...(sharingUntil>Date.now()?{current:readCurrent()}: {})});}
     catch{if(code===current){reset();message.textContent='Connection ended. Start a new link.';}}
   }
   async function start(action='create'){
     const result=await client.request('/api/session-link/'+action,metadata);
     code=result.code;input.value=code;details.hidden=false;
+    showSharing(result.sharingUntil);
     state.textContent='Online';row.classList.add('ex-linked');toggle.textContent='Stop link';
     message.textContent='Keep your seed phrase private. It remains valid until regenerated or the license ends.';
     clearInterval(timer);timer=setInterval(pulse,15000);
@@ -54,6 +63,24 @@ export function mountSessionLink(menu,context){
   menu.querySelector('#sessionLinkCopy').addEventListener('click',async()=>{
     try{await navigator.clipboard.writeText(input.value);message.textContent='Code copied.';}
     catch{input.focus();input.select();message.textContent='Copy the selected code.';}
+  });
+  grantButton.addEventListener('click',async()=>{
+    if(!code||busy)return;
+    busy=true;grantButton.disabled=true;
+    try{
+      const result=await client.request('/api/session-link/grant',{code,current:readCurrent()});
+      showSharing(result.expiresAt,result.access);
+      message.textContent='Copy the temporary access code to your dashboard. It expires in 30 minutes.';
+    }catch{message.textContent='Unable to approve course access.';}
+    finally{busy=false;grantButton.disabled=false;}
+  });
+  copyAccess.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(access.value);message.textContent='Access code copied.';}
+    catch{access.focus();access.select();message.textContent='Copy the selected access code.';}
+  });
+  revoke.addEventListener('click',async()=>{
+    try{await client.request('/api/session-link/revoke-view',{code});showSharing(null);message.textContent='Course access revoked.';}
+    catch{message.textContent='Could not revoke access. Stop the link to disconnect.';}
   });
   window.addEventListener('pagehide',()=>{clearInterval(timer);},{once:true});
   client.sessionLinkPreference().then(async enabled=>{

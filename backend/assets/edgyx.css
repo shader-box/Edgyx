@@ -242,3 +242,7 @@ html.ex-demo #nexusmenu.menu{height:100vh;width:100vw;transition:none}
 #nexusmenu #sessionLinkDetails[hidden]{display:none!important}
 #nexusmenu #sessionLinkToggle,#nexusmenu #sessionLinkCopy,#nexusmenu #sessionLinkRotate{width:100%;margin-top:8px;cursor:pointer}
 #nexusmenu #sessionLinkCode{min-height:82px;width:100%;box-sizing:border-box;resize:none;overflow-wrap:anywhere;margin:5px 0;font-size:10px}
+
+#nexusmenu #sessionLinkGrant,#nexusmenu #sessionLinkCopyAccess,#nexusmenu #sessionLinkRevoke{width:100%;margin-top:8px;cursor:pointer}
+#nexusmenu #sessionLinkAccess{width:100%;box-sizing:border-box;min-height:54px;resize:none;overflow-wrap:anywhere;margin-top:8px}
+#nexusmenu #sessionLinkAccess[hidden],#nexusmenu #sessionLinkCopyAccess[hidden],#nexusmenu #sessionLinkRevoke[hidden]{display:none!important}

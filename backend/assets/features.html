@@ -491,6 +491,12 @@
         <textarea id="sessionLinkCode" readonly rows="2" spellcheck="false"></textarea>
         <button type="button" class="ex-dashboard-link" id="sessionLinkCopy">Copy phrase</button>
         <button type="button" class="ex-dashboard-link" id="sessionLinkRotate">Regenerate phrase</button>
+        <div class="ex-alert-field"><strong>Private course details</strong><small>Approve read-only dashboard access for 30 minutes.</small>
+          <button type="button" class="ex-dashboard-link" id="sessionLinkGrant">Allow course access</button>
+          <textarea id="sessionLinkAccess" readonly rows="2" spellcheck="false" aria-label="Temporary course access code" hidden></textarea>
+          <button type="button" class="ex-dashboard-link" id="sessionLinkCopyAccess" hidden>Copy access code</button>
+          <button type="button" class="ex-dashboard-link" id="sessionLinkRevoke" hidden>Revoke course access</button>
+        </div>
       </div>
       <p id="sessionLinkMessage" role="status"></p>
       <a class="ex-dashboard-link" href="https://edgyx.net/dashboard/" target="_blank" rel="noopener noreferrer"><span>Open dashboard</span><span aria-hidden="true">↗</span></a>
